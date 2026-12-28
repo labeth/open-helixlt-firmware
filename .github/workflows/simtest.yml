@@ -23,7 +23,7 @@ defaults:
 
 jobs:
   scenarios:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -64,7 +64,7 @@ jobs:
   # Every start that hangs or stops, made by ohfw-xtask (docs/failed-starts.md); the digest it writes is the one that a
   # change to the shared start puts into host/tests/starts.digest.
   starts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -100,7 +100,7 @@ jobs:
           if-no-files-found: error
   complete:
     needs: scenarios
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:

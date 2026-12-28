@@ -26,9 +26,10 @@ defaults:
   run:
     shell: bash
 
+# The runners' system has its version named: gcc, clang-tidy and cppcheck come with it, and each version reports other things.
 jobs:
   rust:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -68,7 +69,7 @@ jobs:
     # The DSP engine harness (dsp/): the portable engine C built for the host as the reference,
     # and the same sources built by sharc-cc and run on the simulated SHARC. Release builds: the
     # simulator is very slow unoptimised.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -111,7 +112,7 @@ jobs:
     # Every test of the engine at full length, and every check on the simulated board (scripts/dsp_checks.py):
     # weekly, by hand, and before a piece goes to main. The parts have three to four hours of processor in all.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -159,7 +160,7 @@ jobs:
   lint:
     # The scripts/lint.sh steps not run above: the lint ratchet (lint-ratchet.toml), unused
     # dependencies, spelling, shell, Python and workflow checks (docs/static-analysis.md).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -203,7 +204,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     # Line coverage per crate of host/ (cargo-llvm-cov): a report in the job summary, not a gate.
     # dsp/ is not measured: its tests run the simulator, far too slow instrumented.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -233,7 +234,7 @@ jobs:
           path: coverage.txt
 
   deny:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -263,7 +264,7 @@ jobs:
     # Builds the DSP engine image with sharc-build, whose whole-image hardware-loop check
     # (PGR 4-54..4-74) fails the job on any violation. The toolchain is checked out at the
     # firmware's pinned commit (dsp/TOOLCHAIN_PIN, maintained with the DSP code).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -285,7 +286,7 @@ jobs:
         run: sh open-helixlt-firmware/dsp/build.sh
 
   model:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -364,7 +365,7 @@ jobs:
     # weekly and manual only (ADR-FW-CI-MINUTES): the Kani proofs of the host's protocol code
     # (scripts/kani.sh); the committed record model/generated/kani/results.json must be this run's
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -395,7 +396,7 @@ jobs:
     # sir-bounds (open-sharc-toolchain crates/sir-bounds) over the engine image's C, the SDK's
     # DSP template and the sounds kernels' C: fails when a result differs from the accepted
     # lists (dsp/tools/bounds/*.accepted, which may only shrink). docs/memory-safety.md.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
