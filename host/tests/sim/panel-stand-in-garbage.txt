@@ -1,0 +1,24 @@
+# At a press of switch 19 the panel sends messages that mean nothing, one that is too long, an empty one and
+# bytes without permission: after that knobs and lights work as before.
+# The program of the panel's processor is our stand-in (host/fw/panel-stand-in), written from our own reading of
+# the link's specification: this shows that both sides fit together, not that the panel of a unit does the same.
+#! time 3.5s
+#! args --no-dsp
+#! panel garbage
+#! expect console "input encoder 0 "
+#! expect console "input encoder 1 "
+#! expect led 0 on @1.9s
+#! expect led 0 off @3.4s
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.2s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor live green,lead50,hall live
+1.6s   fs 6 press
++80ms  fs 6 release
+1.8s   encoder 0 3
+2.0s   switch 19 press
++50ms  switch 19 release
+2.5s   encoder 1 5
+2.8s   fs 6 press
++50ms  fs 6 release

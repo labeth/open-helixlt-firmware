@@ -1,0 +1,11 @@
+# Boot after the power cut of `cut-save` (run it first): the store opens, the preset whose
+# new version was cut is there in the previous one, and the unit runs normally.
+#! time 3s
+#! args --no-dsp
+#! emmc-from cut-save
+#! expect console "drive region claimed"
+#! expect console "store open (163 slots)"
+#! expect console "preset 1 'green'"
+#! expect !console "storage unavailable"
+#! expect !console "PANIC"
+2.5s   screenshot home.png

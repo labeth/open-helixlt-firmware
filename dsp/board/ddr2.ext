@@ -1,0 +1,8 @@
+# DDR2 controller set-up for the boot stream (sharc-ldr --ext-init, syntax in
+# open-sharc-toolchain crates/sharc-ldr/src/ext.rs). The board's DDR2 part is not in the specs
+# (UNVERIFIED): these are the values of the toolchain's boot test (bank 0, refresh divider
+# 0x60C, DDR2CTL0 0x18018), to be replaced by the real part's timing (HWR 4-80..4-90).
+ddr2_banks 0
+ddr2rrc 0x60C
+ddr2ctl0 0x00018018
+delay_words 64

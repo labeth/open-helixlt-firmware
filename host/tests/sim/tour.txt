@@ -1,0 +1,27 @@
+# Two presets over USB, a MIDI program change (control channel 16) to the keyboard preset and
+# notes on its channel, the tuner on footswitch 12 held, and the clock out.
+#! time 6.6s
+#! args --no-dsp
+#! expect file put1 4f4801013200
+#! expect file put2 4f4801013200
+#! expect console "midi in Din Program { ch: 15, program: 5 }"
+#! expect console "midi in Din NoteOn { ch: 0, note: 60, vel: 100 }"
+#! expect console "page Tuner"
+#! expect midi-out f8
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 5 tines,tape put1
++0     editor put 6 green,ir,studio put2
+2.6s   midi cf 05
+2.9s   midi 90 3c 64
++0     midi 90 40 64
++0     midi 90 43 64
+3.4s   screenshot keys.png
+3.5s   midi 80 3c 00 80 40 00 80 43 00
+3.6s   midi cf 06
+4.2s   screenshot drums.png
+4.3s   fs 12 press
++1.2s  fs 12 release
+6.2s   screenshot tuner.png

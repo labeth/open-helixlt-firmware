@@ -1,0 +1,9 @@
+# The loader left the clocks of the flash interface and the SDRAM off, and an access without its clock is a bus fault: the service starts,
+# and says which blocks it did not read.
+#! time 60s
+#! args --unclocked fault
+#! loader clocks-off=spifi+emc
+#! client entry
+#! expect start service usb !start2 !fault
+#! expect-text client "spifi.mcmd       clock off"
+#! expect-text client "emc.control      clock off"

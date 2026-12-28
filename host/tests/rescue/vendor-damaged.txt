@@ -1,0 +1,7 @@
+# Record 1 is no whole image: back in the service, which then stays longer than 60 s.
+#! time 70s
+#! args --chip-restarts 3
+#! card 1 flip
+#! injected 1
+#! expect start service fault start2 service2 !loaded !vendor !start3
+2s     core m4 hardfault

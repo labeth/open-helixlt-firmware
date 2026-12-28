@@ -1,0 +1,31 @@
+[package]
+name = "ohfw-m4"
+description = "Host firmware, Cortex-M4: UI, panel link, storage, MIDI, DSP boot and link"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[features]
+# Leave the simulator with a semihosting exit code at a scripted point (never on a unit: a
+# BKPT without a debugger is a fault). The xtask sets it for simulator test runs only.
+semihosting-exit = []
+# Simulator test hooks (tests/sim/starvation.txt, usb-dsp.txt). Set by the xtask for simulator builds only;
+# `xtask build` (unit) and `xtask package` refuse an image that contains them.
+sim-test-hooks = ["ohfw-app/sim-test-hooks"]
+
+[dependencies]
+ohfw-gfx = { path = "../../crates/ohfw-gfx" }
+ohfw-app = { path = "../../crates/ohfw-app" }
+ohfw-proto = { path = "../../crates/ohfw-proto" }
+ohfw-store = { path = "../../crates/ohfw-store" }
+ohfw-update = { path = "../../crates/ohfw-update" }
+embedded-alloc = "0.6"
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", features = ["host"] }
+lpc43xx-hal = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-hal", default-features = false, features = ["m4", "rt"] }
+lpc43xx-pac = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-pac", default-features = false, features = ["m4", "rt", "critical-section"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "0.7.5", features = ["set-sp", "set-vtor"] }
+
+[lints]
+workspace = true

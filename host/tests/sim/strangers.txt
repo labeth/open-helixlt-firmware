@@ -1,0 +1,37 @@
+# Who is asked before a sound plays (with --dsp and OHFW_SOUNDS, whose folder `upload` has these three): the
+# noise gate of the library and a sound of a stranger come from Sound Studio, which has the player's yes, and
+# plays them; a third one comes from another program without a yes, and waits until the player allows it.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 8s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect file gate 4f4801012200
+#! expect file gate-yes 4f4801011400
+#! expect file wide 4f4801012200
+#! expect file wide-yes 4f4801011400
+#! expect file boost 4f4801012200
+#! expect file boost-yes 4f4801011400
+#! expect console "preset 'gate,wide' plays after"
+#! expect console "preset 'clean-boost' plays after"
+#! expect wav-gap out.wav 6 5 7.9 60
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
+# (the library has been read at 2.1 s; an upload before that is told to wait)
+2.5s   editor upload gate 1 gate
++0     editor allow gate 0 gate-yes
++0     editor upload wide 2 wide
++0     editor allow wide 0 wide-yes
++0     editor put 10 gate,wide put1
++0     editor upload clean-boost 3 boost
++0     editor put 11 clean-boost put2
+4.5s   midi cf 0a
+5.5s   midi cf 0b
+6.0s   screenshot waits.png
+6.2s   editor allow clean-boost 0 boost-yes
+7.5s   screenshot plays.png

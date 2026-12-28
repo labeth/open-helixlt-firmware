@@ -1,0 +1,4 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "nentry", "label": "Service", "varname": "service", "init": 0, "min": 0, "max": 6, "step": 1},
+  {"type": "nentry", "label": "Times", "varname": "times", "init": 0, "min": 0, "max": 8, "step": 1}
+]}]

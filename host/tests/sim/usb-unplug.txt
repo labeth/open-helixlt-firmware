@@ -1,0 +1,27 @@
+# USB unplugged and plugged again in normal mode and in drive mode: the device enumerates again
+# as what it was, and an eject gives the drive back to the unit, which reads the library again.
+#! time 7s
+#! args --no-dsp
+#! expect text usb-dev2.txt "vid 1209 pid 0001"
+#! expect text usb-msc2.txt "vid 1209 pid 0001"
+#! expect console "system Drive(true)"
+#! expect console "drive back"
+#! expect console "library 13 items"
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev1.txt
++0     usb config 1
++0     usb unplug
+2.0s   usb plug
++0     usb enumerate usb-dev2.txt
++0     usb config 1
++0     editor drive drive
+3.0s   usb enumerate usb-msc1.txt
++0     usb config 1
++0     usb unplug
+3.5s   screenshot drive.png
+4.0s   usb plug
++0     usb enumerate usb-msc2.txt
++0     usb config 1
++0     usb bulk-out 0x01 5553424303000000000000000000061b000000020000000000000000000000
++0     usb bulk-in 0x81 13 usb-csw.bin
+6.0s   screenshot back.png

@@ -1,0 +1,8 @@
+# Record 0 is written with an image that does not know the marker: the exit does not leave one.
+#! time 15s
+#! args --chip-restarts 3 --reset-loses watchdog-flag
+#! writes 0
+#! expect start service usb start2 service2 !loaded !vendor !fault
+1s     usb enumerate dev
++0     usb config 1
++10ms  rescue write 0 rescue-untagged.img session

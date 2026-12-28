@@ -1,0 +1,37 @@
+# Memory map of the engine image (build.sh). ADSP-21469 data sheet rev B Table 3 for the
+# internal blocks. Block 0 holds the code of sound modules (MODCODE, filled by engine/module.c)
+# and the engine's code that runs least; block 1 the rest of the engine's code and its tables;
+# block 2 the engine's state (.bss2); block 3 the block arena (.bss3) and the stack. sections.txt
+# says for each file where its sections go; build.sh and harness/dsp-tests both go by it.
+memory BLOCK0 internal base 0x80000 normal 0x92000 .. 0x9DFFF   # 48-bit 0x8C000-0x93FFF
+memory BLOCK1 internal base 0xA0000 normal 0xB2000 .. 0xBDFFF   # 48-bit 0xAC000-0xB3FFF
+memory BLOCK2 internal base 0xC0000 normal 0xC0000 .. 0xC7FFF
+memory BLOCK3 internal base 0xE0000 normal 0xE0000 .. 0xE7FFF
+memory DDR2 external normal 0x200000 .. 0x3FFFFFF
+
+region IVT     BLOCK0 pm48 0x8C000 .. 0x8C0FF
+region MODCODE BLOCK0 pm48 0x8C100 .. 0x920FF   # include/arena.h MOD_CODE_WORDS
+region CODE    BLOCK0 pm48 0x92100 .. 0x93FFF
+region CODE2   BLOCK1 pm48 0xAC000 .. 0xB2ABF
+region DATA    BLOCK1 nw32 0xBC020 .. 0xBDFF7
+region KEEP    BLOCK1 nw32 0xBDFF8 .. 0xBDFFF    # no section: the boot leaves it as it was (engine/call.c)
+region BSS2    BLOCK2 nw32 0xC0000 .. 0xC7FFF
+region DATA3   BLOCK3 nw32 0xE0000 .. 0xE77FF
+region STACK   BLOCK3 nw32 0xE7800 .. 0xE7FFF
+# the arenas in DDR2 are in engine/board_dsp.h
+region EXT     DDR2   nw32 0x300000 .. 0x30FFFF
+
+place .ivt IVT
+place .text .text.* CODE
+place .text2 CODE2
+place .data .data.* .rodata .rodata.* .bss .bss.* DATA
+place .bss2 .pmdata .pmdata.* BSS2
+place .bss3 .data3 .data3.* .bss3.* DATA3
+place .ext .ext.* .extbss .extbss.* EXT
+
+symbol _mod_code = start MODCODE
+symbol _call_keep = start KEEP
+symbol __stack_start = start STACK
+symbol _stack_low = start STACK
+symbol __stack_end = end STACK
+entry _start

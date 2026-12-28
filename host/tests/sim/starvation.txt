@@ -1,0 +1,16 @@
+# Starved main loop (test build only): DIN MIDI CC 119 = 127 on channel 16 makes SysTick spin
+# forever, as an interrupt that outgrows its period would. The main loop stops feeding the
+# watchdog, and nothing else feeds it then, so the WWDT resets the chip 4 s later. The simulator models a chip
+# reset as the M4 stopping with ResetRequested (the boot ROM that would run is not public), so
+# the scenario expects that stop, nothing logged after the trigger, and no stop for any other
+# reason; the report after a real watchdog reset (start-up log, watchdog_reset=1 in the status
+# lines) needs a reboot and is checked in the firmware's start-up code path only.
+#! time 9s
+#! args --no-dsp
+#! allow-stop
+#! expect console "test: starving the main loop"
+#! expect sim "host m4 stopped: ResetRequested"
+#! expect !sim "Lockup"
+#! expect !console "PANIC"
+#! expect !console "status t=5"
+2.00s  midi bf 77 7f

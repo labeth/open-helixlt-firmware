@@ -1,0 +1,8 @@
+# The loader's watchdog is protected and does not reset the chip: a hang still ends, in the vendor firmware.
+#! time 9s
+# The loader writes the time-out flag as it is (bit 2).
+#! args --chip-restarts 3
+#! loader reg=0x40080004:0xB71B00,reg=0x40080000:0x15,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! injected 1
+#! expect start service start2 loaded vendor !service2 !fault
+2s     core m4 hang

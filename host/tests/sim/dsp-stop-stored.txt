@@ -1,0 +1,26 @@
+# A sound of a stored preset stops DSP 2 (with --dsp and OHFW_SOUNDS as for `dsp-stop`). Nobody
+# has just added it: the DSP says after its start in which sound it stopped, and the preset comes
+# back without that sound after this first stop.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 6.5s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "dsp 2 stopped: booting it again"
+#! expect console "Hang stopped the engine: held back"
+#! expect !console "dsp 2 link Up { epoch: 3 }"
+#! expect !console "dsp 1 stopped"
+# the tone is away for less than a second: DSP 2 starts after 1.65 s at the latest and records nothing for
+# at most 0.3 s while it is started again, and the recording is silent for at most 0.7 s
+#! expect wav-gap out.wav 6 1.9 6.4 700
+#! expect wav-lasts out.wav 4.55
+#! expect wav-tail out.wav 0.005 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 hang put
+1.9s   midi cf 0a

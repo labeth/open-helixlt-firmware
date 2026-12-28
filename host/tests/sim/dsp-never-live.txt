@@ -1,0 +1,19 @@
+# DSP 1 gets the graph of another preset and never says that it plays (with
+# --dsp $(dsp/harness/misbehave/build.sh never-live)). After three seconds the firmware starts this DSP
+# again, and the preset plays. DSP 2 goes on. The tone was away for 3.4 s when this was measured.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp never-live
+#! time 8s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "dsp 1 stopped: booting it again"
+#! expect console "message A processor stopped and starts again"
+#! expect console "number 3, preset 'New Preset' plays after"
+#! expect !console "dsp 2 stopped"
+# the tone is away for the three seconds and the start, and there at the end
+#! expect wav-gap out.wav 6 1.9 7.9 3700
+#! expect wav-same out.wav 6 2.9 3.4 7.4 7.9
+#! expect !console "PANIC"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+3.5s   midi cf 02

@@ -1,0 +1,6 @@
+# Neither sign survives: the service again, and never a dead unit.
+#! time 4s
+#! args --chip-restarts 3 --reset-loses watchdog-flag,local-sram
+#! injected 1
+#! expect start service fault start2 service2 !loaded !vendor
+2s     core m4 hardfault

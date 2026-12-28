@@ -1,0 +1,18 @@
+[package]
+name = "ohfw-proto"
+description = "Wire formats of the host firmware: CRC-32, host<->DSP messages, the editor protocol (OHEP) device side, M4<->M0 mailbox messages, USB descriptors and classes (UAC2, USB-MIDI, MSC)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+
+[features]
+# Update mode enumerates with the IDs in OHFW_UPDATE_VID / OHFW_UPDATE_PID (owner decision).
+update-stock-id = []
+
+[dev-dependencies]
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", features = ["host"] }

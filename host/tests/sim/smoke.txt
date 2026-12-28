@@ -1,0 +1,18 @@
+# Boot from the claimed-eMMC fixture: the store, the first preset, a preset played by the
+# editor, a footswitch that turns a sound off, its lights and the screen.
+#! time 3.5s
+#! args --no-dsp
+#! expect console "store open (163 slots)"
+#! expect console "library 13 items"
+#! expect console "input switch 32 Press -> Fs(0)"
+#! expect console "frame 1 page Home"
+#! expect file live 4f4801013500
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+2.0s   editor live green,lead50,hall live
+2.6s   screenshot home.png
+2.7s   fs 1 press
++80ms  fs 1 release
+3.3s   screenshot off.png

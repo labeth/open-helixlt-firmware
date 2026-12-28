@@ -1,0 +1,29 @@
+# A sound becomes louder and louder (with --dsp and OHFW_SOUNDS, a directory with the sounds of
+# tests/sim/sounds built by soundc). The guard on DSP 2 holds the output down; DSP 1 bypasses the sound,
+# the unit opens the guard, and the guitar is heard at its level again. The sound behind it, on DSP 2, got
+# the loud signal and is not to blame.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 7s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "preset 'loud,tame' plays after"
+#! expect console "dsp 1 bypassed node"
+#! expect console "Loud became too loud: bypassed"
+#! expect !console "Tame became"
+#! expect console "dsp 2 guard Holds"
+#! expect !console "guard Shut"
+# never silent for long, never above the ceiling, and at the end as loud as before
+#! expect wav-gap out.wav 6 2.8 6.9 200
+#! expect noclip out.wav 6
+#! expect wav-same out.wav 6 2.6 2.9 6.6 6.9
+#! expect !console "booting it again"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 loud,tame put
+3.0s   midi cf 0a

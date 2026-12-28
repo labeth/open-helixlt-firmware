@@ -1,0 +1,44 @@
+# How long a change takes, and how long the sound is away, with the largest library items in both
+# presets: a neural model with a cabinet response, and a room of 3 s (with --dsp and OHFW_SOUNDS, a
+# directory with the modules `capture`, `ircab` and `irverb`, the models NanoA, NanoB and FeatherA,
+# and the responses CabA, CabB, RoomA and RoomB). The second preset of a pair is loaded ahead.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 9.1s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+# a preset's name has 24 characters
+#! expect console "preset 'irverb=RoomA' plays after"
+#! expect console "preset 'irverb=RoomB' plays after"
+#! expect console "preset 'capture=NanoA,ircab=CabA' plays after"
+#! expect console "preset 'capture=NanoB,ircab=CabB' plays after"
+#! expect console "preset 'capture=FeatherA,ircab=C' plays after"
+#! expect wav-gap out.wav 6 2 9 20
+#! expect passes 0 8.5 10000
+# NanoA and NanoB are as loud the second time as the first
+#! expect wav-same out.wav 6 5.4 5.75 8.25 8.55
+#! expect wav-same out.wav 6 6 6.35 8.75 9.05
+#! expect noclip out.wav 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+#! expect !console "NeedsBoot"
+# the library has been read before the first change
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 capture=NanoA,ircab=CabA put1
++0     editor put 11 capture=NanoB,ircab=CabB put2
++0     editor put 20 irverb=RoomA put3
++0     editor put 21 irverb=RoomB put4
++0     editor put 30 capture=FeatherA,ircab=CabA put5
+2.9s   midi cf 14
+4.7s   midi cf 15
+5.2s   midi cf 0a
+5.8s   midi cf 0b
+6.4s   midi cf 1e
+7.0s   midi cf 15
+7.6s   midi cf 1e
+8.1s   midi cf 0a
+8.6s   midi cf 0b

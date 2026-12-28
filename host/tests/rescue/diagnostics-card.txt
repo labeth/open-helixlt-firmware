@@ -1,0 +1,9 @@
+# The full check of both host copies, on the card.
+#! time 60s
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "record 0: valid, may be written"
+#! expect-text client "record 1: valid, refused: kept as the way back"
+#! expect-text client "record 0 carries our tag:              true"
+#! expect-text client "record 1 is the vendor image expected: true"
+#! expect-text client "addressing proven:                     true"

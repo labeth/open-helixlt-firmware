@@ -1,0 +1,5 @@
+#! time 9s
+#! args --chip-restarts 3 --lockup continue
+#! injected 1
+#! expect start service start2 loaded vendor !service2
+2s     core m4 lockup

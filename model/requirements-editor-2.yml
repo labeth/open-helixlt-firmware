@@ -1,0 +1,29 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-466
+  title: Too many snapshot values are refused
+  text: 'If a preset from an editor has more than 96 snapshot values, then the firmware shall refuse the preset with the reason in words.'
+  notes: 'Cutting the values would change how the last snapshots sound. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PRESET-FORMAT
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the preset JSON with 96 and 97 values, and with values of controls that are not there.'
+- id: REQ-FW-476
+  title: Only finite values go to a DSP
+  text: 'If a value for a DSP is outside the finite numbers, then the firmware shall not send the value.'
+  notes: 'The engine refuses some such values itself; the side of the host covers every value, whatever a file said. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host test of the one place where all messages pass (engine/resources): each operation with a float operand is sent with a finite value, and with NaN and both infinities in each float operand it is not.'

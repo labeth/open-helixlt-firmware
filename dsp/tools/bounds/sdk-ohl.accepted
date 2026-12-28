@@ -1,0 +1,37 @@
+# Accepted findings of sir-bounds: DATE COUNT function | kind | assumption or OOB
+# reason (no line numbers: moved code keeps its keys). CI fails on a new key,
+# a count above the listed one, or an entry dated after the frozen date;
+# counts may only fall (sir-bounds --update-baseline lowers them).
+frozen 2026-12-23
+
+# The two functions of the board set a flag pin (src/ready.s); they take no pointer.
+2026-12-23 1 main | unmodelled | A-EXT: ready_assert (no definition, no contract) accesses no memory of the program
+2026-12-23 1 main | unmodelled | A-EXT: ready_init (no definition, no contract) accesses no memory of the program
+
+# payload has len words: ohl_next_frame passes a kept payload with the length it was stored with, at
+# most OHL_MAX_PAYLOAD, or its own two words with the length 2; ohl_fault_frame limits n. The
+# analysis does not tie len to the buffer.
+2026-12-23 1 ohl_build | load | OOB: offset # (+# words) in stack slot of ohl_next_frame (# words) of # words
+
+# READ TWICE. len is the frame's length field, which ohl_valid has limited to OHL_MAX_PAYLOAD (251):
+# the last word read is word 253 of a frame of 256. The analysis loses the limit between the two
+# functions.
+2026-12-23 1 accept | array | OOB: offset # (+# words) in an array of # words
+2026-12-23 1 accept | load | OOB: offset # (+# words) in rx of # words
+
+# counters of waiting frames and of words in the ring. The first ends the epoch at
+# OHL_MESSAGE_FRAMES and that verdict stays, so a wrap changes nothing; in the second n is limited
+# to OHL_MAX_MESSAGE first and out_len never exceeds OHL_OUT_WORDS, so the sum cannot wrap.
+2026-12-23 1 ohl_on_frame | wrapping-compare | OOB: compare of a value that may wrap (# computed by an add, multiply or shift beyond u#): a length check overflow can defeat
+2026-12-23 1 ohl_send | wrapping-compare | OOB: compare of a value that may wrap (# computed by an add, multiply or shift beyond u#): a length check overflow can defeat
+
+# have is below OHL_FRAME_WORDS between calls: it becomes 0 in the same call that makes it
+# OHL_FRAME_WORDS, and only this library writes it (A-OHL).
+2026-12-23 1 ohl_rx_push | store | OOB: offset # (+# words) in rx of # words
+
+# take is at most OHL_FRAME_WORDS - have and at most n - i, so have + k stays inside the frame and i
+# + k below n, the words of raw. ohl_dma_poll passes the ring from rd, which is below its RXW words,
+# and at most RXW - rd words; the receive pointer only decides how many, and one outside the ring
+# counts as 0.
+2026-12-23 2 ohl_rx_push_n | load | OOB: offset # (+# words) in rx_ring of # words
+2026-12-23 1 ohl_rx_push_n | store | OOB: offset # (+# words) in rx of # words

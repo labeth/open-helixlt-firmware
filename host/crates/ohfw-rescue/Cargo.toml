@@ -1,0 +1,25 @@
+[package]
+name = "ohfw-rescue"
+description = "Decisions of the rescue image (docs/rescue-image.md), hardware-free: start signs, exit rules, write policy, vendor image layout, diagnostics protocol"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[features]
+default = ["service"]
+# The part that needs an allocator: the message pipe with the diagnostics stream (M4 only).
+service = ["dep:ohfw-update"]
+
+[dependencies]
+ohfw-update = { path = "../ohfw-update", optional = true }
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", default-features = false }
+
+[dev-dependencies]
+# oracle: the tag the update tool's gate looks for
+hxpkg = { path = "../../../../open-helixlt-sdk/crates/hxpkg" }
+# the allocator behind the M4 program's heap, for the heap test
+linked_list_allocator = { version = "0.10.6", default-features = false }
+
+[lints]
+workspace = true

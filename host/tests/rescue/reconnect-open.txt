@@ -1,0 +1,14 @@
+# The cable is pulled while record 0 is open: nothing resets, and the next session finishes the repair.
+#! time 15s
+#! args --chip-restarts 3
+#! writes 0
+#! injected 2
+#! expect start service usb start2 loaded vendor !service2 !fault
+1s     usb enumerate before
++0     usb config 1
++10ms  rescue open 0 rescue.img opened
+3s     usb unplug
+4s     usb plug
++200ms usb enumerate after
++0     usb config 1
++10ms  rescue write 0 rescue.img session

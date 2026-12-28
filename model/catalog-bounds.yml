@@ -1,0 +1,19 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-FW-MALFORMED-INPUT
+    name: malformed input arrives at the DSP
+    definition: A module image, a message or a frame of the link that breaks its format, with or without a right checksum.
+  - id: EVT-FW-HOSTILE-REPORT
+    name: a hostile report arrives from a DSP
+    definition: A report that is malformed, unexpected or repeated arrives from a DSP.
+  - id: EVT-FW-SET-UP-TOO-LONG
+    name: the set-up of a sound takes longer than 0.5 s
+    definition: 750 blocks after the end of its graph has become first in the queue of the engine, the idle work of a sound still has something to do before the graph can start.
+  - id: EVT-FW-IMAGE-BUILT
+    name: an engine image is built
+    definition: dsp/build.sh has linked an engine image and written its map.
+  conditions:
+  - id: CND-FW-FREQUENCY-LACKING
+    name: the input lacks the frequency found
+    definition: Neither the frequency that the tuner has found nor both its second and its third harmonic nor three in a row up to the seventh sound in the input, nor, under 40 Hz, its second harmonic with a trace of the frequency itself.

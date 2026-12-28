@@ -1,0 +1,30 @@
+# Update mode with a host that stays silent for longer than the 4 s watchdog time-out, then
+# opens the update service stream (spec 08 §7.2: host port 0x1001 on node 0x10 towards device
+# port 0x03EF, open flags 0x21, acknowledgement base 0x1000), selects service 3 with type 1
+# frames and sends hello and info. The update loop must stay alive while idle (no watchdog
+# reset) and must wake for each mailbox message from the M0.
+#! time 9s
+#! args --no-dsp
+#! expect console "update mode (Forced)"
+#! expect !console "reset by watchdog"
+#! expect !console "PANIC"
+#! expect text usb-dev.txt "0904000002ff0000"
+#! expect file pipe-open.bin 0c00002880030110000000010001000900010000
+#! expect file pipe-sel.bin 08000018800301100002000809010000
+#! expect file pipe-echo.bin 12000018800301100003000c13010000000003000200000000000000
+#! expect file pipe-hello.bin 0c000018800301100004000c1701000001040404
+#! expect file pipe-info.bin 2c000018800301100005000c1b0100001000000003000000
+0s     fs 6 press
+0s     fs 12 press
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+6.5s   usb bulk-out 0x01 0c0000280110ef03000000020001002100100000
++0     usb bulk-in 0x81 512 pipe-open.bin
++0     usb bulk-out 0x01 11000018011080030002000c00100000010000000100000003000000
++0     usb bulk-in 0x81 512 pipe-sel.bin
++0     usb bulk-out 0x01 12000018011080030003000c00100000010000000200000000000000
++0     usb bulk-in 0x81 512 pipe-echo.bin
++0     usb bulk-out 0x01 0c000018011080030004000c0a100000aa000001
++0     usb bulk-in 0x81 512 pipe-hello.bin
++0     usb bulk-out 0x01 0c000018011080030005000c0e100000aa000003
++0     usb bulk-in 0x81 512 pipe-info.bin

@@ -1,0 +1,31 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-FW-SOUND-MAY-NOT-PLAY
+    name: a sound that has run on a DSP may no longer play
+    definition: The library or the settings change so that a sound that the DSP has run since its last start is not usable any more.
+  - id: EVT-FW-NAME-OF-HELD
+    name: a sound has the name of a sound that was held back
+    definition: The title or the module name of another file has the same letters and figures as that of a sound that is held back.
+  - id: EVT-FW-UNSIGNED-SOUND
+    name: a sound module has no signature
+    definition: A module in the library has no signature that is right.
+  - id: EVT-FW-ASKS-TO-ALLOW
+    name: the firmware asks the user to allow a sound
+    definition: The page on which the user answers whether a sound may be used is opened.
+  - id: EVT-FW-HELD-ALLOWED
+    name: the user allows a sound that was held back
+    definition: The user or the editor allows a sound that was held back after it stopped a DSP.
+  - id: EVT-FW-MAKERS-CLEARED
+    name: the user clears the trusted makers
+    definition: The user takes one or all signing keys from the list of trusted makers.
+  - id: EVT-FW-ITEM-LACKS
+    name: the library lacks the item that a block names
+    definition: No file in the library has the id that a block of the preset names.
+  - id: EVT-FW-FIGURES-WRONG
+    name: the figures of a sound module are wrong
+    definition: A figure of the module's header is above the limit of a DSP, or is not that of the image in the file.
+  states:
+  - id: CST-FW-SAFE-START
+    name: the unit runs after a safe start
+    definition: The unit was started with footswitch 1 held, or has turned the sounds off, and nobody has turned them on again.

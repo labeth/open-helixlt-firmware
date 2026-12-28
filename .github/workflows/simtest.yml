@@ -1,0 +1,113 @@
+# The host firmware in the simulator (docs/host-testing.md, section 2): every scenario of host/tests/sim but those that
+# need the panel's own firmware, which is in no repository. Four parts of about an hour of processor each
+# (scripts/simtest_parts.py); the last job fails unless every scenario has passed in exactly one of them. The
+# starts that hang have a job of their own.
+name: simtest
+on:
+  schedule:
+    - cron: '17 4 * * 1'  # weekly
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: simtest-${{ github.ref }}
+  # not on main: a commit there is tested to its end
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: '1.94.0'          # as in ci.yml
+# with this shell a step fails when any command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: thumbv7em-none-eabihf, thumbv7m-none-eabi, thumbv6m-none-eabi
+      - uses: ./open-helixlt-firmware/.github/actions/registers
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/host -> target
+            open-helixlt-firmware/host/fw -> target
+            open-helixlt-firmware/dsp -> target
+            open-sharc-toolchain -> target
+      - uses: ./open-helixlt-firmware/.github/actions/engine
+      - name: the scenarios of this part
+        env:
+          PART: ${{ matrix.part }}
+        run: open-helixlt-firmware/scripts/simtest_parts.py run "$PART" 4 "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: always()
+        with:
+          name: scenarios-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/reports/**/report.txt
+            ${{ runner.temp }}/reports/**/*.console
+            ${{ runner.temp }}/reports/**/*.png
+          if-no-files-found: error
+  # Every start that hangs or stops, made by ohfw-xtask (docs/failed-starts.md); the digest it writes is the one that a
+  # change to the shared start puts into host/tests/starts.digest.
+  starts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: thumbv7em-none-eabihf, thumbv6m-none-eabi
+      - uses: ./open-helixlt-firmware/.github/actions/registers
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/host -> target
+            open-helixlt-firmware/host/fw -> target
+            open-helixlt-firmware/dsp -> target
+            open-sharc-toolchain -> target
+      - name: every image that hangs
+        env:
+          OHFW_OUT: ${{ runner.temp }}/starts
+        working-directory: open-helixlt-firmware/host
+        run: cargo run -p ohfw-xtask -- starts
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: always()
+        with:
+          name: starts
+          path: |
+            ${{ runner.temp }}/starts/starts.digest
+            ${{ runner.temp }}/starts/sim/report.txt
+            ${{ runner.temp }}/starts/sim/**/*.console
+          if-no-files-found: error
+  complete:
+    needs: scenarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0   # v5
+        with:
+          pattern: scenarios-*
+          path: parts
+      - name: every scenario has passed in exactly one part
+        run: scripts/simtest_parts.py check 4 parts/scenarios-*

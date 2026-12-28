@@ -1,0 +1,16 @@
+[package]
+name = "repo-policy"
+description = "Repository policy checks: licence fields, recorded dependencies, provenance and content rules"
+publish = false
+edition = "2021"
+license = "GPL-3.0-or-later"
+version = "0.1.0"
+
+[dependencies]
+
+# Standalone: the firmware's host/ and dsp/ have their own build setups.
+[workspace]
+
+[dev-dependencies]
+# workflow_files_parse: a YAML parser without the encoding feature (MIT OR Apache-2.0)
+yaml-rust2 = { version = "0.10", default-features = false }

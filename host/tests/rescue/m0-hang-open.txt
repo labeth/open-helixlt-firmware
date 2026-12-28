@@ -1,0 +1,13 @@
+# Record 0 is open: a dead M0 is started again and nothing resets, so the write can be repeated.
+#! time 12s
+#! args --chip-restarts 3
+#! writes 0
+#! injected 1
+#! expect start service usb !start2 !fault
+#! expect-text after "vid 1209 pid 0001"
+1s     usb enumerate before
++0     usb config 1
++10ms  rescue open 0 rescue.img opened
++1s    core m0 hang
+10s    usb enumerate after
++0     usb config 1

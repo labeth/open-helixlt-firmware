@@ -1,0 +1,15 @@
+# eMMC write errors (a CRC error on every block) while a preset is stored: the unit says so and
+# keeps running; when writes work again, the next one succeeds.
+#! time 5s
+#! args --no-dsp
+#! expect console "emmc access failed"
+#! expect console "message Save failed"
+#! expect file put2 4f4801013200
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+2.0s   emmc fail-writes on
+2.1s   editor put 3 green put1
+3.0s   screenshot error.png
+3.2s   emmc fail-writes off
+3.4s   editor put 3 green put2

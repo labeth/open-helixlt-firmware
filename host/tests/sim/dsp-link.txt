@@ -1,0 +1,17 @@
+# DSP 2 hears next to nothing from DSP 1 after its first two starts although both run (with --dsp
+# $(dsp/harness/misbehave/build.sh lost-link)). The unit sees that the blocks do not arrive and
+# starts DSP 2 again until they do: the guitar is heard at the end.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp lost-link
+#! time 6s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "The sound processors lost each other"
+#! expect console "dsp 2 link Up { epoch: 3 }"
+#! expect !console "dsp 2 link Up { epoch: 4 }"
+#! expect !console "dsp 1 stopped"
+#! expect wav-tail out.wav 0.005 6
+#! expect !console "do not reach each other"
+#! expect !console "PANIC"
+1.0s   midi bf 74 01
+5.9s   screenshot end.png

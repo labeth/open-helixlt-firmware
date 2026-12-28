@@ -1,0 +1,9 @@
+# Boot after `claim-cut`: the claim is completed (volume formatted again, or claimed from
+# scratch when the cut came before the descriptors), the store opens, the unit runs.
+#! time 3s
+#! args --no-dsp
+#! emmc-from claim-cut
+#! expect console "formatted again"
+#! expect console "store open (163 slots)"
+#! expect !console "drive region refused"
+#! expect !console "PANIC"

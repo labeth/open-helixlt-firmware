@@ -1,0 +1,4 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "nentry", "label": "Response", "varname": "response", "init": 0, "min": 0, "max": 255, "step": 1, "meta": [{"resource": "ir"}]},
+  {"type": "nentry", "label": "Model", "varname": "model", "init": 6, "min": 0, "max": 255, "step": 1, "meta": [{"resource": "model"}]}
+]}]

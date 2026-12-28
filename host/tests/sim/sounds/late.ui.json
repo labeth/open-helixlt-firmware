@@ -1,0 +1,3 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "hslider", "label": "Place", "varname": "place", "init": 0, "min": 0, "max": 15999, "step": 1}
+]}]

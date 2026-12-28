@@ -1,0 +1,10 @@
+#! time 3s
+#! injected 2
+#! expect start service usb !start2 !fault
+#! expect-text after "vid 1209 pid 0001"
+1s     usb enumerate before
++0     usb config 1
+1500ms usb unplug
+2s     usb plug
++200ms usb enumerate after
++0     usb config 1

@@ -1,0 +1,12 @@
+# The header of record 0 cannot be read, record 1 is valid: the update tool repairs record 0.
+#! time 200s
+#! args --chip-restarts 3 --host rescue.img --emmc-read-error 0x0:heal:crc
+#! injected 1
+#! writes 0
+#! client copies
+#! client hxupdate update rescue.hxf --rescue-unit --no-reset
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "record 0: unreadable, may be written"
+#! expect-text client "written: records [0]"
+#! expect-text client "record 0: valid, may be written"

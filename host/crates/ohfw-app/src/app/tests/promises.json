@@ -1,0 +1,580 @@
+{
+"about": "What each control promises on each screen. The unit starts on the home page: Noise Gate, Test Box and Stereo Chorus play for the guitar, Electric Piano and Tape Echo for the keys, Studio Kit for the drums; Test Box is selected with the second of its three pages, preset 010 plays with snapshot 3, the sequencer is on lane 4, step 6. 'open' are the controls that lead to the screen. A line names its controls, * for any word, and what they do: numbers by how much, words as they are then. The first line that fits a control counts: those of the screen, then those of the groups it is like, then those of every page. Nothing in 'sends' is a promise too: the control does nothing. 'only' names the controls that a screen is about, by how their names start; the others are those of a screen before.",
+"groups": {
+"every page": [
+  {"control": "HOME", "sends": {"unit": {"page": "Home"}}},
+  {"control": "MENU", "sends": {"unit": {"page": "Menu"}}},
+  {"control": "PRESET", "sends": {"unit": {"page": "Presets", "line": 9}}},
+  {"control": "SAVE", "sends": {"unit": {"message": "Saved to 010"}}},
+  {"control": "BYPASS", "sends": {"preset": {"Test Box": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "pad 1", "sends": {"unit": {"page": "Home", "place": -1, "tab": -1}}},
+  {"control": "pad 2", "sends": {"unit": {"page": "Home"}}},
+  {"control": "pad 3", "sends": {"unit": {"page": "Home", "place": 1, "tab": -1}}},
+  {"control": "pad 4", "sends": {"unit": {"page": "Home", "part": 1, "tab": -1}}},
+  {"control": "pad *", "sends": {}},
+  {"control": "FS 1, FS 1 held", "sends": {"preset": {"Noise Gate": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 2, FS 2 held", "sends": {"preset": {"Test Box": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 3, FS 3 held", "sends": {"preset": {"Stereo Chorus": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 4, FS 4 held", "sends": {"preset": {"Tape Echo": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Snapshot"}}},
+  {"control": "FS 6 held", "sends": {"unit": {"mode": "Looper"}}},
+  {"control": "FS 12 held, toe", "sends": {"unit": {"page": "Tuner"}, "sound": {"gets": "tuner on, value"}}},
+  {"control": "FS *, FS * held", "sends": {}},
+  {"control": "switch 7, encoder 6", "sends": {}}
+],
+"sound": [
+  {"control": "stick left, stick turned left", "sends": {"unit": {"place": -1, "tab": -1}}},
+  {"control": "stick right, stick turned right", "sends": {"unit": {"place": 1, "tab": -1}}},
+  {"control": "PAGE left", "sends": {"unit": {"tab": -1}}},
+  {"control": "PAGE right", "sends": {"unit": {"tab": 1}}},
+  {"control": "ACTION", "sends": {"unit": {"page": "Actions"}}},
+  {"control": "pad 1", "sends": {"unit": {"place": -1, "tab": -1}}},
+  {"control": "pad 2", "sends": {}},
+  {"control": "pad 3", "sends": {"unit": {"place": 1, "tab": -1}}},
+  {"control": "pad 4", "sends": {"unit": {"part": 1, "tab": -1}}}
+],
+"test box": [
+  {"control": "knob 1 left", "sends": {"preset": {"Gain": -0.1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 right", "sends": {"preset": {"Gain": 0.1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 push", "sends": {"unit": {"touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"preset": {"Shape": -1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right, knob 2 push", "sends": {"preset": {"Shape": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 3 left", "sends": {"unit": {"touched": "knob 3"}}},
+  {"control": "knob 3 right, knob 3 push", "sends": {"preset": {"Bright": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 4 left, knob 4 right", "sends": {"unit": {"touched": "knob 4"}}},
+  {"control": "knob 4 push", "sends": {"sound": {"gets": "value"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 5 left", "sends": {"preset": {"Stages": -1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 5"}}},
+  {"control": "knob 5 right", "sends": {"preset": {"Stages": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 5"}}},
+  {"control": "knob 5 push", "sends": {"unit": {"touched": "knob 5"}}},
+  {"control": "knob 6 left", "sends": {"preset": {"Blend": -1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 6 right", "sends": {"preset": {"Blend": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 6 push", "sends": {"unit": {"touched": "knob 6"}}}
+],
+"home": [
+  {"control": "stick push", "sends": {"unit": {"page": "Edit"}}},
+  {"control": "stick up", "sends": {}},
+  {"control": "stick down", "sends": {"unit": {"part": 1, "tab": -1}}},
+  {"control": "HOME", "sends": {}}
+],
+"list, on its second line": [
+  {"control": "knob 6 left, knob 6 right", "sends": {}},
+  {"control": "knob * left, stick turned left, stick up", "sends": {"unit": {"line": -1}}},
+  {"control": "knob * right, stick turned right, stick down", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE left", "sends": {"unit": {"line": -1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 6}}}
+],
+"question, on its second line": [
+  {"control": "knob 6 left, knob 6 right", "sends": {}},
+  {"control": "knob * left, stick turned left, stick up, PAGE left", "sends": {"unit": {"line": -1}}},
+  {"control": "knob * right, stick turned right, stick down, PAGE right", "sends": {}}
+],
+"one line": [
+  {"control": "knob * left, knob * right, stick turned left, stick turned right", "sends": {}},
+  {"control": "stick up, stick down, PAGE left, PAGE right", "sends": {}}
+],
+"no line": [
+  {"control": "knob * left, knob * right, knob * push, stick turned left, stick turned right", "sends": {}},
+  {"control": "stick up, stick down, stick right, stick push, PAGE left, PAGE right", "sends": {}}
+],
+"lines of the menu": [
+  {"control": "line Volume", "sends": {}},
+  {"control": "line Volume turned", "sends": {"keeps": {"volume": 1}, "sound": {"gets": "volume"}}},
+  {"control": "line Songs", "sends": {"unit": {"page": "Songs"}}},
+  {"control": "line Presets", "sends": {"unit": {"page": "Presets", "line": 9}}},
+  {"control": "line Snapshots", "sends": {"unit": {"page": "Snapshots", "line": 2}}},
+  {"control": "line Mixer", "sends": {"unit": {"page": "Mixer"}}},
+  {"control": "line Keys", "sends": {"unit": {"page": "Keys"}}},
+  {"control": "line Drum Sequencer", "sends": {"unit": {"page": "Sequencer"}}},
+  {"control": "line Guitar to MIDI", "sends": {"unit": {"page": "Route"}}},
+  {"control": "line Tempo", "sends": {"unit": {"page": "Tempo"}}},
+  {"control": "line Looper", "sends": {"unit": {"page": "Looper"}}},
+  {"control": "line Library", "sends": {"unit": {"page": "Library"}}},
+  {"control": "line MIDI", "sends": {"unit": {"page": "Midi"}}},
+  {"control": "line Settings", "sends": {"unit": {"page": "Settings"}}},
+  {"control": "line USB Drive", "sends": {"unit": {"page": "Drive"}}}
+],
+"below the menu": [
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Menu"}}}
+]
+},
+"screens": [
+{"screen": "home", "like": ["home", "sound", "test box"], "lines": []},
+{"screen": "page of a sound", "open": ["stick push"], "like": ["sound", "test box"], "lines": [
+  {"control": "stick push, HOME", "sends": {"unit": {"page": "Home"}}},
+  {"control": "stick up", "sends": {"unit": {"tab": -1}}},
+  {"control": "stick down", "sends": {"unit": {"tab": 1}}}
+]},
+{"screen": "home, page of a data control", "open": ["PAGE right"], "like": ["home"], "lines": [
+  {"control": "knob 1 left, knob 1 right", "sends": {"preset": {"item": "Bright 2x12", "changed": "on"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 push", "sends": {"unit": {"page": "Items"}}},
+  {"control": "knob 2 left", "sends": {"preset": {"Side": -1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right, knob 2 push", "sends": {"preset": {"Side": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob * left, knob * right, knob * push", "sends": {}},
+  {"control": "stick left, stick turned left, pad 1", "sends": {"unit": {"place": -1, "tab": -2}}},
+  {"control": "stick right, stick turned right, pad 3", "sends": {"unit": {"place": 1, "tab": -2}}},
+  {"control": "stick down, pad 4", "sends": {"unit": {"part": 1, "tab": -2}}},
+  {"control": "pad 2", "sends": {}},
+  {"control": "PAGE left", "sends": {"unit": {"tab": -1}}},
+  {"control": "PAGE right", "sends": {}},
+  {"control": "ACTION", "sends": {"unit": {"page": "Actions"}}}
+]},
+{"screen": "home, keys", "open": ["stick down"], "like": ["home"], "lines": [
+  {"control": "knob 2 left", "sends": {"unit": {"touched": "knob 2"}}},
+  {"control": "knob 1 left, knob 1 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 2 right, knob 2 push", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 3 left, knob 3 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 4 left, knob 4 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 5 left, knob 5 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 5"}}},
+  {"control": "knob 6 left, knob 6 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 1 push", "sends": {"unit": {"touched": "knob 1"}}},
+  {"control": "knob 3 push", "sends": {"unit": {"touched": "knob 3"}}},
+  {"control": "knob 4 push", "sends": {"unit": {"touched": "knob 4"}}},
+  {"control": "knob 5 push", "sends": {"unit": {"touched": "knob 5"}}},
+  {"control": "knob 6 push", "sends": {"unit": {"touched": "knob 6"}}},
+  {"control": "stick up", "sends": {"unit": {"part": -1}}},
+  {"control": "stick down", "sends": {"unit": {"part": 1}}},
+  {"control": "stick left, stick turned left", "sends": {"unit": {"place": -1}}},
+  {"control": "stick right, stick turned right", "sends": {"unit": {"place": 1}}},
+  {"control": "ACTION", "sends": {"unit": {"page": "Actions"}}},
+  {"control": "BYPASS", "sends": {"preset": {"Tape Echo": "off", "changed": "on"}, "sound": {"gets": "bypass"}}},
+  {"control": "PAGE left", "sends": {}},
+  {"control": "PAGE right", "sends": {"unit": {"tab": 1}}},
+  {"control": "pad 1", "sends": {"unit": {"part": -1, "place": -1}}},
+  {"control": "pad 2", "sends": {"unit": {"part": -1}}},
+  {"control": "pad 3", "sends": {"unit": {"part": -1, "place": 1}}},
+  {"control": "pad 4", "sends": {}}
+]},
+{"screen": "home, the free place", "open": ["stick right", "stick right"], "like": ["home"], "lines": [
+  {"control": "knob * left, knob * right, knob * push", "sends": {}},
+  {"control": "stick push, ACTION", "sends": {"unit": {"page": "Picker"}}},
+  {"control": "stick left, stick turned left, pad 3", "sends": {"unit": {"place": -1}}},
+  {"control": "stick right, stick turned right, PAGE left, PAGE right, BYPASS", "sends": {}},
+  {"control": "stick down", "sends": {"unit": {"part": 1, "place": -1}}},
+  {"control": "pad 1", "sends": {"unit": {"place": -3}}},
+  {"control": "pad 2", "sends": {"unit": {"place": -2}}},
+  {"control": "pad 4", "sends": {"unit": {"part": 1, "place": -2}}}
+]},
+{"screen": "what can be done with a sound", "open": ["ACTION", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE right", "sends": {"unit": {"line": 5}}},
+  {"control": "knob * push, stick push, stick right, line Replace it", "sends": {"unit": {"page": "Picker"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "line Add a sound after it", "sends": {"unit": {"page": "Picker", "place": 1}}},
+  {"control": "line Ready-made settings", "sends": {"unit": {"page": "SoundPresets"}}},
+  {"control": "line Footswitch", "sends": {"unit": {"page": "Assign"}}},
+  {"control": "line Move left", "sends": {"preset": {"sounds": "Test Box, Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": -1}}},
+  {"control": "line Move right", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Test Box, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": 1}}},
+  {"control": "line Remove", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}}
+]},
+{"screen": "what can be done, after a knob was turned", "open": ["knob 5 right", "ACTION", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "line Pedal 1 moves Stages", "sends": {"preset": {"pedal 1": "Test Box Stages"}, "unit": {"message": "Pedal 1 set"}}},
+  {"control": "line Pedal 2 moves Stages", "sends": {"preset": {"pedal 2": "Test Box Stages"}, "unit": {"message": "Pedal 2 set"}}},
+  {"control": "knob * push, stick push, stick right, line Replace it", "sends": {"unit": {"page": "Picker"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "line Add a sound after it", "sends": {"unit": {"page": "Picker", "place": 1}}},
+  {"control": "line Ready-made settings", "sends": {"unit": {"page": "SoundPresets"}}},
+  {"control": "line Footswitch", "sends": {"unit": {"page": "Assign"}}},
+  {"control": "line Move left", "sends": {"preset": {"sounds": "Test Box, Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": -1}}},
+  {"control": "line Move right", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Test Box, Electric Piano, Tape Echo, Studio Kit"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": 1}}},
+  {"control": "line Remove", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": ""}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "FS 1, FS 1 held", "sends": {"preset": {"Noise Gate": "off"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 2, FS 2 held, BYPASS", "sends": {"preset": {"Test Box": "off"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 3, FS 3 held", "sends": {"preset": {"Stereo Chorus": "off"}, "sound": {"gets": "bypass"}}},
+  {"control": "FS 4, FS 4 held", "sends": {"preset": {"Tape Echo": "off"}, "sound": {"gets": "bypass"}}},
+  {"control": "SAVE", "sends": {"preset": {"changed": "off"}, "unit": {"message": "Saved to 010"}}}
+]},
+{"screen": "sounds to replace one", "open": ["ACTION", "line Replace it", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "knob 1 left, stick left, PAGE left", "sends": {"unit": {"class": 8, "line": -1}}},
+  {"control": "knob 1 right, stick right, PAGE right", "sends": {"unit": {"class": 1, "line": -1}}},
+  {"control": "knob 2 left", "sends": {"unit": {"line": -1}}},
+  {"control": "knob 2 right", "sends": {"unit": {"line": 1}}},
+  {"control": "knob * push, stick push, line British Lead 50", "sends": {"preset": {"sounds": "Noise Gate, British Lead 50, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "British Lead 50", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "line 4x12 Closed", "sends": {"preset": {"sounds": "Noise Gate, 4x12 Closed, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "4x12 Closed", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Green Drive", "sends": {"preset": {"sounds": "Noise Gate, Green Drive, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Green Drive", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Guitar to MIDI", "sends": {"preset": {"sounds": "Noise Gate, Guitar to MIDI, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Guitar to MIDI", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line IR Cabinet", "sends": {"preset": {"sounds": "Noise Gate, IR Cabinet, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "IR Cabinet", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Large Hall", "sends": {"preset": {"sounds": "Noise Gate, Large Hall, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Large Hall", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Noise Gate", "sends": {"preset": {"sounds": "Noise Gate, Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Noise Gate", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Stereo Chorus", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Stereo Chorus", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Tape Echo", "sends": {"preset": {"sounds": "Noise Gate, Tape Echo, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Tape Echo", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Test Box", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}}
+]},
+{"screen": "sounds to add, of one class", "open": ["stick right", "ACTION", "line Add a sound after it", "stick left"], "like": ["one line"], "lines": [
+  {"control": "knob 1 left, stick left, PAGE left", "sends": {"unit": {"class": -1}}},
+  {"control": "knob 1 right, stick right, PAGE right", "sends": {"unit": {"class": -8}}},
+  {"control": "knob * push, stick push, line Guitar to MIDI", "sends": {"preset": {"sounds": "Noise Gate, Test Box, Stereo Chorus, Guitar to MIDI, Electric Piano, Tape Echo, Studio Kit", "FS 5": "Guitar to MIDI", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home"}}},
+  {"control": "ACTION, HOME", "sends": {"unit": {"page": "Home", "place": -1}}},
+  {"control": "MENU", "sends": {"unit": {"page": "Menu", "place": -1}}},
+  {"control": "PRESET", "sends": {"unit": {"page": "Presets", "line": 9, "place": -1}}},
+  {"control": "pad 1", "sends": {"unit": {"page": "Home", "place": -3}}},
+  {"control": "pad 2", "sends": {"unit": {"page": "Home", "place": -2}}},
+  {"control": "pad 3", "sends": {"unit": {"page": "Home", "place": -1}}},
+  {"control": "pad 4", "sends": {"unit": {"page": "Home", "part": 1, "place": -2, "class": -8}}},
+  {"control": "BYPASS", "sends": {}}
+]},
+{"screen": "impulse responses", "open": ["PAGE right", "knob 1 push", "stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Warm 1x15", "sends": {"preset": {"item": "Warm 1x15", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Edit"}}},
+  {"control": "line Bright 2x12", "sends": {"preset": {"item": "Bright 2x12", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Edit"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Edit"}}},
+  {"control": "pad 1", "sends": {"unit": {"page": "Home", "place": -1, "tab": -2}}},
+  {"control": "pad 3", "sends": {"unit": {"page": "Home", "place": 1, "tab": -2}}},
+  {"control": "pad 4", "sends": {"unit": {"page": "Home", "part": 1, "tab": -2}}}
+]},
+{"screen": "ready-made settings of a sound", "open": ["ACTION", "line Ready-made settings"], "like": ["one line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Loud", "sends": {"preset": {"Low": 5, "Gain": 5, "Shape": 1, "Bright": 1, "Kick": 1, "Stages": 2, "Blend": 50, "Side": 1, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"page": "Edit", "message": "Loud"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Actions"}}}
+]},
+{"screen": "footswitch for a sound", "open": ["ACTION", "line Footswitch", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Footswitch 2", "sends": {"preset": {"FS 2": "", "changed": "on"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Actions"}}},
+  {"control": "line Footswitch 1", "sends": {"preset": {"FS 1": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 3", "sends": {"preset": {"FS 3": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 4", "sends": {"preset": {"FS 4": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 5", "sends": {"preset": {"FS 5": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 7", "sends": {"preset": {"FS 7": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 8", "sends": {"preset": {"FS 8": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 9", "sends": {"preset": {"FS 9": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 10", "sends": {"preset": {"FS 10": "Test Box", "changed": "on"}}},
+  {"control": "line Footswitch 11", "sends": {"preset": {"FS 11": "Test Box", "changed": "on"}}}
+]},
+{"screen": "library", "open": ["MENU", "line Library", "stick down"], "like": ["list, on its second line", "below the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right, line * *, line * * *", "sends": {"unit": {"page": "Item"}}}
+]},
+{"screen": "item of the library", "open": ["MENU", "line Library", "line Test Box", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE right", "sends": {"unit": {"line": 2}}},
+  {"control": "knob * push, stick push, stick right", "sends": {}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Library"}}},
+  {"control": "line Test Box, line Signature, line Used by", "sends": {}},
+  {"control": "line Delete", "sends": {"unit": {"page": "Confirm"}}}
+]},
+{"screen": "delete an item?", "open": ["MENU", "line Library", "line Test Box", "line Delete", "stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Delete it", "sends": {"keeps": {"sounds allowed": -1}, "preset": {"sounds": "Noise Gate, box, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "box"}, "sound": {"gets": "graph"}, "unit": {"page": "Library", "message": "Deleted Test Box"}}},
+  {"control": "stick left, ACTION, line Keep it", "sends": {"unit": {"page": "Item"}}}
+]},
+{"screen": "allow a sound?", "given": "box held back", "open": ["ACTION", "line Allow this sound", "stick down"], "only": ["line", "knob", "stick", "PAGE", "ACTION"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE right", "sends": {"unit": {"line": 2}}},
+  {"control": "knob * push, stick push, stick right, line Test Box, line A sound is a program", "sends": {}},
+  {"control": "stick left, ACTION, line Keep it off", "sends": {"unit": {"page": "Actions"}}},
+  {"control": "line Allow this sound", "sends": {"keeps": {"sounds held back": -1, "sounds allowed": 1}, "sound": {"gets": "graph"}, "unit": {"page": "Actions", "message": "Allowed"}}}
+]},
+{"screen": "allow a sound of an unknown maker?", "given": "box of a maker", "open": ["ACTION", "line Allow this sound"], "only": ["line"], "lines": [
+  {"control": "line Test Box, line A sound is a program", "sends": {}},
+  {"control": "line Keep it off", "sends": {"unit": {"page": "Actions"}}},
+  {"control": "line Allow this sound", "sends": {"keeps": {"sounds allowed": 1}, "sound": {"gets": "graph"}, "unit": {"page": "Actions", "message": "Allowed"}}},
+  {"control": "line Allow all sounds of its maker", "sends": {"keeps": {"trusted makers": 1}, "sound": {"gets": "graph"}, "unit": {"page": "Actions", "message": "Allowed"}}}
+]},
+{"screen": "trusted makers", "given": "two makers trusted", "open": ["MENU", "line Settings", "line Trusted makers", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE right", "sends": {"unit": {"line": 2}}},
+  {"control": "knob * push, stick push, stick right, line Key *", "sends": {"keeps": {"trusted makers": -1}, "sound": {"gets": "graph"}, "unit": {"message": "No longer trusted"}}},
+  {"control": "line Trust no maker", "sends": {"keeps": {"trusted makers": -2}, "sound": {"gets": "graph"}, "unit": {"message": "No maker is trusted"}}},
+  {"control": "line Forget the allowed sounds", "sends": {"keeps": {"sounds allowed": -12}, "sound": {"gets": "graph"}, "unit": {"message": "Every sound asks again"}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "restore the backup?", "open": ["MENU", "line Settings", "line Restore the backup", "stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Restore it", "sends": {"unit": {"page": "Settings", "message": "Storage error"}}},
+  {"control": "stick left, ACTION, line Keep everything", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "write a backup of a unit without presets?", "given": "only a backup", "open": ["stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Write it anyway", "sends": {"unit": {"page": "Settings", "message": "Storage error"}}},
+  {"control": "stick left, ACTION, line Keep everything", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "no presets, but a backup", "given": "no presets, but a backup", "open": [], "only": ["line"], "lines": [
+  {"control": "line Restore it", "sends": {"unit": {"page": "Home", "message": "Storage error"}}},
+  {"control": "line Start as a new unit", "sends": {"sound": {"gets": "graph"}, "unit": {"page": "Home", "preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}}
+]},
+{"screen": "reset the unit?", "open": ["MENU", "line Settings", "line Reset", "stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Delete them", "sends": {"keeps": {"full level": "off", "volume": 7, "sounds allowed": -12}, "sound": {"gets": "graph"}, "unit": {"page": "Settings", "message": "Presets and settings reset", "preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "stick left, ACTION, line Keep everything", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "presets", "open": ["PRESET"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE left", "sends": {"unit": {"line": -6}}},
+  {"control": "knob * push, stick push, stick right, line Wide Lead", "sends": {"sound": {"gets": "graph"}, "unit": {"place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "PRESET", "sends": {}},
+  {"control": "line First Preset", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "line Empty", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -8, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}}
+]},
+{"screen": "presets, the next place", "open": ["PRESET", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE left", "sends": {"unit": {"line": -6}}},
+  {"control": "knob * push, stick push, stick right", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 1, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "PRESET", "sends": {"unit": {"line": -1}}},
+  {"control": "SAVE", "sends": {"unit": {"preset": 1, "message": "Saved to 011"}}},
+  {"control": "line Wide Lead", "sends": {"sound": {"gets": "graph"}, "unit": {"place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "line First Preset", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "line Empty", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -8, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}}
+]},
+{"screen": "songs", "open": ["MENU", "line Songs"], "like": ["one line", "below the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right, line First Song", "sends": {"sound": {"gets": "graph"}, "unit": {"song": "0, step 0", "mode": "Preset", "preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}}
+]},
+{"screen": "snapshots", "open": ["MENU", "line Snapshots"], "like": ["list, on its second line"], "lines": [
+  {"control": "PAGE left", "sends": {"unit": {"line": -2}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 5}}},
+  {"control": "knob * push, stick push, stick right, line Snapshot 3", "sends": {}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Home"}}},
+  {"control": "line Snapshot 1", "sends": {"unit": {"snapshot": -2}}},
+  {"control": "line Snapshot 2", "sends": {"unit": {"snapshot": -1}}},
+  {"control": "line Snapshot 4", "sends": {"unit": {"snapshot": 1}}},
+  {"control": "line Snapshot 5", "sends": {"unit": {"snapshot": 2}}},
+  {"control": "line Snapshot 6", "sends": {"unit": {"snapshot": 3}}},
+  {"control": "line Snapshot 7", "sends": {"unit": {"snapshot": 4}}},
+  {"control": "line Snapshot 8", "sends": {"unit": {"snapshot": 5}}}
+]},
+{"screen": "mixer", "open": ["MENU", "line Mixer"], "like": ["no line", "below the menu"], "lines": [
+  {"control": "knob 1 left", "sends": {"preset": {"Guitar level": -0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 right", "sends": {"preset": {"Guitar level": 0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"preset": {"Keys level": -0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right", "sends": {"preset": {"Keys level": 0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 3 left", "sends": {"preset": {"Drums level": -0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 3 right", "sends": {"preset": {"Drums level": 0.5, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 4 left", "sends": {"preset": {"Guitar pan": -2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 4 right", "sends": {"preset": {"Guitar pan": 2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 5 left", "sends": {"preset": {"Keys pan": -2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 5"}}},
+  {"control": "knob 5 right", "sends": {"preset": {"Keys pan": 2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 5"}}},
+  {"control": "knob 6 left", "sends": {"preset": {"Drums pan": -2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 6 right", "sends": {"preset": {"Drums pan": 2, "changed": "on"}, "sound": {"gets": "value"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 1 push, knob 4 push", "sends": {"preset": {"Guitar muted": "on", "changed": "on"}, "sound": {"gets": "value"}}},
+  {"control": "knob 2 push, knob 5 push", "sends": {"preset": {"Keys muted": "on", "changed": "on"}, "sound": {"gets": "value"}}},
+  {"control": "knob 3 push, knob 6 push", "sends": {"preset": {"Drums muted": "on", "changed": "on"}, "sound": {"gets": "value"}}}
+]},
+{"screen": "keys", "open": ["MENU", "line Keys"], "like": ["no line", "below the menu"], "lines": [
+  {"control": "knob 1 left", "sends": {"preset": {"octave": -1, "changed": "on"}, "sound": {"gets": "notes off"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 right", "sends": {"preset": {"octave": 1, "changed": "on"}, "sound": {"gets": "notes off"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right", "sends": {"preset": {"velocity": "Soft", "changed": "on"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 3 left", "sends": {"preset": {"bend": -1, "changed": "on"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 3 right", "sends": {"preset": {"bend": 1, "changed": "on"}, "unit": {"touched": "knob 3"}}}
+]},
+{"screen": "sequencer", "open": ["MENU", "line Drum Sequencer"], "lines": [
+  {"control": "knob 1 left", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "transport"}, "unit": {"tempo": -1, "touched": "knob 1"}}},
+  {"control": "knob 1 right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "transport"}, "unit": {"tempo": 1, "touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right", "sends": {"preset": {"swing": 1, "changed": "on"}, "sound": {"gets": "transport"}, "unit": {"touched": "knob 2"}}},
+  {"control": "knob 3 left", "sends": {"unit": {"touched": "knob 3"}}},
+  {"control": "knob 3 right", "sends": {"sound": {"gets": "order"}, "unit": {"pattern": 1, "step": -5, "touched": "knob 3"}}},
+  {"control": "knob 3 push", "sends": {"preset": {"order": "[0]", "changed": "on"}, "sound": {"gets": "order"}}},
+  {"control": "knob 4 left", "sends": {"preset": {"pattern 1 steps": -1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 4 right", "sends": {"preset": {"pattern 1 steps": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"touched": "knob 4"}}},
+  {"control": "knob 4 push", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "order"}}},
+  {"control": "knob 5 left", "sends": {"unit": {"lane": -1, "touched": "knob 5"}}},
+  {"control": "knob 5 right", "sends": {"unit": {"lane": 1, "touched": "knob 5"}}},
+  {"control": "knob 6 left", "sends": {"preset": {"lane 4 note": -1, "changed": "on"}, "sound": {"gets": "lanes, order, pattern"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob 6 right", "sends": {"preset": {"lane 4 note": 1, "changed": "on"}, "sound": {"gets": "lanes, order, pattern"}, "unit": {"touched": "knob 6"}}},
+  {"control": "knob * push", "sends": {}},
+  {"control": "stick push", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}}},
+  {"control": "stick up", "sends": {"unit": {"lane": -1}}},
+  {"control": "stick down", "sends": {"unit": {"lane": 1}}},
+  {"control": "stick left, stick turned left", "sends": {"unit": {"step": -1}}},
+  {"control": "stick right, stick turned right", "sends": {"unit": {"step": 1}}},
+  {"control": "ACTION", "sends": {"unit": {"page": "Menu"}}},
+  {"control": "BYPASS", "sends": {"sound": {"gets": "transport"}, "unit": {"playing": "on", "MIDI": "Start"}}},
+  {"control": "PAGE left, PAGE right", "sends": {"unit": {"step": 3}}}
+]},
+{"screen": "guitar to MIDI", "open": ["MENU", "line Guitar to MIDI"], "like": ["no line", "below the menu"], "lines": [
+  {"control": "knob 1 left", "sends": {"unit": {"touched": "knob 1"}}},
+  {"control": "knob 1 right", "sends": {"preset": {"guitar plays": "Keys", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right", "sends": {"preset": {"MIDI out": 1, "changed": "on"}, "unit": {"touched": "knob 2"}}}
+]},
+{"screen": "tempo", "open": ["MENU", "line Tempo"], "like": ["below the menu"], "lines": [
+  {"control": "knob 1 left, stick turned left", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "transport"}, "unit": {"tempo": -1, "touched": "knob 1"}}},
+  {"control": "knob 1 right, stick turned right", "sends": {"preset": {"changed": "on"}, "sound": {"gets": "transport"}, "unit": {"tempo": 1, "touched": "knob 1"}}},
+  {"control": "knob 2 left", "sends": {"unit": {"touched": "knob 2"}}},
+  {"control": "knob 2 right", "sends": {"sound": {"gets": "value"}, "unit": {"click": "on", "touched": "knob 2"}}},
+  {"control": "knob 2 push", "sends": {"sound": {"gets": "value"}, "unit": {"click": "on"}}},
+  {"control": "knob 3 left", "sends": {"keeps": {"click level": -1}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob 3 right", "sends": {"keeps": {"click level": 1}, "sound": {"gets": "value"}, "unit": {"touched": "knob 3"}}},
+  {"control": "knob * left, knob * right, knob * push", "sends": {}},
+  {"control": "stick up, stick down, stick right, stick push, PAGE left, PAGE right", "sends": {}}
+]},
+{"screen": "tuner", "open": ["FS 12 held"], "like": ["one line"], "lines": [
+  {"control": "HOME, ACTION, toe, stick push, stick left, stick right, knob * push, pad 2", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Home"}}},
+  {"control": "FS *, FS * held", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Home"}}},
+  {"control": "MENU", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Menu"}}},
+  {"control": "PRESET", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Presets", "line": 9}}},
+  {"control": "pad 1", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Home", "place": -1, "tab": -1}}},
+  {"control": "pad 3", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Home", "place": 1, "tab": -1}}},
+  {"control": "pad 4", "sends": {"sound": {"gets": "tuner off, value"}, "unit": {"page": "Home", "part": 1, "tab": -1}}}
+]},
+{"screen": "looper", "open": ["MENU", "line Looper"], "like": ["one line", "below the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right", "sends": {"sound": {"gets": "record"}}}
+]},
+{"screen": "MIDI settings", "open": ["MENU", "line MIDI", "stick down"], "like": ["below the menu"], "lines": [
+  {"control": "knob 6 left", "sends": {"keeps": {"keys channel": "Ch(15)"}}},
+  {"control": "knob 6 right, knob * push, stick push, stick right, line Keys channel, line Keys channel turned", "sends": {"keeps": {"keys channel": "Ch(0)"}}},
+  {"control": "knob * left, stick turned left, stick up, PAGE left", "sends": {"unit": {"line": -1}}},
+  {"control": "knob * right, stick turned right, stick down", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 6}}},
+  {"control": "line Control channel, line Control channel turned", "sends": {"keeps": {"control channel": "Omni"}}},
+  {"control": "line Drum channel, line Drum channel turned", "sends": {"keeps": {"drum channel": "Ch(10)"}}},
+  {"control": "line Program change in, line Program change in turned", "sends": {"keeps": {"program change in": "off"}}},
+  {"control": "line Clock in, line Clock in turned", "sends": {"keeps": {"clock in": "on"}}},
+  {"control": "line Clock out, line Clock out turned", "sends": {"keeps": {"clock out": "off"}}},
+  {"control": "line DIN thru, line DIN thru turned", "sends": {"keeps": {"DIN thru": "on"}}},
+  {"control": "line DIN to USB, line DIN to USB turned", "sends": {"keeps": {"DIN to USB": "off"}}},
+  {"control": "line USB to DIN, line USB to DIN turned", "sends": {"keeps": {"USB to DIN": "off"}}}
+]},
+{"screen": "settings", "open": ["MENU", "line Settings", "stick down"], "like": ["below the menu"], "lines": [
+  {"control": "knob 6 left", "sends": {"keeps": {"brightness": -10}, "unit": {"asks": "Brightness(90)"}}},
+  {"control": "knob 6 right, knob * push, stick push, stick right, line Display brightness, line Display brightness turned", "sends": {"keeps": {"brightness": -90}, "unit": {"asks": "Brightness(10)"}}},
+  {"control": "knob * left, stick turned left, stick up, PAGE left", "sends": {"unit": {"line": -1}}},
+  {"control": "knob * right, stick turned right, stick down", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 6}}},
+  {"control": "line Headphones, line S/PDIF, line USB audio", "sends": {}},
+  {"control": "line Velocity curve, line Velocity curve turned", "sends": {"keeps": {"velocity curve": "Soft"}}},
+  {"control": "line Trusted makers", "sends": {"unit": {"page": "Makers"}}},
+  {"control": "line Pedals", "sends": {"unit": {"page": "Pedals"}}},
+  {"control": "line Output level", "sends": {"keeps": {"full level": "off"}, "sound": {"gets": "volume"}}},
+  {"control": "line Back up", "sends": {"unit": {"message": "Storage error"}}},
+  {"control": "line Restore the backup", "sends": {"unit": {"page": "Restore"}}},
+  {"control": "line Reset", "sends": {"unit": {"page": "Reset"}}}
+]},
+{"screen": "menu, on the volume", "open": ["MENU"], "like": ["lines of the menu"], "lines": [
+  {"control": "knob 6 left", "sends": {"keeps": {"volume": -1}, "sound": {"gets": "volume"}}},
+  {"control": "knob 6 right", "sends": {"keeps": {"volume": 1}, "sound": {"gets": "volume"}}},
+  {"control": "knob * push, stick push, stick right, knob * left, stick turned left, stick up, PAGE left", "sends": {}},
+  {"control": "knob * right, stick turned right, stick down", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 6}}},
+  {"control": "stick left, ACTION, MENU", "sends": {"unit": {"page": "Home"}}}
+]},
+{"screen": "pedals", "open": ["MENU", "line Settings", "line Pedals", "stick down"], "like": ["list, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Find pedal 2", "sends": {}},
+  {"control": "line Find pedal 1, line Find the volume knob", "sends": {}},
+  {"control": "line EXT AMP jack, line EXT AMP jack turned", "sends": {"keeps": {"amplifier": "on"}}},
+  {"control": "line Readings of the inputs", "sends": {}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 3}}},
+  {"control": "stick left, ACTION", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "full level?", "open": ["MENU", "line Settings", "line Output level", "line Output level", "stick down"], "like": ["question, on its second line"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Full level", "sends": {"keeps": {"full level": "on", "volume": -24}, "sound": {"gets": "volume"}, "unit": {"page": "Settings"}}},
+  {"control": "stick left, ACTION, line Keep everything", "sends": {"unit": {"page": "Settings"}}}
+]},
+{"screen": "menu", "open": ["MENU", "stick down"], "like": ["list, on its second line", "lines of the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Presets", "sends": {"unit": {"page": "Presets", "line": 9}}},
+  {"control": "stick left, ACTION, MENU", "sends": {"unit": {"page": "Home"}}}
+]},
+{"screen": "USB drive", "open": ["MENU", "line USB Drive"], "like": ["one line", "below the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right", "sends": {"unit": {"asks": "Drive(true)"}}}
+]},
+{"screen": "USB drive, given to the computer", "given": "drive given", "open": ["MENU", "line USB Drive"], "like": ["one line", "below the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right", "sends": {"unit": {"asks": "Drive(false)"}}}
+]},
+{"screen": "home, footswitches for snapshots", "open": ["FS 6"], "like": ["home", "sound", "test box"], "lines": [
+  {"control": "FS 1, FS 1 held", "sends": {"unit": {"snapshot": -2}}},
+  {"control": "FS 2, FS 2 held", "sends": {"unit": {"snapshot": -1}}},
+  {"control": "FS 3, FS 3 held", "sends": {}},
+  {"control": "FS 4, FS 4 held", "sends": {"unit": {"snapshot": 1}}},
+  {"control": "FS 5, FS 5 held", "sends": {"unit": {"snapshot": 2}}},
+  {"control": "FS 7, FS 7 held", "sends": {"unit": {"snapshot": 3}}},
+  {"control": "FS 8, FS 8 held", "sends": {"unit": {"snapshot": 4}}},
+  {"control": "FS 9, FS 9 held", "sends": {"unit": {"snapshot": 5}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Preset"}}},
+  {"control": "pad *", "sends": {}}
+]},
+{"screen": "home, footswitches for presets", "open": ["FS 6", "FS 6"], "like": ["home", "sound", "test box"], "lines": [
+  {"control": "FS 1, FS 1 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 7, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 2, FS 2 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -1, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 3, FS 3 held", "sends": {"sound": {"gets": "graph"}, "unit": {"place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 4, FS 4 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 1, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 5, FS 5 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 2, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 7, FS 7 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": -9, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 8, FS 8 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 3, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 9, FS 9 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 4, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 10, FS 10 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 5, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 11, FS 11 held", "sends": {"sound": {"gets": "graph"}, "unit": {"preset": 6, "snapshot": -2, "place": -1, "tab": -1, "lane": -3, "step": -5}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Looper"}}},
+  {"control": "pad *", "sends": {}}
+]},
+{"screen": "home, footswitches for the looper", "open": ["FS 6 held"], "like": ["home", "sound", "test box"], "lines": [
+  {"control": "FS 1, FS 1 held", "sends": {"sound": {"gets": "record"}}},
+  {"control": "FS 2, FS 2 held", "sends": {"sound": {"gets": "play"}}},
+  {"control": "FS 3, FS 3 held", "sends": {"sound": {"gets": "once"}}},
+  {"control": "FS 4, FS 4 held", "sends": {"sound": {"gets": "undo"}}},
+  {"control": "FS 5, FS 5 held", "sends": {"sound": {"gets": "reverse"}}},
+  {"control": "FS 7, FS 7 held", "sends": {"sound": {"gets": "half"}}},
+  {"control": "FS 8, FS 8 held", "sends": {"sound": {"gets": "clear"}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Sequencer"}}},
+  {"control": "FS 6 held", "sends": {"unit": {"mode": "Stomp"}}},
+  {"control": "pad *", "sends": {}}
+]},
+{"screen": "home, footswitches for a loop that plays", "given": "loop plays", "open": ["FS 6 held"], "like": ["home", "sound", "test box"], "lines": [
+  {"control": "FS 1, FS 1 held", "sends": {"sound": {"gets": "overdub"}}},
+  {"control": "FS 2, FS 2 held", "sends": {"sound": {"gets": "stop"}}},
+  {"control": "FS 3, FS 3 held", "sends": {"sound": {"gets": "once"}}},
+  {"control": "FS 4, FS 4 held", "sends": {"sound": {"gets": "undo"}}},
+  {"control": "FS 5, FS 5 held", "sends": {"sound": {"gets": "reverse"}}},
+  {"control": "FS 7, FS 7 held", "sends": {"sound": {"gets": "half"}}},
+  {"control": "FS 8, FS 8 held", "sends": {"sound": {"gets": "clear"}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Sequencer"}}},
+  {"control": "FS 6 held", "sends": {"unit": {"mode": "Stomp"}}},
+  {"control": "pad *", "sends": {}}
+]},
+{"screen": "home, footswitches for the steps of the drums", "open": ["FS 6 held", "FS 6"], "like": ["home", "sound", "test box"], "lines": [
+  {"control": "FS 1, FS 1 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": -5}}},
+  {"control": "FS 2, FS 2 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": -4}}},
+  {"control": "FS 3, FS 3 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": -3}}},
+  {"control": "FS 4, FS 4 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": -2}}},
+  {"control": "FS 7, FS 7 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": -1}}},
+  {"control": "FS 8, FS 8 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}}},
+  {"control": "FS 9, FS 9 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": 1}}},
+  {"control": "FS 10, FS 10 held", "sends": {"preset": {"pattern 1 set": 1, "changed": "on"}, "sound": {"gets": "pattern"}, "unit": {"step": 2}}},
+  {"control": "FS 5", "sends": {"unit": {"lane": 1}}},
+  {"control": "FS 5 held", "sends": {"unit": {"lane": -1}}},
+  {"control": "FS 11", "sends": {"sound": {"gets": "transport"}, "unit": {"playing": "on", "MIDI": "Start"}}},
+  {"control": "FS 11 held", "sends": {"unit": {"step": 3}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Stomp"}}},
+  {"control": "pad *", "sends": {}}
+]},
+{"screen": "menu while the sounds are off", "given": "sounds off", "open": ["MENU"], "like": ["lines of the menu"], "lines": [
+  {"control": "knob * push, stick push, stick right, line Turn the sounds on, FS 1", "sends": {"sound": {"gets": "graph"}, "unit": {"message": "The sounds are on"}}},
+  {"control": "FS 1 held", "sends": {}},
+  {"control": "FS 2, FS 2 held, BYPASS", "sends": {"preset": {"Test Box": "off", "changed": "on"}}},
+  {"control": "FS 3, FS 3 held", "sends": {"preset": {"Stereo Chorus": "off", "changed": "on"}}},
+  {"control": "FS 4, FS 4 held", "sends": {"preset": {"Tape Echo": "off", "changed": "on"}}},
+  {"control": "knob 6 left, knob 6 right, knob * left, stick turned left, stick up, PAGE left", "sends": {}},
+  {"control": "knob * right, stick turned right, stick down", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 6}}},
+  {"control": "stick left, ACTION, MENU", "sends": {"unit": {"page": "Home"}}}
+]},
+{"screen": "a gain stage behind a stereo sound", "open": ["ACTION", "line Move right", "ACTION"], "only": ["line Input"], "lines": [
+  {"control": "line Input: Mono", "sends": {"preset": {"Test Box stereo": "on"}, "sound": {"gets": "graph"}}}
+]},
+{"screen": "a gain stage that runs twice", "open": ["ACTION", "line Move right", "ACTION", "line Input: Mono"], "only": ["line Input"], "lines": [
+  {"control": "line Input: Stereo (runs twice)", "sends": {"preset": {"Test Box stereo": "off"}, "sound": {"gets": "graph"}}}
+]},
+{"screen": "a sound that was held back, in the library", "given": "box held back", "open": ["MENU", "line Library", "line Test Box"], "only": ["line"], "lines": [
+  {"control": "line Test Box, line Signature, line Used by", "sends": {}},
+  {"control": "line Allow this sound", "sends": {"unit": {"page": "Allow"}}},
+  {"control": "line Delete", "sends": {"unit": {"page": "Confirm"}}}
+]},
+{"screen": "a sound that was held back, in the chain", "given": "box held back", "open": ["ACTION"], "only": ["line"], "lines": [
+  {"control": "line Allow this sound", "sends": {"unit": {"page": "Allow"}}},
+  {"control": "line Add a sound after it", "sends": {"unit": {"page": "Picker", "place": 1}}},
+  {"control": "line Replace it", "sends": {"unit": {"page": "Picker"}}},
+  {"control": "line Footswitch", "sends": {"unit": {"page": "Assign"}}},
+  {"control": "line Move left", "sends": {"preset": {"sounds": "Test Box, Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": -1}}},
+  {"control": "line Move right", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Test Box, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": 1}}},
+  {"control": "line Remove", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}}
+]},
+{"screen": "a sound of another version", "given": "box of another version", "open": ["ACTION"], "only": ["line"], "lines": [
+  {"control": "line Use version 1.0.0", "sends": {"preset": {"sounds": "Noise Gate, Test Box, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "Test Box", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}},
+  {"control": "line Add a sound after it", "sends": {"unit": {"page": "Picker", "place": 1}}},
+  {"control": "line Replace it", "sends": {"unit": {"page": "Picker"}}},
+  {"control": "line Footswitch", "sends": {"unit": {"page": "Assign"}}},
+  {"control": "line Move left", "sends": {"preset": {"sounds": "box, Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": -1}}},
+  {"control": "line Move right", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, box, Electric Piano, Tape Echo, Studio Kit", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "place": 1}}},
+  {"control": "line Remove", "sends": {"preset": {"sounds": "Noise Gate, Stereo Chorus, Electric Piano, Tape Echo, Studio Kit", "FS 2": "", "changed": "on"}, "sound": {"gets": "graph"}, "unit": {"page": "Home", "tab": -1}}}
+]},
+{"screen": "a song that plays", "open": ["MENU", "line Songs", "line First Song", "stick down"], "only": ["FS", "line", "stick", "PAGE", "HOME"], "like": ["below the menu"], "lines": [
+  {"control": "FS 1, FS 1 held, line Verse", "sends": {}},
+  {"control": "FS 2, FS 2 held, line Chorus, stick push, stick right", "sends": {"unit": {"song": "0, step 1", "snapshot": 1}}},
+  {"control": "FS 3, FS 3 held, line Solo", "sends": {"unit": {"song": "0, step 2", "snapshot": 2}}},
+  {"control": "line Leave the song", "sends": {"unit": {"song": "none", "line": -3}}},
+  {"control": "FS 6", "sends": {"unit": {"mode": "Looper"}}},
+  {"control": "FS 4, FS 4 held", "sends": {}},
+  {"control": "stick up, stick turned left, PAGE left", "sends": {"unit": {"line": -1}}},
+  {"control": "stick down, stick turned right", "sends": {"unit": {"line": 1}}},
+  {"control": "PAGE right", "sends": {"unit": {"line": 2}}}
+]}
+]
+}

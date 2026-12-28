@@ -1,0 +1,4 @@
+# A watchdog's flag at every start: the maker's firmware at once.
+#! time 2s
+#! loader wdtof=set
+#! expect start loaded vendor !service !fault

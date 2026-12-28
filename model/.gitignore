@@ -1,0 +1,8 @@
+engmod.lock.local.yml
+# renders are a CI artifact (ADR-FW-MODEL-RENDERS); the Kani run record is evidence and committed, and so are
+# the Quint modules of the machines (scripts/quint.sh generate; CI fails on drift), not the run-dependent results
+generated/*
+!generated/kani/
+!generated/quint/
+generated/quint/results.json
+test-results/

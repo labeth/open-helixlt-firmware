@@ -1,0 +1,24 @@
+# The engine image of this commit and the tools that play it: sharc-cc from the pinned toolchain, dsp-render, soundc
+# and soundconv. Their paths are in the environment of the steps after it, under the names that the checks use.
+name: engine
+description: The engine image, dsp-render, soundc and soundconv
+runs:
+  using: composite
+  steps:
+    - name: the compiler
+      shell: bash
+      working-directory: open-sharc-toolchain
+      run: |
+        cargo build --release --locked -p sharc-cc -p sharc-binutils
+        echo "SHARC_TOOLCHAIN_BIN=$PWD/target/release" >> "$GITHUB_ENV"
+    - name: the engine image, dsp-render, soundc and soundconv
+      shell: bash
+      working-directory: open-helixlt-firmware/dsp
+      run: |
+        ./build.sh
+        cargo build --release --locked -p dsp-render
+        cargo build --release --locked -p soundc -p soundconv --manifest-path ../../open-helixlt-sounds/Cargo.toml --target-dir target
+        { echo "DSP_RENDER=$PWD/target/release/dsp-render"
+          echo "SOUNDC=$PWD/target/release/soundc"
+          echo "SOUNDCONV=$PWD/target/release/soundconv"
+          echo "ENGINE_LDR=$PWD/target/engine.ldr"; } >> "$GITHUB_ENV"

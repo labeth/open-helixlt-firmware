@@ -1,0 +1,28 @@
+# Two instruments get so loud at once that the whole mix is out of control, though neither is loud enough
+# for its DSP to bypass it: the guard on DSP 2 shuts. The unit bypasses one of them and opens the guard;
+# the other ends by itself at 3.4 s. The limiter had to turn that one down by 217 dB, so it takes
+# 2.1 s until the guitar is heard again.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 7s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "preset 'tame,swell@12,thump@12' plays after"
+#! expect console "became too loud: bypassed"
+#! expect !console "bypassed node"
+#! expect console "dsp 2 guard Shut"
+# not silent for long while the guard was shut, never above the ceiling, and at the end as loud as before
+#! expect wav-gap out.wav 6 2.8 3.4 200
+#! expect wav-gap out.wav 6 3.4 6.9 2300
+#! expect noclip out.wav 6
+#! expect wav-same out.wav 6 2.6 2.9 6.6 6.9
+#! expect !console "booting it again"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 tame,swell@12,thump@12 put
+3.0s   midi cf 0a

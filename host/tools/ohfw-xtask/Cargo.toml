@@ -1,0 +1,24 @@
+[package]
+name = "ohfw-xtask"
+description = "Build the host firmware images, package them for the simulator (hxpkg placeholder mode), run and check scripted simulator scenarios"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+hxpkg = { path = "../../../../open-helixlt-sdk/crates/hxpkg" }
+ohfw-app = { path = "../../crates/ohfw-app" }
+ohfw-gfx = { path = "../../crates/ohfw-gfx" }
+ohfw-proto = { path = "../../crates/ohfw-proto" }
+ohfw-rescue = { path = "../../crates/ohfw-rescue", default-features = false }
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", default-features = false }
+ohfw-screen = { path = "../../crates/ohfw-screen" }
+ohfw-update = { path = "../../crates/ohfw-update" }
+ohfw-store = { path = "../../crates/ohfw-store" }
+soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
+repo-policy = { path = "../../../policy" }
+object = { version = "0.39", default-features = false, features = ["read_core", "elf", "std"] }
+
+[lints]
+workspace = true

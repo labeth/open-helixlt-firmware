@@ -1,0 +1,253 @@
+schemaVersion: 3
+architecture:
+  functionalGroups:
+  - id: FG-FW-HOST
+    name: Host firmware
+    description: 'LPC4350 M4 and M0 firmware: UI, panel link, presets, MIDI, DSP boot and link, USB.'
+    prose: 'LPC4350 M4 and M0 firmware: UI, panel link, presets, MIDI, DSP boot and link, USB.'
+  - id: FG-FW-DSP
+    name: DSP firmware
+    description: 'The audio engine on both ADSP-21469: block graph, instruments, effects, I/O.'
+    prose: 'The audio engine on both ADSP-21469: block graph, instruments, effects, I/O.'
+  - id: FG-FW-PROTOCOLS
+    name: Protocols and formats
+    description: Our own host-DSP protocol, preset format and editor protocol, and the repository policy checks.
+    prose: Our own host-DSP protocol, preset format and editor protocol, and the repository policy checks.
+  functionalUnits:
+  - id: FU-FW-HOST-M4
+    name: Host application (M4)
+    group: FG-FW-HOST
+    prose: 'host/ on the Cortex-M4: UI on the LCD, panel link, presets and songs in our own eMMC area, MIDI DIN
+      routing, DSP boot and link, sequencer and tempo clock. Documented in: docs/host-architecture.md, docs/host-ui.md,
+      docs/host-testing.md.'
+    tags:
+    - dir:host
+  - id: FU-FW-HOST-M0
+    name: USB firmware (M0)
+    group: FG-FW-HOST
+    prose: 'host/ on the Cortex-M0: USB device with UAC2 8x8 audio, USB-MIDI and the editor pipe. Documented in:
+      docs/host-usb.md.'
+    tags:
+    - dir:host
+  - id: FU-FW-UI
+    name: Screens
+    group: FG-FW-HOST
+    prose: 'host/crates/ohfw-gfx and ohfw-screen: the graphics and the screens of the unit. The screen of a sound is drawn
+      from the module''s UI tree and parameters, so a new sound needs no code here. The same crate, built to
+      WebAssembly, is the unit preview in Sound Studio. Documented in: docs/host-ui.md.'
+    tags:
+    - dir:host
+  - id: FU-FW-DSP-ENGINE
+    name: Audio engine
+    group: FG-FW-DSP
+    prose: 'dsp/engine: the graph split across the two DSPs, scheduling per audio block, I/O routing, mixing, the
+      transport, and the loader that checks a sound module, relocates it into the code arena and runs it as a node.
+      Documented in: docs/dsp-engine.md, docs/dsp-io.md, docs/dsp-budget.md.'
+    tags:
+    - dir:dsp
+  - id: FU-FW-PROTOCOLS
+    name: Own protocols and formats
+    group: FG-FW-PROTOCOLS
+    prose: 'docs/: the host-DSP link protocol, the preset and song format and the editor protocol, all our own designs.
+      Documented in: docs/dsp-protocol.md, docs/preset-format.md, docs/editor-protocol-impl.md.'
+    tags:
+    - dir:docs
+  - id: FU-FW-POLICY
+    name: Repository policy checks
+    group: FG-FW-PROTOCOLS
+    prose: 'policy/: tests of the repository''s own rules (licence, recorded dependencies, no vendor names, no firmware
+      images or vendor content).'
+    tags:
+    - dir:repo-policy
+  contract:
+    provides:
+    - id: CAP-FW-GUITAR-BASS
+      kind: capability
+      note: Play guitar and bass through amp, cab and effect chains with snapshots per song.
+    - id: CAP-FW-SYNTH
+      kind: capability
+      note: Play polyphonic synths from a MIDI keyboard with expression control.
+    - id: CAP-FW-DRUMS
+      kind: capability
+      note: Play synthesised drum kits from a footswitch step sequencer and MIDI notes.
+    - id: CAP-FW-LAYERING
+      kind: capability
+      note: Run any combination of instruments at once, each with its own chain and mix.
+    - id: CAP-FW-ALWAYS
+      kind: capability
+      note: Provide tuner, metronome and tap tempo, looper, MIDI clock and routing, USB audio and the preset library
+        in every mode.
+    - id: CAP-FW-OPEN-PROTOCOLS
+      kind: capability
+      note: Use only our own documented protocols and formats between the parts and to the editor.
+    - id: CAP-FW-SAFE-DEPLOYMENT
+      kind: capability
+      note: Run in the simulator only until the owner decides to load it on a unit, and never ship vendor firmware.
+    - id: CAP-FW-PROVENANCE
+      kind: capability
+      note: Contain only our own code and GPL-3-compatible imports.
+    - id: CAP-FW-CONTROLS
+      kind: capability
+      note: Play and edit everything from the unit's own footswitches, knobs, pedals, LEDs and screen, and from MIDI.
+    - id: CAP-FW-SAFE-UPDATE
+      kind: capability
+      note: Take a firmware update over USB with one bootable host copy and a defined start after a power cut at any
+        instant (spec 08 §7.8).
+    - id: CAP-FW-VERIFIED
+      kind: capability
+      note: Be checked by simulator scenarios, static analysis and formal checks before each merge.
+    - id: CAP-FW-LIBRARY
+      kind: capability
+      note: Bring sound content (packs, models, IRs, kits, block presets, wavetables) to the unit over the USB drive
+        and the editor, verified before it is used.
+    - id: CAP-FW-MODULES
+      kind: capability
+      note: Play sounds that are loaded as modules, none of them built into the base firmware.
+    - id: CAP-FW-MODULE-SAFETY
+      kind: capability
+      note: Keep playing, and stay recoverable, when a sound module is damaged, too heavy or stops a DSP.
+  actors:
+  - id: ACT-MUSICIAN
+    name: Musician
+    description: Plays the unit and edits presets.
+  - id: ACT-OWNER
+    name: Project owner
+    description: Decides when firmware may be loaded on a unit.
+  - id: ACT-MAINTAINER
+    name: Firmware maintainer
+    description: Develops and tests the firmware in the simulator.
+  - id: ACT-COMPUTER
+    name: Computer
+    description: The computer on the USB port, with the browser editor, a DAW, the file manager of the USB drive or
+      the update client (hxupdate).
+  referencedElements:
+  - id: REF-OPEN-HELIXLT-SPECS
+    kind: specification
+    name: open-helixlt specifications
+    publisher: open-helixlt
+  - id: REF-UNIT-PANEL-FIRMWARE
+    kind: external-firmware
+    name: The unit's own panel firmware (record 3 of the owner's update package), supplied at build time, never
+      stored
+    publisher: the unit's vendor
+  interfaces:
+  - id: IF-FW-DSP-LINK
+    name: Host-DSP link protocol
+    protocol: Own protocol over SPI (docs/)
+    owner: FU-FW-PROTOCOLS
+  - id: IF-FW-PRESET-FORMAT
+    name: Preset and song format
+    protocol: Own format on our eMMC area (docs/)
+    owner: FU-FW-PROTOCOLS
+  - id: IF-FW-EDITOR-PROTOCOL
+    name: Editor protocol
+    protocol: Own protocol over the USB editor pipe (docs/)
+    owner: FU-FW-PROTOCOLS
+  - id: IF-FW-USB-AUDIO
+    name: USB audio and MIDI
+    protocol: UAC2 8x8 at 48 kHz, USB-MIDI
+    owner: FU-FW-HOST-M0
+  - id: IF-FW-BLOCK-API
+    name: Block class interface of the graph runtime
+    protocol: C (dsp/blocks/blocks.h)
+    owner: FU-FW-DSP-ENGINE
+  - id: IF-FW-CONTROLS
+    name: Controls and screen
+    protocol: Footswitches, toe switch and expression inputs read by the host; knobs, switches and LEDs through
+      the panel link; the LCD
+    owner: FU-FW-HOST-M4
+  - id: IF-FW-PANEL-LINK
+    name: Panel link
+    protocol: UART messages of the unit's panel controller (spec 06)
+    owner: REF-UNIT-PANEL-FIRMWARE
+  - id: IF-FW-UPDATE-PROTOCOL
+    name: Update protocol (device side)
+    protocol: 'Spec 08 §7 requests and replies over the §6 message pipe on USB interface 0 in update mode (ohfw-update:
+      proto, pipe, service)'
+    owner: FU-FW-HOST-M4
+  - id: IF-FW-MAILBOX
+    name: M4-M0 mailbox
+    protocol: Our message numbers in the SDK mailbox at 0x2000_F000, bulk data in shared SDRAM (ohfw-proto::mbox)
+    owner: FU-FW-PROTOCOLS
+  - id: IF-FW-USB-DRIVE
+    name: USB drive (mass storage)
+    protocol: USB mass storage bulk-only transport with the SCSI command set of docs/host-usb.md §3 over the USB-drive
+      volume
+    owner: FU-FW-HOST-M0
+  - id: IF-FW-MIDI
+    name: MIDI in and out
+    protocol: MIDI 1.0 on DIN (UART1) and USB-MIDI event packets, with the routing and the control map of
+      docs/host-ui.md §9
+    owner: FU-FW-HOST-M4
+  - id: IF-FW-MODULE-SCREEN
+    name: Module screen
+    protocol: 'Rust crate ohfw-screen (no_std), also built to WebAssembly: UI tree, parameters and values in, pixels out'
+    owner: FU-FW-UI
+  - id: IF-FW-MODULE-LOADER
+    name: Module loading on the DSP
+    protocol: 'Resource messages RES_BEGIN, RES_DATA and RES_END of kind 4 (module) over the host-DSP link; the content
+      is the DSP image of open-helixlt-sounds docs/sound-modules.md section 5'
+    owner: FU-FW-DSP-ENGINE
+  dataObjects:
+  - id: DO-FW-MODULE-UI
+    name: UI tree and parameters of a sound module
+  - id: DO-FW-MODULE-IMAGE
+    name: DSP image of a sound module on its way to a DSP
+  - id: DO-FW-PRESET
+    name: Preset or song
+    termRef: TERM-PRESET
+  - id: DO-FW-LINK-MESSAGE
+    name: Host-DSP link message (graph, parameter and transport commands; meters and status)
+  - id: DO-FW-EDITOR-MESSAGE
+    name: Editor protocol message
+  - id: DO-FW-USB-STREAM
+    name: USB audio samples and USB-MIDI events
+  - id: DO-FW-AUDIO-BLOCK
+    name: One block of audio samples of a graph buffer
+  - id: DO-FW-CONTROL-EVENT
+    name: Control event (switch, encoder or expression change) and the screen drawn for it
+  - id: DO-FW-PANEL-MESSAGE
+    name: Panel link message
+  - id: DO-FW-UPDATE-REQUEST
+    name: Update request or reply (spec 08 §7.4 words)
+  - id: DO-FW-PARTITION
+    name: Firmware partition (storage header, image) of the 16 records (spec 09 §2.1)
+  - id: DO-FW-MAILBOX-MESSAGE
+    name: M4-M0 mailbox message (HELLO, USB_STATE, MIDI, EDITOR, MSC, PIPE)
+  - id: DO-FW-DRIVE-SECTOR
+    name: Sector of the USB-drive volume (SCSI READ/WRITE data)
+  - id: DO-FW-LIBRARY-ITEM
+    name: Verified library item (pack item, model, IR, kit, block preset, wavetable set)
+  - id: DO-FW-MIDI-MESSAGE
+    name: MIDI message (notes, controllers, program changes, clock)
+  - id: DO-FW-ENGINE-IMAGE
+    name: DSP engine image (record 2 boot stream)
+  deploymentTargets:
+  - id: DEP-SIMULATOR
+    name: open-helixlt-sim
+    environment: simulation
+  - id: DEP-UNIT
+    name: Helix LT unit (only by owner decision)
+    environment: target
+  composition:
+    subsystems:
+    - id: SUB-SIMULATOR
+      name: open-helixlt-sim
+      dependency: sim
+      publication: public
+      description: Where every build runs first.
+    - id: SUB-SHARC-TOOLCHAIN
+      name: open-sharc-toolchain
+      dependency: tc
+      publication: public
+      description: Builds dsp/.
+    - id: SUB-SDK
+      name: open-helixlt-sdk
+      dependency: sdk
+      publication: public
+      description: HALs, BSP, packaging and update tools.
+    - id: SUB-SOUNDS
+      name: open-helixlt-sounds
+      dependency: snd
+      publication: public
+      description: DSP blocks and content formats.

@@ -1,0 +1,8 @@
+# First start on an empty eMMC with a power cut during the drive-region claim: the claim reads
+# the whole region (slow: ~20 min wall), writes the descriptors and formats the FAT32 volume;
+# the cut lands 300 blocks into those writes. `claim-cut-reboot` boots from what survived.
+#! time 90s
+#! args --no-dsp --fresh --emmc-cut-after-writes 300@1s
+#! save-emmc
+#! expect console "claim check 0x80000 sectors"
+#! expect !console "store open"

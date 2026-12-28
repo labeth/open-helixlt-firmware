@@ -1,0 +1,44 @@
+# Accepted findings of sir-bounds: DATE COUNT function | kind | assumption or OOB
+# reason (no line numbers: moved code keeps its keys). CI fails on a new key,
+# a count above the listed one, or an entry dated after the frozen date;
+# counts may only fall (sir-bounds --update-baseline lowers them).
+frozen 2026-12-23
+
+# The object is the caller's biquad_state: coef has 5 and st 2 words for each of nsec sections, and
+# the loop walks exactly nsec of them.
+2026-12-23 2 biquad_process | load | A-SIZE: *(arg # of biquad_process+#) has at least # words
+2026-12-23 3 biquad_process | load | A-SIZE: *(arg # of biquad_process+#) has at least an unbounded number of words
+2026-12-23 3 biquad_process | load | A-SIZE: arg # of biquad_process has at least # words
+2026-12-23 2 biquad_process | store | A-SIZE: *(arg # of biquad_process+#) has at least # words
+
+# The object is the caller's cab_accel_state of four words.
+2026-12-23 1 cab_accel_process | load | A-SIZE: arg # of cab_accel_process has at least # words
+
+# sections is limited to 12 first; coef has 5, state 2 and work 7 words a section
+# (SHARC_IIR_ACCEL_F_WORK, accel.h).
+2026-12-23 9 sharc_biquad_accel_f | load | A-SIZE: arg # of sharc_biquad_accel_f has at least # words
+2026-12-23 9 sharc_biquad_accel_f | store | A-SIZE: arg # of sharc_biquad_accel_f has at least # words
+
+# tw has n and cf 2n words (accel.h); k < n / 2.
+2026-12-23 1 sharc_fft_accel_coefs | load | A-SIZE: arg # of sharc_fft_accel_coefs has at least # words
+2026-12-23 4 sharc_fft_accel_coefs | store | A-SIZE: arg # of sharc_fft_accel_coefs has at least # words
+
+# t is the caller's three control blocks (accel.h).
+2026-12-23 5 sharc_fft_accel_start | store | A-SIZE: arg # of sharc_fft_accel_start has at least # words
+
+# n and taps are limited first. work has SHARC_FIR_ACCEL_F_WORK or SHARC_FIR_ACCEL_FR_WORK words
+# (accel.h): taps coefficients, n + taps - 1 inputs and, for fract, three words for each output of
+# one chunk. x and y have n words, h has taps and state taps - 1. The analysis does not tie work to
+# the two counts.
+2026-12-23 4 sharc_fir_accel_f | load | OOB: not a pointer value
+2026-12-23 4 sharc_fir_accel_f | store | OOB: not a pointer value
+2026-12-23 4 sharc_fir_accel_fr | load | A-SIZE: arg # of sharc_fir_accel_fr has at least # words
+2026-12-23 1 sharc_fir_accel_fr | load | OOB: offset # below the start of arg # of sharc_fir_accel_fr
+2026-12-23 5 sharc_fir_accel_fr | store | A-SIZE: arg # of sharc_fir_accel_fr has at least # words
+
+# t is one control block of 13 words (accel.h).
+2026-12-23 1 sharc_fir_accel_link | load | A-SIZE: arg # of sharc_fir_accel_link has at least # words
+2026-12-23 1 sharc_fir_accel_link | store | A-SIZE: arg # of sharc_fir_accel_link has at least # words
+2026-12-23 1 sharc_iir_accel_link | load | A-SIZE: arg # of sharc_iir_accel_link has at least # words
+2026-12-23 1 sharc_iir_accel_link | store | A-SIZE: arg # of sharc_iir_accel_link has at least # words
+2026-12-23 7 sharc_iir_accel_tcb | store | A-SIZE: arg # of sharc_iir_accel_tcb has at least # words

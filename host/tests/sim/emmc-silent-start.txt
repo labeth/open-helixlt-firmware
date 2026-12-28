@@ -1,0 +1,13 @@
+# The start of `cut-save-reboot` while the eMMC leaves out the first block of the store that it is asked for: the
+# access is made again, and the unit starts with its presets.
+#! time 3s
+#! args --no-dsp
+#! emmc-from cut-save
+#! expect console "emmc access failed"
+#! expect console "store open (163 slots)"
+#! expect console "preset 1 'green'"
+#! expect console "watchdog_reset=0"
+#! expect !console "storage unavailable"
+#! expect !console "emmc: no answer"
+#! expect !console "PANIC"
+0s     emmc fault silent 0x2a2800 1

@@ -1,0 +1,17 @@
+[package]
+name = "ohfw-update"
+description = "Update service of the host firmware (spec 08 §7): the raw update protocol, partition writes with the §7.8 guarantees as explicit invariants, and the start-up mode rule (spec 09 §2.1)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+# one implementation of the partition rules (twin rule, data and host image checks) with the BSP
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", default-features = false }
+ohfw-proto = { path = "../ohfw-proto" }
+
+[dev-dependencies]
+# oracle: the SDK's reference unit model, request encoder and package builder
+hxupdate = { path = "../../../../open-helixlt-sdk/crates/hxupdate" }
+ohfw-proto = { path = "../ohfw-proto" }
+hxpkg = { path = "../../../../open-helixlt-sdk/crates/hxpkg" }

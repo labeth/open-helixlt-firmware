@@ -1,0 +1,120 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-MODULE-UNIT
+    name: a DSP receives its image of a sound for the whole unit
+    definition: The host sends the first DSPX chunk of a whole-unit sound to DSP 1 and the second one to DSP 2 as resources.
+  - id: EVT-LINK-FRAME-WHOLE
+    name: a frame of the host has come whole
+    definition: The receive DMA has written the last word of a frame with a new message part, and its check is right.
+  - id: EVT-BLOCK-OUT
+    name: a block of a playing graph has gone out
+    definition: The outputs of an audio block are written for the transmit DMA, while no graph is being built.
+  - id: EVT-DSP-LINK-CAN-RECEIVE
+    name: the host link of a DSP can receive
+    definition: Its receive and transmit DMA run and its interrupt is enabled, after the start of the DSP program.
+  - id: EVT-DSP-STARTS-AGAIN
+    name: a DSP starts again while the other DSP runs
+    definition: The host resets and boots one DSP, and the converters of the other one go on.
+  - id: EVT-MODULE-NODE
+    name: a node of a sound module is added
+    definition: The host sends NODE_ADD with the type of a sound module.
+  - id: EVT-MODULE-TYPE
+    name: a graph names a module resource as a node type
+    definition: A NODE_ADD message has a type of 0x4000 plus the number of a resource that holds a sound module.
+  - id: EVT-GRAPH-CLEARED
+    name: a graph is cleared
+    definition: The DSP engine takes the nodes of the old graph away at GRAPH_BEGIN, after its fade-out.
+  - id: EVT-TEMPO
+    name: the tempo changes
+    definition: The transport takes a new tempo from the host.
+  - id: EVT-NODE-NOTE
+    name: a node sends a note event
+    definition: A node calls mod_emit_event with a note, a bend, a control change or all notes off.
+  - id: EVT-NOTE-SOURCE-OFF
+    name: a node that sent notes is bypassed
+    definition: A node with notes that are still on is bypassed or removed, or its route changes.
+  - id: EVT-NEW-GRAPH
+    name: the host sends a new graph
+    definition: GRAPH_BEGIN, the nodes and GRAPH_END arrive while a graph plays.
+  states:
+  - id: CST-GRAPH-RUNS
+    name: a graph runs
+    definition: The nodes of a graph process audio blocks, from GRAPH_END to the next GRAPH_BEGIN.
+  - id: CST-TRANSPORT-PLAYS
+    name: the transport plays
+    definition: The transport of the DSP engine moves from beat to beat.
+  - id: CST-STRESS
+    name: the engine is under stress
+    definition: The load that dsp/tools/engine_cost.py describes - a module arrives, notes and parameters in every millisecond, meters, transport, a change of graph.
+  - id: CST-MODULE-ARRIVES
+    name: a sound module arrives
+    definition: From the RES_BEGIN of a sound module until the answer to its RES_END.
+  - id: CST-ITEM-PLAYS
+    name: a sound module plays an item of the library
+    definition: A node of the module runs with a neural model or an impulse response in its resource memory, from the change of the control that chooses it on.
+  - id: CST-RESPONSES-PLAY
+    name: as many sound modules as the limits of the sound layer allow on a DSP play an impulse response
+    definition: The graph of one DSP has ir_nodes nodes (abi/limits.toml), each with an impulse response.
+  conditions:
+  - id: CND-PORT-MOVED
+    name: a converter port is out of its place in the frame
+    definition: The serial port to or from the converters reports an empty or a full buffer, or its DMA is another number of words ahead of the slot than it was after the start of the port.
+  - id: CND-VOLUME-LOST
+    name: the two copies of the volume differ
+    definition: A word of the volume that the engine keeps is not the inverse of its second copy, which only a write from elsewhere can cause.
+  - id: CND-RESOURCE-INCOMPLETE
+    name: a part of a resource is missing at its RES_END
+    definition: The host sends RES_END for a resource of which the DSP engine has not accepted every word.
+  - id: CND-REPORT-LONG
+    name: a report has more than 256 words
+    definition: A module or an operation of the host asks the DSP engine for a report that is longer than a message of the host link, its two head words included.
+  - id: CND-CROWDED
+    name: the messages of a block exceed 40 words
+    definition: More than 40 words of messages (eight changes of a parameter without a ramp, or six with one) are due at the start of one audio block.
+  - id: CND-IMAGE-BAD
+    name: a module image breaks a rule of its format
+    definition: The image of a sound module breaks one of the rules in open-helixlt-sounds docs/sound-modules.md section 5.
+  - id: CND-NODE-LATE
+    name: the host adds a node while no DSP graph is being built
+    definition: NODE_ADD comes outside GRAPH_BEGIN and GRAPH_END.
+  - id: CND-SET-UP-ENDLESS
+    name: the set-up of a sound runs without end
+    definition: 3000 audio blocks (2 s) after the due block of GRAPH_END an idle hook still reports work left.
+  - id: CND-REPORT-LOST
+    name: a report finds no room in the queue of a DSP
+    definition: The ring of reports (PROTO_OUT_WORDS) has fewer free words than the report needs.
+  - id: CND-LEVEL-NOT-ASKED
+    name: the word for the full level is missing in HELLO
+    definition: HELLO has no third word, or another one than 0x46554C4C.
+  - id: CND-HOST-STILL
+    name: the program of the host stands still
+    definition: For 1500 audio blocks (1 s) no frame came whose running number is new.
+  - id: CND-HELLO-UNKNOWN
+    name: HELLO names neither DSP 1 nor DSP 2
+    definition: The first operand of HELLO is missing or is not 1 or 2.
+  - id: CND-DSP-STOPS
+    name: a DSP stops
+    definition: The main loop of the engine on one DSP takes no audio period any more, for instance in an endless loop of a sound module.
+  - id: CND-ITEM-CHANGES
+    name: a message changes the library item of a sound that plays
+    definition: A PARAM_SET or PARAM_SET_MANY gives another resource number (a neural amp model or an impulse response, 0 for none) to a parameter with PF_IR or PF_MODEL of a node that has started, and no new graph is being built.
+  - id: CND-OVERRUN
+    name: eight audio blocks within one second take longer than a block period
+    definition: The DSP engine counts eight overruns within any 1500 audio blocks.
+  - id: CND-NOT-FINITE
+    name: a sound module gives out a non-finite sample
+    definition: An output of a sound module holds NaN or infinity.
+  - id: CND-MIX-OUT-OF-CONTROL
+    name: the mix is out of control
+    definition: The mean square over 20 ms of one side of the mix on DSP 2 is more than 221 dB over full scale, or a sample of the mix is NaN or infinity.
+  - id: CND-GUARD-STATE
+    name: the guard of the outputs changes its state
+    definition: The states are quiet, holds (it turns the mix down, or did so in the last 250 ms) and shut (the outputs are silent until the host opens it or a new graph comes).
+  - id: CND-SOUND-FAR-OVER
+    name: a sound module gives out a signal far over full scale
+    definition: The mean square over 20 ms, summed over the outputs of the sound module, is more than 206 dB over full scale.
+  features:
+  - id: FEAT-EVENT-REPORTS
+    name: event reports are switched on
+    definition: The host asked for the reports of events with MIDI_ROUTE.

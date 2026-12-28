@@ -1,0 +1,40 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-LOOPER-JUMP
+    name: the sound of the loop changes at once
+    definition: "PLAY, STOP, ONCE, UNDO or CLEAR while the loop plays or is stopped, and the end of ONCE."
+  - id: EVT-LOOPER-DUB-EDGE
+    name: an overdub meets one of its ends
+    definition: "The first and the last block in which the looper reports the state overdub."
+  - id: EVT-LOOPER-TAKE-ENDS
+    name: the first take ends
+    definition: "RECORD, PLAY, OVERDUB or STOP while the first take records, or its memory is full."
+  - id: EVT-LOOPER-NEW-TAKE
+    name: a recording begins
+    definition: "The looper goes into the state overdub, or from empty into the state record."
+  - id: EVT-LOOPER-FULL
+    name: the first take fills the memory of the looper
+    definition: "The last frame of the loop memory is written: 64.2 s in mono, 32.1 s in stereo."
+  - id: EVT-PATTERN-LENGTH
+    name: the pattern that plays gets another number of steps
+    definition: "PATTERN_SET with another number of steps for the pattern whose steps are playing."
+  - id: EVT-TRAILS-BACK
+    name: a sound is switched on again while its trails ring
+    definition: "BYPASS 0 for a sound that was bypassed with trails (mode 2)."
+  - id: EVT-LOOPER-REPORT
+    name: the looper reports its state
+    definition: "A LOOPER message arrives at the host."
+  states:
+  - id: STATE-LOOPER-HALF
+    name: the looper plays at half speed
+    definition: "HALF_SPEED 1, while the loop plays or an overdub records."
+  - id: STATE-LOOPER-DUB
+    name: an overdub records
+    definition: "The state overdub of the looper."
+  - id: STATE-LOOPER-DUB-FULL
+    name: an overdub records at full speed
+    definition: "The state overdub of the looper with HALF_SPEED 0."
+  - id: STATE-BYPASS-FADES
+    name: a bypassed sound still runs
+    definition: "The 15 blocks after BYPASS 1 in which the sound fades out, and as long as BYPASS 2 (trails) holds."

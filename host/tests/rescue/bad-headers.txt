@@ -1,0 +1,13 @@
+# The headers of records 2 and 3 never answer: the addressing is still proven, and the update tool writes record 0.
+#! time 200s
+#! args --chip-restarts 3 --emmc-read-error 0x8006:stuck:timeout --emmc-read-error 0x8809:stuck:timeout
+#! writes 0
+#! injected 2
+#! client headers
+#! client hxupdate update rescue.hxf --rescue-unit --no-reset
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "     2         0  "
+#! expect-text client "     4         1  "
+#! expect-text client "written: records [0]"
+#! expect-text client "record 0: valid, may be written"

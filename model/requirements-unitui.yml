@@ -1,0 +1,1743 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-250
+  title: Index of the library
+  text: 'The firmware shall keep an index of the checked items in the library folders in the order of their titles.'
+  notes: 'Folders /SOUNDS, /IRS and /MODELS; at most 256 items; read in the background (library.rs). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests scan folders with good, damaged and doubled files.'
+- id: REQ-FW-251
+  title: Interrupted upload
+  text: 'If an upload is interrupted, then the firmware shall leave the library as it was.'
+  notes: 'An upload is written to free clusters that no folder names until the file has passed its checks. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-EDITOR-PROTOCOL
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests abort, replace and cut uploads and compare the folders.'
+- id: REQ-FW-252
+  title: Library files checked in pieces
+  text: 'The firmware shall check a library file in pieces of at most 2 KiB with no more than its small chunks held in memory.'
+  notes: 'Checksums, item id, module header against the parameters, UI tree and image header, licence, signature (module.rs). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests check every sample module and refuse each kind of damage, with the same verdict as the soundpack crate.'
+- id: REQ-FW-253
+  title: Unknown signing key
+  text: 'If a sound module is signed with an unknown key, then the firmware shall leave the sound module unused until the user allows the sound module or trusts its maker.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with an unsigned module, a known key, an unknown key and a wrong signature.'
+- id: REQ-FW-254
+  title: Presets named before a deletion
+  text: 'When the user asks to delete a library item, the firmware shall name the presets that use the library item before it deletes anything.'
+  notes: 'Contract section 2. The preset that is being edited counts too. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests delete used and unused items on the unit and over the editor protocol, and one that only the preset being edited uses.'
+- id: REQ-FW-255
+  title: Sounds named by item, name and version
+  text: 'The firmware shall store each block of a preset with the item id, name and version of its sound module.'
+  notes: 'Controls are stored by their number; the modules of the preset in use are kept open. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PRESET-FORMAT
+  - DO-FW-PRESET
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host round-trip tests; tests that open the modules of a preset.'
+- id: REQ-FW-256
+  title: Missing sound
+  text: 'If a sound module of a preset is unavailable, then the firmware shall pass the signal around its block with the values of the block kept.'
+  notes: 'The screen shows the block with the reason. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests delete a module, play and store the preset, and put the module back.'
+- id: REQ-FW-257
+  title: Fault of a sound shown
+  text: 'When a DSP reports a fault of a sound module, the firmware shall show the block as faulty with the reason.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the reports of a DSP.'
+- id: REQ-FW-258
+  title: Widgets of a sound
+  text: 'The firmware shall draw each control of a sound module as the widget that its UI tree names with one control for each knob.'
+  notes: 'Knob, slider, menu, radio, switch, momentary, number, meter and data widgets; an unknown widget is drawn as a knob. A page of more than six controls is split; meters take no place of a control. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-UI
+  - IF-FW-MODULE-SCREEN
+  - DO-FW-MODULE-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Tests draw every page of every sample module, long pages and damaged trees; previews (ohfw-xtask preview).'
+- id: REQ-FW-259
+  title: Pages of the unit
+  text: 'The firmware shall draw the pages of the unit with the same type, colours and widgets as the screens of the sounds.'
+  notes: 'Home, picker, library, tuner, mixer and the other pages of docs/host-ui.md. No meaning is carried by colour alone. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test draws every page; previews of every page (ohfw-xtask preview).'
+- id: REQ-FW-260
+  title: Library content sent once
+  text: 'When the musician selects a preset, the firmware shall send each library item that the preset needs at most once to each DSP that uses it.'
+  notes: 'Items the DSP already holds are not sent again; the two banks of docs/dsp-protocol.md hold the playing preset and the next. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests count the resource messages for presets that share modules.'
+- id: REQ-FW-261
+  title: Library item as a control
+  text: 'When the musician chooses a library item for a control, the firmware shall store the item id in the preset with the item loaded for the control.'
+  notes: 'Contract section 5, flags bits 3 and 4 of PARM. The parameter gets the resource number of the item. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests choose, replace and miss an item.'
+- id: REQ-FW-262
+  title: Load split over the DSPs
+  text: 'When the musician selects a preset, the firmware shall place the blocks on the two DSPs with the lowest worst load of all splits that fit.'
+  notes: 'From the cycles, code size and memory in the module headers (place.rs). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the split for chains, layers and shared modules.'
+- id: REQ-FW-263
+  title: Too much for the DSPs
+  text: 'If a preset exceeds the capacity of the DSPs, then the firmware shall refuse the preset with a message before it sends a graph.'
+  notes: 'The playing preset goes on. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of time, code and memory overload that check that nothing is sent.'
+- id: REQ-FW-264
+  title: Next preset loaded ahead
+  text: 'While a preset plays, the firmware shall load the preset that comes next into the other resource bank.'
+  notes: 'Next is the preset selected in the list, else the next song step, else the neighbour in the direction the player last moved. A guess rests 150 ms before it is loaded and is dropped when it is wrong (ADR-FW-FAST-LOADING). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each rule and of a wrong guess.'
+- id: REQ-FW-265
+  title: Safe start
+  text: 'If a footswitch is held at power-on, then the firmware shall start without any sound module.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A simulator scenario holds a footswitch at power-on; host tests of the start with a full library.'
+- id: REQ-FW-266
+  title: Suspect sound held back
+  text: 'If a DSP stops with the sound added last, then the firmware shall restart the DSP with the sound module held back until the user allows it.'
+  notes: 'However long after the module was added. A stop without that module restarts the DSP with every module. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  kind: reaction
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests stop a DSP with the module added last in the preset, and with it not in the preset.'
+- id: REQ-FW-267
+  title: Large sound
+  text: 'The firmware shall give a sound module of size large a DSP without any other sound module.'
+  notes: 'ADR-FW-LARGE-MODULES: DSP 1 when nothing speaks against it, the effects after it on DSP 2. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the placement and of combinations that do not fit.'
+- id: REQ-FW-268
+  title: Notes from a MIDI source
+  text: 'When a sound module reports a MIDI event, the firmware shall send the event to the targets that the preset names.'
+  notes: 'The targets are a part and a MIDI out channel on DIN and USB. The source and the instrument it plays are placed on one DSP when they fit. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-MIDI
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the routes, also with the instrument on the other DSP.'
+- id: REQ-FW-269
+  title: Loading shown
+  text: 'While a preset has been loading for more than 250 ms, the firmware shall show that it loads.'
+  notes: 'A shorter load is not shown. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a short and a long load.'
+- id: REQ-FW-270
+  title: Notes of the drum lanes
+  text: 'When the musician changes the note of a drum lane, the firmware shall play the lane with this note in the preset.'
+  notes: 'The first notes are the General MIDI ones. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests change a note, play it and store the preset.'
+- id: REQ-FW-271
+  title: Sound for the whole unit
+  text: 'The firmware shall load the two images of a sound module of size unit, part 0 on DSP 1 and part 1 on DSP 2.'
+  notes: 'ADR-FW-LARGE-MODULES. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the messages for both DSPs.'
+- id: REQ-FW-272
+  title: Ready-made settings of a sound
+  text: 'When the musician opens the ready-made settings of a sound, the firmware shall offer the settings in its module file.'
+  notes: 'The JSON of name.presets.json (contract section 4). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests read, choose and refuse presets of a module.'
+- id: REQ-FW-274
+  title: Controls follow their block
+  text: 'When the musician moves a block, the firmware shall keep every assignment of a control with its block.'
+  notes: 'Footswitches, pedals and snapshot values. Those of a removed block are freed. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-PRESET
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each edit.'
+- id: REQ-FW-275
+  title: Size of a sound shown
+  text: 'The firmware shall show what a sound module takes of the unit before the musician adds it.'
+  notes: 'Per cent of a DSP, "Own processor", "Whole unit", or "Load unknown" for an experimental module without a figure. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the text for each size.'
+- id: REQ-FW-276
+  title: Another version offered
+  text: 'If the library has another version of a missing sound, then the firmware shall offer the newest of these versions of each maker for the block.'
+  notes: 'Contract section 2. A higher version alone says nothing: anybody can give the name of a sound to a file (REQ-FW-416). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with older, newer and other major versions.'
+- id: REQ-FW-277
+  title: Nothing beside a whole-unit sound
+  text: 'If a preset holds another sound beside a sound of size unit, then the firmware shall refuse the preset with a message.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests add a sound before and after one of size unit.'
+- id: REQ-FW-278
+  title: Both parts of a whole-unit sound played alike
+  text: 'The firmware shall send every note and control of a sound of size unit to both DSPs in the same order.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests compare what both DSPs get, also with a full queue on one.'
+- id: REQ-FW-279
+  title: Both parts of a whole-unit sound or none
+  text: 'If a DSP refuses one part of a sound of size unit, then the firmware shall load the preset before it again.'
+  notes: 'ADR-FW-LARGE-MODULES. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests refuse each of the two parts.'
+- id: REQ-FW-280
+  title: Reason of a refused file shown
+  text: 'If a file of the drive fails a check, then the firmware shall list the file with the reason.'
+  notes: 'On the library page and in LIBRARY_LIST. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a damaged file and one with a bad licence.'
+- id: REQ-FW-281
+  title: The same checks for both ways in
+  text: 'The firmware shall apply the same checks to a file from the drive as to an uploaded file.'
+  notes: 'ADR-FW-USB-DRIVE. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-EDITOR-PROTOCOL
+  - IF-FW-USB-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test sends one set of bad files both ways and compares the verdicts.'
+- id: REQ-FW-282
+  title: Sounds rest for the tuner
+  text: 'If the tuner has no room beside the sounds, then the firmware shall bypass the sounds on the DSP of the tuner while the tuner is open.'
+  notes: 'The unit is silent while the tuner is open. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with just enough and just too little time.'
+- id: REQ-FW-283
+  title: Both DSPs change the preset together
+  text: 'If data of the next preset is missing on a DSP, then the firmware shall keep the graph of the preset that plays on both DSPs.'
+  notes: 'Without it the sound would stop for as long as the data of the slower DSP takes. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with data for one DSP only; the switch scenario measures the silence with the real engine.'
+- id: REQ-FW-284
+  title: A DSP that takes no data
+  text: 'If a DSP takes nothing while a preset loads, then the firmware shall go on with the preset that plays and show a message.'
+  notes: 'The preset keeps its edits, the loop goes on. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests in which one DSP never takes its data.'
+- id: REQ-FW-286
+  title: Nothing delays the change of the graphs
+  text: 'While the DSPs wait for the rest of the graphs they change to, the firmware shall put off its library and screen work for at most 10 ms.'
+  notes: 'The unit is silent meanwhile; REQ-FW-216 allows 20 ms. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of the state; the switch and load-times scenarios measure the silence with the real engine.'
+- id: REQ-FW-285
+  title: A module at the limit is placed
+  text: 'The firmware shall place a module of any size that takes the limit of soundpack::limits when it is the only sound of a preset.'
+  notes: 'What the module compiler accepts can be played. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each size at its limit, on either DSP, and of one far above it.'
+- id: REQ-FW-287
+  title: Data for a DSP leaves room for notes
+  text: 'The firmware shall have at most 64 pieces of library data on the way to a DSP that the DSP has not taken.'
+  notes: 'The DSP keeps what waits in 32768 words; when they are full, the link stops, and notes with it. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test that counts the pieces sent without an answer, and sends a note meanwhile.'
+- id: REQ-FW-288
+  title: An item costs time and memory
+  text: 'The firmware shall add the cycles and internal memory of each library item that a block uses to those of its module when it places a preset on the DSPs.'
+  notes: 'The figure is that of the shape in soundpack::limits. A snapshot holds numbers only, so the item is the same in all of them. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a preset that takes exactly the time there is with its item, and of one cycle more; choosing an item that does not fit leaves the one in use.'
+- id: REQ-FW-289
+  title: Item of an unknown shape
+  text: 'If a neural model has a shape that the engine cannot play, then the firmware shall refuse the file with the reason.'
+  notes: 'At an upload and at the scan of the drive. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the check that uploads and the scan share: a model of another architecture, and one with 16-bit weights.'
+- id: REQ-FW-290
+  title: Models and responses on a DSP
+  text: 'The firmware shall give each DSP at most as many nodes with a neural model and with an impulse response as soundpack::limits allows.'
+  notes: 'Neither limit shows in the cycles: the engine has room for one model, and the FIR accelerator works beside the core. A sound with a model gets a stereo signal mixed to one channel, so that it needs one node. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of as many as fit on both DSPs, and of one more.'
+- id: REQ-FW-291
+  title: Stereo mixed to mono is shown
+  text: 'While a sound gets a stereo signal as one channel, the firmware shall mark the sound in the chain with the advice to put stereo effects after it.'
+  notes: 'The two sides of a wide effect can cancel in the mix. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the mark, the note on the page of the sound and the line in its menu.'
+- id: REQ-FW-292
+  title: Used length of an impulse response
+  text: 'The firmware shall show with each impulse response its length, or the length used and the whole length when the sound that has it plays less.'
+  notes: 'Such as 40 of 200 ms used; Sound Studio says the same. The most samples that a module plays is ir_samples of its header. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the text at the limit and beyond it, in the list and on the page of the sound.'
+- id: REQ-FW-293
+  title: Impulse responses are sent whole
+  text: 'The firmware shall send an impulse response to the DSPs with all its samples.'
+  notes: 'A module that plays less fades its end: a cabinet takes 40 ms, a room 3 s. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of a response of two seconds.'
+- id: REQ-FW-294
+  title: Long responses do not keep a preset out
+  text: 'While the items of a preset fit an empty resource bank, the firmware shall load the preset, whatever the banks hold.'
+  notes: 'Two presets with a room of 3 s each fit side by side; larger ones are loaded when they are chosen. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with rooms that fill a bank.'
+- id: REQ-FW-295
+  title: An engine without reports is started again
+  text: 'If a DSP that runs has sent no report for 0.6 s, then the firmware shall start this DSP again.'
+  notes: 'The watchdog of the link sees only the frames. While the main loop stands still nobody reads the reports: a gap between two passes counts as 100 ms at most, so a dead DSP is found after six slow passes at the latest. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of the time, also over a pause of the main loop up to 3.9 s and with slow passes; the start itself is that of REQ-FW-052.'
+- id: REQ-FW-296
+  title: A preset goes before the library
+  text: 'While data of the chosen preset waits for a DSP, the firmware shall not read the library.'
+  notes: 'The player waits for the preset, not for the library. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with a DSP that does not answer.'
+- id: REQ-FW-297
+  title: Placement of a chain on the PC
+  text: 'The firmware shall offer a PC tool that places a chain of built sound modules with the code of the unit and prints the load of both DSPs or the reason why the chain does not fit.'
+  notes: 'ohfw-xtask fits; stereo: before a file sets the input of a drive or an amplifier to stereo (REQ-FW-299); the sound library tests its dearest chain with it (REQ-SND-082 of open-helixlt-sounds). Every control that takes an impulse response has one. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Tests of the tool: a chain split over both DSPs, the order of the files, a chain over 90 %, a sound that plays a response, an amplifier once and twice behind a stereo sound, a file that is no module.'
+- id: REQ-FW-298
+  title: Reading of items that are sent
+  text: 'While a library item is sent to a DSP, the firmware shall read its file from the drive in blocks of 4 KiB, each of which holds several pieces of the data.'
+  notes: 'An access to the drive takes about as long for one sector as for several, and nothing else runs meanwhile; a room of 3 s has 600 pieces. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests: the accesses for ten pieces are counted; a block that cannot be read is read again.'
+- id: REQ-FW-299
+  title: Input of a mono gain stage
+  text: 'While a mono gain stage gets a stereo signal, the firmware shall run it once on the mean of both sides, or once for each side when the player has set its input to stereo.'
+  notes: 'Contract section 4 (sound-modules.md of open-helixlt-sounds). The menu of the sound shows the setting with what the second run takes. The preset keeps it where it has no effect. One function decides for the graph, the load and the display. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of both classes and both settings: nodes, cost, mark, menu, refusal, storage, and the setting after the stereo sound is removed.'
+- id: REQ-FW-300
+  title: What makes a preset fit is named
+  text: 'If one change makes a refused preset fit, then the firmware shall name the change in the message of the refusal.'
+  notes: 'Removing a sound is not needed then. The instrument of keys and drums keeps its place. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with an input and a move that are enough, a move that is not, and an instrument.'
+- id: REQ-FW-301
+  title: Sounds off after repeated stops
+  text: 'If a DSP stops for the third time within one minute with several presets, then the firmware shall go on as after a safe start.'
+  notes: 'A stored preset with a sound that stops its DSP would otherwise be loaded and stopped without end. Which sound it is cannot be known. With one preset at all three stops REQ-FW-338 applies. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of three stops with different presets, of a preset that is chosen while another one stops the DSP, of both DSPs together, and of stops with a suspect.'
+- id: REQ-FW-302
+  title: Reports of the graph before
+  text: 'While a DSP still plays the graph before, the firmware shall ignore its reports of meters and faults.'
+  notes: 'They number the nodes of the graph before, and a fault would be put down to a sound of the new preset. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a fault and a meter of the old graph while the new preset is opened and sent.'
+- id: REQ-FW-303
+  title: The unit works while a DSP starts
+  text: 'While a DSP is being started, the firmware shall run its main loop at least once in 10 ms.'
+  notes: 'Footswitches, controls, MIDI, the display and the other DSP are served between the pieces of the engine image. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Simulator runs of the start and of a stop: the longest pause between two passes, and a footswitch pressed during a start.'
+- id: REQ-FW-304
+  title: Sounds on again
+  text: 'If the player turns the sounds on, then the firmware shall use the sounds of the library except those that played on the stopped DSP at each of the stops.'
+  notes: 'Those are held back until the player allows each of them; one that is allowed is the suspect of the next stop. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the footswitch, the menu, the suspects of stops in different presets, and the switch held at power-on.'
+- id: REQ-FW-305
+  title: Items are chosen with a graph
+  text: 'If the item of a data control changes, then the firmware shall send its number as part of a new graph only.'
+  notes: 'Contract section 5: to get an item ready takes up to 498 000 cycles, more than a block of 300 000; the engine refuses it in a graph that plays. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of every way that sets a parameter: knob, list, pedal, held footswitch, snapshot, ready-made settings, editor.'
+- id: REQ-FW-306
+  title: Turning through items
+  text: 'While the player turns through a list of items, the firmware shall let the preset play on unchanged.'
+  notes: 'Otherwise every step would interrupt the sound. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of three steps with pauses, and of a push.'
+- id: REQ-FW-307
+  title: Unfinished sounds are marked
+  text: 'The firmware shall show an unfinished sound module as "unfinished" in the lists of sounds and on its page, and play it like any other.'
+  notes: 'Bit 3 of the flags of its header (contract sections 2 and 6): it passed every check, but does not reach its goals yet. Apart from the mark "experimental"; with both, both are shown. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of both marks, of a flag without a meaning, of a module without a figure, of the lists and of the item record of the editor protocol.'
+- id: REQ-FW-308
+  title: A processor that stays down is named
+  text: 'If a DSP cannot be started again, then the firmware shall show which DSP is missing and what the player loses by it.'
+  notes: 'The other DSP goes on with its sounds: the guitar comes in at DSP 1, the outputs are at DSP 2. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of both messages, and of a note that reaches the DSP that runs.'
+- id: REQ-FW-309
+  title: A broken link between the DSPs is mended
+  text: 'If DSP 2 misses more than half of the blocks of DSP 1 in two load reports in a row, then the firmware shall start DSP 2 again without holding a sound back.'
+  notes: 'Both DSPs can run and report while no guitar arrives; the output was once silent for good that way. No sound is the reason. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the limit, of a DSP 1 that is down, and of the sounds after it; the simulator scenario dsp-link with an engine whose link stays broken.'
+- id: REQ-FW-310
+  title: A link that stays broken is told
+  text: 'If DSP 2 fails five starts in a row, then the firmware shall show that the guitar is not heard.'
+  notes: 'Further starts would only interrupt the sounds that run on DSP 2. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of five starts, of the message, and of a link that works again.'
+- id: REQ-FW-311
+  title: The sound in which a DSP stopped is held back
+  text: 'If a DSP that stopped names a sound at its start, then the firmware shall hold that sound back.'
+  notes: 'After the first stop already, also for a sound of a stored preset. The memory that keeps the word over a reset is not known to do so on a unit: without it, REQ-FW-266 and REQ-FW-301 decide. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a sound of a stored preset, of a sound that is being set up, of the graph before, of a node that belongs to no sound, and of a start for the sake of the link.'
+- id: REQ-FW-312
+  title: What cannot be taken back is asked for
+  text: 'If the player chooses a line that ends all stored presets, then the firmware shall ask the player for a second answer.'
+  notes: 'The first answer keeps everything. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'The table of promises: the lines of the settings page and both answers of each question.'
+- id: REQ-FW-313
+  title: The press that leaves the tuner
+  text: 'If a footswitch is pressed while the tuner is on, then the firmware shall leave the tuner and do nothing else with this press.'
+  notes: 'Holding footswitch 12 once more leaves the tuner instead of starting it again. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The table of promises: every footswitch, pressed and held, on the page of the tuner.'
+- id: REQ-FW-314
+  title: The tempo of a clock that trembles
+  text: 'While the measured tempo of the MIDI clock is within 0.3 % of the tempo in use, the firmware shall keep the tempo in use.'
+  notes: 'A delay whose time moves all the time has holes of 7 to 11 dB. The drum patterns do not drift meanwhile: REQ-FW-317. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with pulses up to 1 ms late at 40, 97, 120 and 240 BPM, and with a lost pulse.'
+- id: REQ-FW-315
+  title: A change of a clock that lasts
+  text: 'When the measured tempo of the MIDI clock has been more than 0.3 % away from the tempo in use for two beats, the firmware shall take the measured tempo.'
+  notes: 'The measure is compared with the tempo in use, so a slow drift is followed too. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of ramps of 1 and 0.1 BPM a bar and of a step of 1 %.'
+- id: REQ-FW-316
+  title: A jump of a clock
+  text: 'When the tempo of the MIDI clock jumps by more than 3 %, the firmware shall take the new tempo within two beats.'
+  notes: 'It is taken once: no tempo between the old and the new one is used. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of jumps up and down.'
+- id: REQ-FW-317
+  title: Patterns on the beat of a clock
+  text: 'While the firmware follows a MIDI clock, the firmware shall keep the drum patterns at the place in its song that the MIDI clock counts.'
+  notes: 'Start is place 0, Continue goes on from the place of Stop. The place goes to the DSPs once a beat (docs/dsp-protocol.md section 7). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of ten minutes, of a jump, of Stop and Continue, and of drums that the player starts, with the rule by which the DSPs follow.'
+- id: REQ-FW-318
+  title: A clock leads the tempo
+  text: 'If the player sets a tempo while a MIDI clock is followed, then the firmware shall keep the tempo of the MIDI clock with a message that says why.'
+  notes: 'The tempos of presets, snapshots and songs are kept but not used meanwhile. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the knob, of taps, of a preset and of a snapshot, and of the tempo after the clock has gone.'
+- id: REQ-FW-319
+  title: The sound that is too loud is named
+  text: 'If the guard of the outputs has shut, then the firmware shall show which sound of the preset is too loud.'
+  notes: 'Of the levels of all sounds now and one to two seconds before, the one that rose most over full scale counts; without a rise the one that adds most to its input. What stands behind a loud sound is loud with it, so the first of those that differ by less than 3 dB is named. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of two sounds in a row, of two parts, of levels that are no number, of sounds that have just begun, and of levels at which no sound is at fault.'
+- id: REQ-FW-330
+  title: Outputs that were shut are opened without the sound
+  text: 'If the guard of the outputs has shut, then the firmware shall bypass the sound that is too loud and open the guard.'
+  notes: 'The rest of the preset plays on. The guard opens 40 ms after the bypass, so that nothing of the sound comes through any more. A DSP that does not answer within 0.2 s is not waited for. One sound alone cannot shut the guard: its DSP mutes it in the block in which it gets too loud (REQ-FW-334). It takes several at once. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the bypass, of the opening, and of a DSP without an answer; the scenario dsp-shut with two sounds that are too loud only together.'
+- id: REQ-FW-331
+  title: Outputs that stay too loud stay silent
+  text: 'If the guard of the outputs shuts again after three openings in a row, then the firmware shall leave it shut until another preset plays and show that the outputs are silent.'
+  notes: 'The fourth time nothing that the unit can bypass has helped. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the third and the fourth time, of the message, of another preset, and of openings that lasted.'
+- id: REQ-FW-332
+  title: A bypassed sound is turned on again
+  text: 'If the player turns on a sound that the firmware has bypassed because of trouble, then the firmware shall let it play again with nothing left of what rang in it.'
+  notes: 'A delay whose repeats have grown would otherwise go on where it was; the engine resets a bypassed sound when it plays again. The mark of the trouble goes with it, and the sound counts as off until then, so one press is enough. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the footswitch and of a snapshot, and of the messages to the DSP.'
+- id: REQ-FW-333
+  title: Play of a preset on the PC
+  text: 'The firmware shall offer a PC tool that plays a stored preset with the code of the unit, its footswitches and its pedal, and writes the messages to the DSPs as a script for the audio renderer.'
+  notes: 'ohfw-xtask rig. It fails when a sound is refused or missing, when the preset does not load, and when no footswitch changes what plays. The sound library tests its presets with it (REQ-SND-096 of open-helixlt-sounds). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Tests of the tool: the steps and the script, a sound that is missing, damaged or too much, a preset without sounds or without a switch, and a run without files.'
+- id: REQ-FW-334
+  title: The rest is at its level soon after a loud sound
+  text: 'If a DSP bypasses a sound that is too loud, then the firmware shall open the guard.'
+  notes: 'The guard opens 40 ms after the report. By itself the limiter lets go by about 1 dB in 11.5 ms and then needs 0.3 s to the full level: 2.4 s after a sound 186 dB over full scale, 2.8 s after 220 dB. That is how long it takes when a loud sound ends without a bypass. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the time of the opening, and of a sound that is bypassed for another reason; the scenarios dsp-loud and dsp-loud-second, in which the guard never shuts.'
+- id: REQ-FW-335
+  title: A limited output is marked
+  text: 'While the guard holds the output down by more than 6 dB, the firmware shall show the word LIMIT beside the tempo and on the sound that adds most to the level.'
+  notes: 'A chain that is pressed into the limiter sounds flat, and the player can find out why. There is no message, as with every chord of a preset that is turned up. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the limit of 6 dB, of the sound, of the time, and of a guard that does not hold; a picture.'
+- id: REQ-FW-336
+  title: A graph that never plays stops its DSP
+  text: 'If a graph sent to a DSP fails to play within three seconds, then the firmware shall start this DSP again.'
+  notes: 'The DSP reports its load meanwhile, so it is not silent. It bypasses such a sound itself, and earlier; this is the second net. What follows is that of a stop: a sound added last is held back. While the main loop stands still nobody reads the reports: a gap between two passes counts as 100 ms at most. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the time, also over a pause of the main loop, of a graph that plays late, and of a preset that waits behind it.'
+- id: REQ-FW-337
+  title: A refused graph is sent once more
+  text: 'If a DSP refuses the end of a graph, then the firmware shall send the graph once more and start the DSP again when it refuses that one too.'
+  notes: 'The graph is the work of the firmware, so no sound is held back. Such a start counts as a stop for REQ-FW-301, 338 and 339. One refusal for each of two presets is no second one. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a DSP that refuses once and one that always refuses.'
+- id: REQ-FW-338
+  title: A failing preset plays without its sounds
+  text: 'If the same preset stops a DSP for the third time within one minute, then the firmware shall play this preset without the sounds of the library, name it, and offer the player one more try.'
+  notes: 'Other presets keep their sounds. Footswitch 1 tries again only while the message stands, for 10 s; after that the menu does. After a failed try the preset stays without its sounds until they change or the unit is started again. The settings keep a number for the sounds of the last 32 such presets. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the third stop, of another preset, of a change of the sounds, of the second try with the footswitch and the menu, of the switch without the message, of a new start, and of the settings.'
+- id: REQ-FW-349
+  title: The sound returns after a failing preset
+  text: 'If a DSP refuses every graph that has a sound of the library, then the firmware shall let the guitar sound again within 1.4 s of the first refusal.'
+  notes: 'One start of a DSP takes 0.4 s in the simulator, and the graph after the last one 0.2 s. Three starts are needed: one or two can have a passing reason, and the preset would lose its sounds without need. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The simulator scenario dsp-refuse-sounds with an engine that refuses these graphs in every start.'
+- id: REQ-FW-339
+  title: No endless starts of a DSP
+  text: 'If a DSP stops without any sound soon after another stop, then the firmware shall send no graph to the DSPs, hold each of them in reset that stops once more, and say that no sound is possible, until the player does something.'
+  notes: 'Four starts at most after a preset that fails with and without its sounds. A choice of a preset or a change of its sounds is one more try; when it fails, one stop is enough. A DSP that goes on running is left as it is: the guitar comes in at DSP 1 and goes out at DSP 2, so none is heard without either. No mute of the outputs is known that the host could close: what they do while a DSP is in reset has to be measured (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-26'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a fourth stop, of the graphs that are sent after it, of the next choice, and of two stops that are more than a minute apart.'
+- id: REQ-FW-345
+  title: The host names no pin that nobody has measured
+  text: 'If the use of a pin of a DSP is only a guess, then the firmware shall leave the bit of this pin 0 in the word pins of HELLO.'
+  notes: 'If the board drives the same pin, two outputs work against each other, and that can damage a part. The word is one constant for every unit, not a setting. A simulator build can be told another word by a scenario; the build refuses such an image for a unit. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test compares the constant with both lists of pins; host tests of the word that each DSP gets and of the check of the image.'
+- id: REQ-FW-346
+  title: Outputs that are off are named
+  text: 'While the pins of an output stay inputs, the firmware shall show in the settings that this output is off because it is not yet measured on a real unit.'
+  notes: 'The headphones, S/PDIF and USB audio. The player would look for the fault elsewhere. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the lines for each word; a picture of the settings.'
+- id: REQ-FW-350
+  title: The controls work during an upload
+  text: 'While a client uploads a file, the firmware shall end each pass of its main loop within 2 ms.'
+  notes: 'A pass that wrote 16 KB took 11 ms, and the one that entered the file 7.5 ms; notes and switches waited that long. A preset change in the same time may take longer. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of how many sectors a pass moves; the simulator scenarios dsp-upload with a sound of 64 KB and dsp-full-drive, where the only free space is at the end of the drive.'
+- id: REQ-FW-351
+  title: No pass of the main loop is long
+  text: 'The firmware shall end each pass of its main loop within 10 ms.'
+  notes: 'For the player: 10 ms is the longest that a note or a switch waits for the main loop. The longest that was measured is 8.6 ms, at the change to a preset with a capture and a cabinet that were not loaded ahead: 1.3 ms for the program change, 1.5 ms for the library, 4.1 ms for data to the DSPs and 1.7 ms for the screen. Most preset changes take 3 to 6 ms, reading the library at the start 2 to 4 ms. A search of the whole allocation table in one pass was the exception: with 2 MB left at the end of the drive it held the main loop up for 241.6 ms in the simulator, notes in that time were lost, and the watchdog of the link, as it was then, started DSP 1 again. It is spread over passes now: the longest pass of the search takes 0.7 ms, sending the sound 1.5 ms and deleting one 3.2 ms (dsp-full-drive, a trial run). Not verified until dsp-full-drive has passed in a complete run. It does not hold when the memory chip keeps an access waiting: the driver itself waits far longer. AI approved: claude-opus-5-6 2026-12-24'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The simulator scenarios load-times and load-items with the largest items, and dsp-full-drive: an upload begins, a file is entered and deleted, and the library is read on a drive that is nearly full. A host test of the sectors that a step moves on a drive in pieces.'
+- id: REQ-FW-352
+  title: What the unit still takes
+  text: 'When a client asks for the space, the firmware shall answer with the free bytes, the largest file it would take, the bytes of a cluster, the free places for items and the free places for presets.'
+  notes: 'So that the studio can say beforehand whether a set of sounds and presets fits. A file may lie in pieces, so one long gap is not needed. The rule for a set of files is in docs/editor-protocol-impl.md. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests: an empty and a full drive, one long gap, many short ones, the last cluster alone, a file added and deleted, a full library, a stored preset, a drive that the computer has, a library that is being read. The time of the count in the simulator scenario dsp-full-drive.'
+- id: REQ-FW-347
+  title: Mark of the host image
+  text: 'The firmware shall carry the text open-helixlt:own-program in the host image.'
+  notes: 'The update tool of the SDK recognises programs of this project by its beginning and refuses them for a real unit while the pins of the board are not confirmed. The image does not claim an update service: ours lacks some of what spec 08 section 7.8 asks for. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The build of the host image fails without the text, and with the claim of an update service; a host test of this check.'
+- id: REQ-FW-353
+  title: A note only from a sure pitch
+  text: 'While the pitch of the guitar is unsure, the firmware shall show no note in the tuner.'
+  notes: 'Silence is reported as 0 Hz. Noise gives readings of any pitch with a confidence below 0.35, and each stroke begins with some. The limits come from two kinds of calculated strings: sums of sines, and brighter ones made by a delay line, which stay at 0.94 to 0.96 on the right note. A higher limit would never show some of these. Whether a real guitar gives the same confidence is not known; it is in docs/first-trials.md. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - SM-FW-TUNER
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with the readings of the DSP for silence, noise, hum and a stroke of each of the six strings, on the page and on the lights; exactly 0.93 begins a note and exactly 0.85 keeps it, the next lower numbers do not. The simulator scenario dsp-tuner with hum and four bright strings: each is named in its octave, and no other note.'
+- id: REQ-FW-354
+  title: A faded note stays dimmed
+  text: 'When the note in the tuner fades, the firmware shall keep its name dimmed for 1 s without a statement on its tuning.'
+  notes: 'The player still sees which string it was. The word, the mark on the scale, the pitch and the lights belong to a string that sounds. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - SM-FW-TUNER
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the page and the lights in the second after a string has faded.'
+- id: REQ-FW-355
+  title: Hum is no note
+  text: 'While the tuner hears the hum of the mains, the firmware shall begin no note in the tuner.'
+  notes: 'Hum has the full confidence of a string, and the report carries no level. No half tone is nearer than 30 cents to these pitches with A4 at 440 Hz; a setting of the reference pitch would need an exception around each half tone. A string struck within 20 cents of these pitches appears after a small turn of its peg. Slow tuning near G1 (49.0 Hz) and B1 (61.7 Hz) is not disturbed: a note that is shown stays, and a new stroke up to 10 cents off is shown at once. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - SM-FW-TUNER
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each pitch and 19 cents beside it, of every half tone from B0 to B6 and 10 cents beside it, of a string that is turned through 100 Hz, and of strings that are tuned slowly near 49.0 and 61.7 Hz. Named limit: hum of a rectifier with 10 percent of the first harmonic still shows a note after 5 to 6 s (calculated hum of 15 shapes, on the PC).'
+- id: REQ-FW-356
+  title: Panel that starts again
+  text: 'When the panel controller starts again, the firmware shall restore the lights within 3 s with every held knob released.'
+  notes: 'A message that a knob was let go may be lost with the restart, and a held button would stay on. The footswitches are read by the host itself, and a touch acts when it begins: neither can stay held. The 3 s are the longest wait of the link between two starts of the panel (2 s), its reset, and the pause after READY. A start by itself is seen at the ready line of the panel, or because it no longer reads a light that goes out once a second. One of less than 1 ms with a line that comes back as before is overlooked, and one within 2 s of the start before is found when these 2 s are over. How the program of a real panel starts again is not known. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PANEL-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host test of a button that is held over a restart; simulator scenario panel-stand-in-restart with our stand-in for the panel program, twice in a run.'
+- id: REQ-FW-357
+  title: The backup while the sound goes on
+  text: 'The firmware shall write and restore the backup of the presets while the sound goes on.'
+  notes: 'One pass writes one sector or reads one block; the limit of a pass is that of REQ-FW-351. The preset that plays is loaded again only when the backup holds another one. While the backup is put back nothing is saved, and a save says so. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the sectors that a pass moves and of a save meanwhile; the simulator scenario dsp-backup: a backup is written and put back while a note rings, on a drive that is nearly full.'
+- id: REQ-FW-358
+  title: A copy that was cut
+  text: 'If a copy of the store is cut, then the firmware shall keep the store with the previous backup as they were.'
+  notes: 'Three equal areas: the copy goes to the one that is free. A mark with a number and a checksum switches over; it is one sector, written when all the rest is. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a full store and the power cut in the middle of every write and after it, both ways; the simulator scenarios restore-cut and restore-cut-reboot.'
+- id: REQ-FW-359
+  title: A backup that is incomplete
+  text: 'If a part of the backup cannot be read, then the firmware shall restore the other parts and leave this one as it is in the store.'
+  notes: 'All of the backup is read before anything is written. The message says how many parts are damaged. When nothing of it can be read, or there is no backup, nothing changes. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a block that the device cannot read, a damaged one, all damaged, and without a backup.'
+- id: REQ-FW-363
+  title: No empty store in the place of presets
+  text: 'If no area is marked as the store, then the firmware shall look for presets in the areas before it writes anything.'
+  notes: 'An area that holds slots without a mark is used, with a message. When only a backup is left, the unit offers it and writes no first preset of its own; the player may start as a new unit instead, and the backup stays. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of marks that contradict each other, are missing or cannot be read, of the page that offers the backup, and of its two answers.'
+- id: REQ-FW-364
+  title: No good backup lost to an empty one
+  text: 'When the musician asks for a backup with fewer presets, the firmware shall ask before it writes over the previous backup.'
+  notes: 'The question names both numbers. The mark of a backup holds its number of presets. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with fewer and with as many presets, of the page and its two answers.'
+- id: REQ-FW-365
+  title: A copy that the storage refuses
+  text: 'If the storage refuses a copy of the store, then the firmware shall end the copy with a message.'
+  notes: 'Nothing has changed then. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with sectors that take no write: a mark, one block, all blocks; and with a fault that passes.'
+- id: REQ-FW-371
+  title: A store with a bad block
+  text: 'If a block of the store is unreadable, then the firmware shall go on with the other blocks with a message.'
+  notes: 'The slot of the block is missing, or has its content of before. Nothing is written over the block. When no block at all can be read, the store is unavailable. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with one block, with the blocks of all presets, and with all blocks unreadable.'
+- id: REQ-FW-372
+  title: One copy at a time
+  text: 'While a copy of the store goes on, the firmware shall refuse a second copy with a message.'
+  notes: 'A reset is refused as well. Pressed right after Back up it would make a backup of nothing. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of both commands during both copies, and of a reset at several moments of a backup.'
+- id: REQ-FW-373
+  title: A unit without its store
+  text: 'If the store of the unit is unavailable, then the firmware shall refuse each save with a message.'
+  notes: 'The unit plays. Its title bar says that nothing is stored for as long as this lasts. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each kind of save and of the title bar.'
+- id: REQ-FW-374
+  title: A backup of one moment
+  text: 'The firmware shall give a backup the content that the store had when the backup began.'
+  notes: 'What is saved meanwhile goes to the store. The content of the slot from before stays in memory until it is copied. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of slots that are changed and emptied at five moments of a backup.'
+- id: REQ-FW-370
+  title: DSPs held in reset
+  text: 'While a DSP is out of control, the firmware shall hold the DSP in reset.'
+  notes: 'It would play what stands in its buffers and drive its pins. Between the start of the board and the first line of the firmware the reset lines are as the boot ROM leaves them. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Build and review; a panic and a failed start are in no scenario yet.'
+- id: REQ-FW-376
+  title: A graph without the refused sound
+  text: 'If a DSP refuses the node of a sound, then the firmware shall send the graph without the sound.'
+  notes: 'The sound stays in the preset and is shown as refused. It is tried again when a preset is chosen or the player allows it. A sound that has the whole unit gives way to the preset before (REQ-FW-279). AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the graph after a refusal, of a second refusal, and of the next choice of a preset.'
+- id: REQ-FW-377
+  title: Outputs that were given up stay shut
+  text: 'While the guard is given up, the firmware shall leave the guard shut.'
+  notes: 'Until another graph plays. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a sound that a DSP bypasses and of a guard that reports again, both long after.'
+- id: REQ-FW-378
+  title: Engine image checked
+  text: 'If the checksum of the engine image is wrong, then the firmware shall leave the DSPs in reset with a message.'
+  notes: 'The boot stream has no checksum of its own that a DSP would test. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - DO-FW-ENGINE-IMAGE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of images with a changed bit, with other lengths and in pieces of several sizes.'
+- id: REQ-FW-379
+  title: A DSP that fails its self-test
+  text: 'If a DSP fails its self-test, then the firmware shall send it no graph.'
+  notes: 'The unit says so and gives no sound. Less memory for the looper alone is only said. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each bit of the self-test.'
+- id: REQ-FW-390
+  title: Use of the EXT AMP jack
+  text: 'While the setting for the EXT AMP jack says pedal, the firmware shall keep the contacts of the jack open.'
+  notes: 'The jack is an input for a pedal or an output with two contacts to ground, and the unit cannot tell what is plugged in. With an amplifier chosen the reading of this pedal is not used. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the footswitch with both settings, and of a change of the setting while the contacts are closed.'
+- id: REQ-FW-391
+  title: Pedals found by the player
+  text: 'When a search for a pedal ends, the firmware shall store the input that moved as the input of this pedal.'
+  notes: 'Which input of the converter belongs to which pedal is not measured, and nothing is assumed: at first no pedal does anything. Refused with a reason: no movement within 20 s, two inputs that move, an end that is not where the movement went, the input of another pedal. The volume knob is found in the same way. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of each input in both directions, of each refusal, and of a search that is left.'
+- id: REQ-FW-392
+  title: Restless inputs
+  text: 'If an input jumps without being touched, then the firmware shall leave the input out of the search for a pedal.'
+  notes: 'An open input of the converter reads anything. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of an input that wanders at rest, of one that jumps, and of a pedal that is found beside a restless input.'
+- id: REQ-FW-393
+  title: Volume of a first start
+  text: 'While the volume has never been set, the firmware shall play at -30 dB.'
+  notes: 'The -30 dB are a choice: how loud the outputs are is not measured. While the DSP holds its outputs 42 dB low, it is 0 dB instead, as both together could not be heard. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a first start with outputs held low and with full level, of a reset, and of a volume that cannot be right.'
+- id: REQ-FW-394
+  title: Volume of everything
+  text: 'The firmware shall change the volume of the unit by the hand of the player only.'
+  notes: 'It is set in the menu, or with a volume knob that the player has found. It is a value of the engine, a factor of 0 to 1 behind the output guard, sent with VOLUME (docs/dsp-protocol.md) ahead of everything that waits; no graph has a part in it. No preset, controller, file or command of the editor protocol sets it; a backup that is put back leaves it. A knob takes hold when it comes by the volume, or when it is turned down below it; what else sets the volume makes it let go. The volume of the knob is stored when it has been still for 1 s. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the menu, of the knob, of presets, of every controller on every channel, of a backup with another volume, and of all of these in random order with failed loads and restarts: the unit is never louder than the player has chosen last.'
+- id: REQ-FW-395
+  title: Why the unit is quiet
+  text: 'While the output is quieter than -20 dB by a setting, the firmware shall show the reason in the title bar.'
+  notes: 'The player would look for the fault elsewhere. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of both reasons and of a volume of -20 dB.'
+- id: REQ-FW-396
+  title: Full level at the outputs
+  text: 'When the player switches full level on, the firmware shall set the volume to at most -30 dB before it starts the DSPs with full level.'
+  notes: 'Full level is 42 dB louder. It is a word in HELLO that a DSP takes only at its start; without it the outputs are held low. A reset switches full level off. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the order of the messages, of the start after it, of the way back, of a reset, and of a backup that holds the switch.'
+- id: REQ-FW-397
+  title: Answers of an earlier graph
+  text: 'If a DSP refuses a node of an earlier graph, then the firmware shall leave the sounds of the present graph as they are.'
+  notes: 'After quick changes of presets a late answer blamed the sound that has the same place in the next graph. The number is counted modulo 64. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a late refusal after a change of the preset.'
+- id: REQ-FW-398
+  title: Sound that comes in slowly
+  text: 'When the first graph plays after a start of DSP 2, the firmware shall bring the volume from silence to its value within 1 s.'
+  notes: 'A preset that is too loud, or an instrument that is turned up, is noticed before it has its full level. The engine is silent after its start until it is told a volume. Later graphs do not change it. AI approved: claude-opus-5-6 2026-12-25'
+  status: implemented
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the messages after a first start, after a restart of each DSP, and after a change of the preset.'
+- id: REQ-FW-490
+  title: A copy that is read back
+  text: 'When a copy of the store is written, the firmware shall read all of the copy back before it counts.'
+  notes: 'A device may say that it has written what it has not. Slot, number and checksum of the data have to be the same. Only then the area that the copy replaces is emptied, so that a later start cannot take the older one for the newer. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a device that forgets one sector, all blocks, the mark, or the emptying of a block, over the content of an earlier copy; and of the area that is emptied while the player saves on.'
+- id: REQ-FW-491
+  title: Store of another version
+  text: 'If an area holds the store of another version of the firmware, then the firmware shall keep the area as it is until the musician resets the unit.'
+  notes: 'The unit starts with an empty store in a free area and says why. A backup has no room then, and a message says so. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with the store, with store and backup, and with all areas of another version, and of the reset.'
+- id: REQ-FW-492
+  title: A preset that cannot be understood
+  text: 'If a stored preset cannot be understood, then the firmware shall ask before it writes over the preset.'
+  notes: 'Its place is not free: the list says "(cannot be read)". The question is a message at the first SAVE; the second one replaces it. Settings that cannot be understood start anew, with a message. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a preset and of settings with another version.'
+- id: REQ-FW-495
+  title: A volume that was written over
+  text: 'When DSP 2 reports that its volume was written over, the firmware shall send the volume again with a ramp of 1 s.'
+  notes: 'A sound can write over the memory of others. The outputs are silent from the report to the next VOLUME. The player is told. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host test of the report and the messages after it.'
+- id: REQ-FW-496
+  title: Full level locked
+  text: 'While full level is locked, the firmware shall start each DSP with the outputs held low.'
+  notes: 'Samples near full scale left the output of DSP 2 behind the guard and the volume (scenario first-start, 25 December 2026). The switch to full level is refused with the reason. A build for the simulator can open the lock. The constant goes only when two things are done: the engine starts its converter port right each time, and the rule of ADR-FW-LOUD-AFTER-PLAYING is built with measured figures. AI approved: claude-opus-5-6 2026-12-27, before that: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the refusal in the settings and of a stored full level; the check of the image for a unit finds no hook that opens the lock.'
+- id: REQ-FW-497
+  title: What the converters get in every scenario
+  text: 'When a simulator scenario with DSPs ends, the scenario runner shall fail it for a sample above the ceiling and for sound on an output slot where none belongs.'
+  notes: 'Expectations that asked for enough sound on one slot passed for two days while each restart of DSP 2 left its output one word off. Sound belongs on XLR and main only; the headphones and S/PDIF stay silent until their pin has been measured. The report gives the largest sample of each slot. After a start with full level the ceiling is that of full level for the whole recording. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-VERIFIED
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Tests of the runner with a clean tone, a tone one word late, too loud a tone, sound on the headphones and an empty recording.'
+- id: REQ-FW-499
+  title: A sound that grows by itself is bypassed
+  text: 'If a sound has grown by itself for eighteen seconds, then the firmware shall bypass this sound.'
+  notes: 'The guard itself cuts only at 105 dB. A sound that levels off is left alone. A sound whose switch for holding its level is on (hold in its source, flag bit 5 of the parameter) is not watched. The numbers come from 63 measured levels of loops, delays and a reverb. The levels are read every half second and 36 readings are compared, so the first and the last lie 17.5 s apart. AI approved: claude-opus-5-6 2026-12-27'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with the 63 measured levels, of a steady growth, of one that levels off, of a guitar that becomes louder, of a guard that opens between, and of a switch that holds; scenario dsp-growth.'
+- id: REQ-FW-498
+  title: Outputs out of step
+  text: 'When DSP 2 reports that its converter port lost its place, the firmware shall tell the player that the outputs start anew.'
+  notes: 'DSP 2 is silent for that time and comes in again by itself. After eight new starts it stays silent until it is reset, and the text asks the player to switch the unit off and on. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the report after no, seven and eight new starts.'
+- id: REQ-FW-494
+  title: A new USB connection
+  text: 'When the USB connection changes, the firmware shall drop the request of the connection before.'
+  notes: 'Its answer would reach a client that has not asked. A file that was being checked is dropped with it, because it takes no more data; an upload that was not complete goes on when UPLOAD_BEGIN names the same content. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a connection that changes during the check of an upload and between its pieces.'
+- id: REQ-FW-493
+  title: A memory that does not answer
+  text: 'If the eMMC fails to answer, then the firmware shall refuse every access to it for 5 s.'
+  notes: 'The controls and the sound go on meanwhile, saves wait or are refused with a message, and the watchdog does not reset the unit. Without it a pass would wait at each of its accesses. An access that fails before the driver gives up is tried once more: one that is refused, and one whose block did not come, which the controller reports after 0.33 s. Later failures, and a second missing block within 5 s, are no answer. So the card holds a pass or a step of the start for 2.4 s at most (watchdog 4 s and 5.5 s). When it happens at the start, the unit plays without its store. The times are assumed. AI approved: claude-opus-5-6 2026-12-27'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the times, of a counter that begins again, of the time that a dead memory holds in a pass, and of a write made twice with the power cut between the two. In the simulator a missing block at a save and at the start, and a store of which no block ever comes.'
+- id: REQ-FW-375
+  title: A drive that is not in order
+  text: 'If the volume of the drive is unmountable, then the firmware shall leave the files on the drive as they are.'
+  notes: 'A computer may have changed it, or save what is in it. Each read is tried three times. The first sector is written again from its copy when it holds no boot sector at all. Only a volume whose format at the first start was cut is formatted: no boot sector in either place, and no file in the table. The presets have a store of their own and stay in use; the library says that it cannot be read. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of regions with sectors that cannot be read, once and for ever, of four kinds of damage, of a lost first sector, and of a power cut at every write of the first format.'
+- id: REQ-FW-399
+  title: No remains of a deleted name
+  text: 'When the unit deletes a file with a long name, the firmware shall free every folder entry of its long name.'
+  notes: 'A check of the drive by a computer finds entries of a name without its file and calls them damage. The entries carry a checksum of the short name, so those of another file stay. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of names with 0 to 20 entries at each place of a folder, over sectors and clusters, between two other files; and of entries that belong to another file.'

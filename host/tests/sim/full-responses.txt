@@ -1,0 +1,27 @@
+# A preset of twelve sounds that the unit just lets through: as many responses as may play on the first DSP,
+# beside the dearest amplifiers, and a room of 3 s with two cabinets, an amplifier and a drive on the second. No
+# block is late. Then one response too many: it is refused with the reason, and what played plays on (with --dsp
+# and OHFW_SOUNDS, a directory with the modules `ircab`, `irverb`, `touch`, `vocal`, `barking` and `attack` and
+# the responses CabA, CabB, RoomA and RoomB of load-items.txt).
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 8s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+# a preset's name has 24 characters
+#! expect console "preset 'touch,vocal,ircab=CabA,i' plays after"
+#! expect console "Too many impulse responses (6 on a processor, 5 at most): remove a sound with one"
+#! expect !console "preset 'ircab=CabA,ircab=CabA,ir' plays after"
+#! expect wav-gap out.wav 6 6 8 20
+#! expect noclip out.wav 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "NeedsBoot"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 40 touch,vocal,ircab=CabA,ircab=CabB,ircab=CabA,ircab=CabB,ircab=CabA,barking,attack,ircab=CabB,ircab=CabA,irverb=RoomA full
++0     editor put 50 ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA,ircab=CabA many
+2.9s   midi cf 28
+6.5s   midi cf 32

@@ -1,0 +1,18 @@
+[package]
+name = "ohfw-rescue-m0"
+description = "Rescue image, Cortex-M0APP: the USB device with the message pipe alone"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+ohfw-proto = { path = "../../crates/ohfw-proto" }
+ohfw-rescue = { path = "../../crates/ohfw-rescue", default-features = false }
+lpc43xx-hal = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-hal", default-features = false, features = ["m0", "rt"] }
+lpc43xx-pac = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-pac", default-features = false, features = ["m0", "rt", "critical-section"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "0.7.5", features = ["set-sp"] }
+
+[lints]
+workspace = true

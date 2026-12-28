@@ -1,0 +1,32 @@
+# C files whose code runs in the audio block or in modules (the C library's mathematics): compiled
+# for speed (-O2), all others for size (-Os). Name: directory-file. Read by build.sh and by
+# harness/dsp-tests/src/run.rs.
+# engine-engine belongs here too, once sharc-cc is fixed: at -O2 it makes the loop over the meters
+# an IDLE.
+lib-dmath
+lib-filt
+engine-call
+engine-level
+engine-module
+engine-msgq
+engine-ohl
+engine-run
+engine-transport
+engine-hw_spi_dma
+blocks-guard
+blocks-metronome
+blocks-mixer
+blocks-tuner
+src-rt
+libm-fabsf
+libm-fround
+libm-fexp
+libm-fmodf
+libm-fminmax
+libm-sqrtf
+libm-exp
+libm-log
+libm-trig
+libm-atan
+libm-hyp
+libm-pow

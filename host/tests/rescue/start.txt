@@ -1,0 +1,7 @@
+# No reset sign: the service, at high speed, and nothing written or driven that is not listed.
+#! time 1500ms
+#! expect start service usb !loaded !vendor !fault !start2
+#! expect-text dev "speed Some(High)"
+#! expect-text dev "vid 1209 pid 0001"
+1s     usb enumerate dev
++0     usb config 1

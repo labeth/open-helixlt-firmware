@@ -1,0 +1,25 @@
+# Link fault scenario (regression, not a sound): the host slips its word stream by half a
+# word (odd counts) or whole words (even) between frames, so the DSP's receiver has to find
+# frames at both half-word offsets whatever alignment start-up gave it. Run it twice, with
+# --link-pad 0 and --link-pad 1 (start-up offset), so both offsets are the start state too.
+# Pass: load reports keep coming (longest gap well under 100 ms), every message taken (no
+# refused messages, none still queued), audio through.
+0 both load 20
+0 1 graph_begin
+0 1 node 1 gain 0 0 in=in7 out=linkout0
+0 1 graph_end
+0 2 graph_begin
+0 2 node 1 gain2 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 graph_end
+100 both slip 1
+120 1 param 1 0 -6
+120 2 param 1 0 -6
+200 both slip 1
+220 1 param 1 0 -3
+220 2 param 1 0 -3
+300 both slip 3
+320 1 param 1 0 0
+320 2 param 1 0 0
+400 both slip 2
+420 1 param 1 0 -1
+420 2 param 1 0 -1

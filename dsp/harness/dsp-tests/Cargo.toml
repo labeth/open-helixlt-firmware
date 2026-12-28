@@ -1,0 +1,26 @@
+[package]
+name = "dsp-tests"
+description = "Builds the DSP engine's C blocks, runs them in the simulated ADSP-21469 and checks them against host references"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+sound-bench = { path = "../../../../open-helixlt-sounds/crates/sound-bench" }
+sound-ref = { path = "../../../../open-helixlt-sounds/crates/sound-ref" }
+soundconv = { path = "../../../../open-helixlt-sounds/crates/soundconv" }
+soundc = { path = "../../../../open-helixlt-sounds/crates/soundc" }
+soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
+dsp-proto = { path = "../dsp-proto" }
+sharc = { path = "../../../../open-helixlt-sim/crates/sharc" }
+sharc-as = { path = "../../../../open-sharc-toolchain/crates/sharc-as" }
+sharc-ld = { path = "../../../../open-sharc-toolchain/crates/sharc-ld" }
+
+[dev-dependencies]
+toml = "0.8"
+
+[build-dependencies]
+cc = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+# DSPs that announce a message that can never arrive, some seconds after each start (with
+# --dsp $(dsp/harness/misbehave/build.sh long-message)): the link must not stay deaf for good. Both
+# start again and the preset plays; both at once count as one stop. The preset of a new unit has
+# no sound that could be left out: after the second stop the unit sends no graph any more and says
+# so, and a DSP that stops once more stays in reset (REQ-FW-339). The last start is at 6 s.
+#! needs dsp long-message
+#! time 21s
+#! expect console "dsp 1 link NeedsBoot"
+#! expect console "dsp 2 link NeedsBoot"
+#! expect console "message A processor stopped and starts again"
+#! expect console "dsp 1 link Up { epoch: 3 }"
+#! expect console "does not answer, no sound is possible"
+#! expect console "dsp 1 stopped: held in reset"
+#! expect console "dsp 2 stopped: held in reset"
+#! expect !console "epoch: 4"
+#! expect !console "PANIC"
+20.9s  screenshot end.png

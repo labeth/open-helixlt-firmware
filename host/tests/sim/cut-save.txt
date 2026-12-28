@@ -1,0 +1,12 @@
+# Power cut while a preset is stored: the eMMC loses everything after the first block of it, and
+# the run ends as a power loss. `cut-save-reboot` boots from what survived.
+#! time 4s
+#! args --no-dsp
+#! save-emmc
+#! expect console "store open (163 slots)"
+#! expect file put1 4f4801013200
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 0 green put1
+2.5s   emmc cut-after-writes 1
+2.6s   editor put 0 green,lead50,hall,tape,chorus put2

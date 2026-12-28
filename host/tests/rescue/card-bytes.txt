@@ -1,0 +1,5 @@
+#! time 60s
+#! args --emmc-addressing byte
+#! client headers
+#! expect start service usb !start2 !fault
+#! expect-text client "15"

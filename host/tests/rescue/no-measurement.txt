@@ -1,0 +1,9 @@
+# The clocks are those after a reset, and the measurement never ends: the service comes up with the fastest clock assumed.
+#! time 60s
+#! args --chip-restarts 3 --chip-timing freq-mon=never
+#! loader clocks=reset
+#! client hello
+#! client card
+#! expect start service usb !start2 !fault
+#! expect-text client "204000 kHz, assumed"
+#! expect-text client "addressing"

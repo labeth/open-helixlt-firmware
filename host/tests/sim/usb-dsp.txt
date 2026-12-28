@@ -1,0 +1,97 @@
+# USB audio through the DSPs (with --dsp, an engine with USB audio on DSP 1): a 440 Hz tone on
+# USB playback channel 1 (UAC2 8 x 32-bit, iso OUT 0x03) goes M0 → I2S0 → DSP 1 (buffer 34)
+# → link channel 2 → DSP 2 main bus → 1/4" main L. Nothing on the guitar input, so any signal
+# on the main output came over USB. The record stream (iso IN 0x83: record 1 = guitar dry) is
+# captured for inspection. Each usb action runs to completion, so playback is sent as 60 chunks
+# of 50 ms (22 whole periods of 440 Hz each: a continuous 3 s tone), then 0.5 s are captured.
+# On a unit USB audio is off, because nobody has measured its pins (DSP 1: P05, P08, P20): the second line
+# of the script is a hook of the simulator's build that names them to DSP 1 (bit 0 of the word `pins`).
+# They are our own choice, and the simulator is told the same ones: this shows that the host and the engine
+# agree, not that a unit is wired so (docs/first-trials.md). Exactly these pins must be driven.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! guessed-pins dsp1 DAI5 DAI8 DAI20
+#! needs dsp
+#! needs sounds
+#! time 5s
+#! args --i2s0-pins 5,6 --dai-out dsp2:P18=out.wav
+#! expect console "test: the DSPs may drive the pins of the word 0x1"
+#! expect console "dsp 1 hello"
+#! expect console "dsp 2 hello"
+#! expect console "usb state 2"
+#! expect wav out.wav 0.002 6
+#! expect wav-live out.wav 6
+#! expect wav-tail out.wav 0.002 6
+#! expect wav-hz out.wav 6 440
+#! expect file usb-cap.bin
+#! expect noclip out.wav 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.0s   midi bf 74 01
+1.0s   midi bf 76 01
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     usb alt 1 1
++0     usb alt 2 1
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-out 0x03 192 @gen50:tdm8:0:tone:440:-12:32
++0     usb iso-in 0x83 224 4000 usb-cap.bin
++0     screenshot usb.png

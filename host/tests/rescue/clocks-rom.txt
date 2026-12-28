@@ -1,0 +1,13 @@
+# The loader leaves the clocks of the boot ROM, the crystal off: the service starts it for USB, and writes our image.
+#! time 200s
+#! args --chip-restarts 3
+#! loader clocks=rom
+#! writes 0
+#! client hello
+#! client hxupdate update rescue.hxf --rescue-unit --no-reset
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "core clock          9"
+#! expect-text client "kHz, measured"
+#! expect-text client "written: records [0]"
+#! expect-text client "record 0: valid, may be written"

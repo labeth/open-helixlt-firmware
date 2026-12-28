@@ -1,0 +1,133 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-410
+  title: New start after a sound that may no longer play
+  text: "If a sound that has run on a DSP may no longer play, then the firmware shall start the DSP again."
+  notes: 'A sound is machine code without any protection around it: what it has written into the engine stays when its node is gone. It may no longer play when the user deletes it or takes back that it is allowed, when it is held back, when the computer has removed its file, and after three stops. Cost: up to 0.7 s of silence, which the player meets when it happens while playing. A sound that has never run on the DSP costs nothing, and so does a change of preset: its sounds may still play. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "Tests of the application count the starts: one on each DSP that has run the sound since its last start, also when another preset plays, none on the other DSP, and none for an impulse response. A sound with a part on both DSPs that is held back starts the DSP that had not stopped as well, and no other sound is suspected."
+- id: REQ-FW-411
+  title: Memory for the library
+  text: "The firmware shall hold at most 1.5 MiB of memory for what the files of the library say."
+  notes: 'It holds whatever the files contain. Without a limit, 256 files with names of 16 KB took the whole 4 MiB, and the unit started, read them and stopped again without end. How the figure came about: chosen before the measurement, as less than half of the memory; the test then measures the worst drive it can make. Titles are cut to 48 characters; the index has 512 KiB, one user interface 24 KiB of text and all open ones 96 KiB, and ready-made settings of more than 24 KiB are not read. The first measurement was over the limit, 2.2 MB: a text of 64 KiB took 26 times its size while it was read, so the limits of the texts went down and not the figure up. It is measured on a computer, where a pointer takes twice the memory. The largest user interface of our own sounds has 5 KB. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-UI
+  verificationMethods:
+  - test
+  verificationCriteria: "host/crates/ohfw-app/tests/memory.rs counts every allocation on a computer, where a pointer takes twice as much as on the unit. It reads a drive of 256 files with titles of 15 KB, the largest user interfaces and 2048 pieces each, loads a preset with 22 of them, and opens ready-made settings of 60 KB and more."
+- id: REQ-FW-412
+  title: No file read after a safe start
+  text: "While the unit runs after a safe start, the firmware shall read no file of the library."
+  notes: 'A file that stops the unit while it is read would stop it again at every start; so there is a way in. The user removes the file with a computer, or turns the sounds on. After three stops of a DSP the library has been read already and stays usable. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "A test counts the accesses to the files, user interfaces and ready-made settings included: none in the seconds after a safe start nor after the computer gave the drive back, some when the sounds are turned on. host/tests/sim/safe-start.txt runs the unit."
+- id: REQ-FW-413
+  title: Sounds of the same name as one held back
+  text: "If a sound has the name of a sound that was held back, then the firmware shall leave the sound unused until the user allows it."
+  notes: 'A file with one byte changed is another item for the unit. The title counts, and the name of the module; of both only letters and figures, without case, so that a space, a dash or a dot more makes no other name. Letters of another alphabet that look the same do make another name. A sound of the same maker stays in use when it was in use, for one fault would take all sounds of a good maker away; the question about a new one says it. A mended version gets through when the user, or a client for him, says that he knows of the hold; the answer to the client names both facts. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "Tests with a changed file of a held sound under the same title, the same title with other case and spaces, the same module name, and another name; signed by a trusted maker and not signed. The question names the held sound of the same maker. The message of a client that does not know of the hold changes nothing."
+- id: REQ-FW-414
+  title: Sounds without a signature
+  text: "If a sound module has no signature, then the firmware shall leave the sound module unused until the user allows it."
+  notes: 'Before, only a signature that the unit did not know was asked about, so that leaving it out was the way around the question. The user allows one file, by the digest of its content; a new version asks again. The list has room for as many files as the library. A full list takes no other one and forgets none, a damaged list allows nothing, and an entry goes with its file. The studio may allow a file for the player who has said yes there; so this guards against files, not against a computer that is taken over. Allowing makes no sound safe: see RISK-FW-UNTRUSTED-MODULE. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "A new unsigned sound does not play in a stored preset, in one from the editor or from the picker; allowed, it plays, also after the unit has started again, and another unsigned sound still asks. A list with any one byte wrong allows nothing; a full one refuses with a text."
+- id: REQ-FW-415
+  title: What the user allows
+  text: "When the firmware asks the user to allow a sound, the firmware shall say that a sound is a program that can do anything on the unit."
+  notes: 'In the words of somebody who has never thought about it, with the one thing that hurts at once: it can be very loud. One question with their number can stand for all that wait, but not for a sound that was held back or has such a name. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "The page stands in host/crates/ohfw-app/src/app/tests/words.txt as it is drawn. A test finds it on each way to allow a sound: the picker, the library, the chain, and in the question for several sounds, which allows those that waited when it was put and no other."
+- id: REQ-FW-416
+  title: Sounds by their item, not by their name
+  text: "If the library lacks the item that a block names, then the firmware shall leave the block without a sound until the user chooses one."
+  notes: 'Any file can claim the name of a sound and a higher version. A preset from elsewhere that gives only names asks as well. The versions that are there are offered, of each maker the newest, with its maker (REQ-FW-276). AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "A preset that gives a name only plays nothing there and offers one line for each maker, the newest version of each; the choice puts exactly that item into the block."
+- id: REQ-FW-417
+  title: Allowed again without its maker
+  text: "When the user allows a sound that was held back, the firmware shall leave the list of trusted makers unchanged."
+  notes: 'Before, this one step also trusted every other sound of the maker. To trust a maker is a choice of its own on the unit. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "Tests allow a held sound with a signature that is not known, on the unit and from the editor: it plays, no key is added, and another sound with the same signature asks."
+- id: REQ-FW-418
+  title: Trusted makers forgotten
+  text: "When the user clears the trusted makers, the firmware shall keep all other settings."
+  notes: 'Before, only the reset of all presets and settings took the trust back. One maker can be taken from the list as well, and the sounds that were allowed one by one are forgotten by a line of their own. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "A test clears one of two makers, then all: the sounds of a cleared maker ask again and the DSP that ran one starts again; the settings before and after differ in the list only."
+- id: REQ-FW-419
+  title: Figures of a sound module
+  text: "If the figures of a sound module are wrong, then the firmware shall refuse the file."
+  notes: 'The figures decide where a sound goes, and were believed: a small number brought a large sound past the check, and one near 2^32 went round to a small sum. Inputs, outputs, controls, events, memory of a node and instructions stand in the image too and must be the same, for a sound with two parts the larger one. The cycles stand nowhere else: more than a block is refused, less than the truth is found by the engine while it plays (REQ-FW-132). No sum of the figures of a full preset can go round. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "One test case for each figure with only that one wrong, below and above, in a file whose checksums are right; the smallest and the largest that are allowed are taken. An assertion at build time holds the largest sum of a preset below 2^32."

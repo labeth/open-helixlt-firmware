@@ -1,0 +1,10 @@
+# In every start DSP 1 refuses all graphs (with --dsp $(dsp/harness/misbehave/build.sh refuse-all)). The
+# firmware does not start it for ever: it says that no sound is possible. The next preset is one more try.
+#! needs dsp refuse-all
+#! time 5.5s
+#! expect console "Sound processor 1 does not answer, no sound is possible"
+#! expect console "dsp 1 link Up { epoch: 4 }"
+#! expect !console "epoch: 5"
+#! expect !console "dsp 2 stopped"
+#! expect !console "PANIC"
+3.5s   midi cf 02

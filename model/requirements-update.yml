@@ -1,0 +1,99 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-380
+  title: Update service after a reconnection
+  text: 'When the computer configures the USB device in update mode, the firmware shall serve the update protocol on the new connection.'
+  notes: 'Whatever was on its way when the last connection ended: the USB controller reports nothing about a transfer that it cancels. The state of the service and a reset that was asked for stay (spec 08 §7.3). AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - IF-FW-MAILBOX
+  - IF-FW-UPDATE-PROTOCOL
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test pulls the cable at every transfer of an update, with a processor that is quick or busy, and takes the update to its end; the scenarios update-pull and update-pull-end.'
+- id: REQ-FW-381
+  title: Watchdog from the first instructions
+  text: 'When the loader enters the image, the firmware shall start the watchdog before any other step of the start.'
+  notes: 'In local SRAM, before memory is set up. UM10503 rev. 1.7 §37.5 to §37.7.3 (p. 1080 to 1083). The time is 5.5 s of the 5.59 s that it can count, and 4 s in a loop. The check and the formatting of the drive at the first start take longer: they feed it after each piece. The main program feeds it, never an interrupt. AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Scenarios with images that hang or panic at each step of the start.'
+- id: REQ-FW-382
+  title: Update mode after failed starts
+  text: 'If three starts in a row have failed, then the firmware shall start next in update mode.'
+  notes: 'Without the footswitches, on a way without panel, switches, sounds, drive and DSPs, and without a display for the first 5 s. A normal start has finished when its loop has run for 30 s; update mode has when a computer has chosen the update service over USB. Turning the power off before that counts as a failed start, if the chip keeps the record without power; so the display says that the last start failed and how long it is until the normal one. When update mode does not finish either, three times, the normal start has its turn again. AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of the rule with every combination of a lost flag, lost records and foreign contents; scenarios with images that hang.'
+- id: REQ-FW-383
+  title: Return to the normal start
+  text: 'If update mode after a failed start has no update session for 60 s, then the firmware shall restart the unit in normal mode.'
+  notes: 'A unit that hangs on stage plays again without anybody touching it. 60 s are what a person needs to see the display, connect the cable and start the update program; no measurement stands behind the number. A unit whose image is broken goes round for ever between three starts and this wait. AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  verificationCriteria: 'The host test of the rule; a scenario that waits for the restart.'
+- id: REQ-FW-384
+  title: Backup registers given back
+  text: 'When a start finishes, the firmware shall put the former contents of the two backup registers back.'
+  notes: 'Registers 62 and 63 of the 64 at 0x4004 1000 (UM10503 rev. 1.7 Table 872, p. 1068). Their former contents are kept in local SRAM, so a power cut during a start loses them; the registers then hold zero, the reset value. Not known: whether the loader or the maker''s firmware uses these two, and what it does with other contents. Both are to be read out on a unit before this firmware is ever installed (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The host test of the rule with foreign contents.'
+- id: REQ-FW-385
+  title: No watchdog for the next image
+  text: 'When an update session ends, the firmware shall reset the whole chip with its watchdog.'
+  notes: 'CORE_RST of the reset unit (UM10503 rev. 1.7 Tables 165, 166 and 168, p. 204, 206, 210). SYSRESETREQ of the processor leaves the watchdog running (p. 203, 206), and the image that starts next, also the maker''s, does not expect it. Not known: whether a real chip does stop it, and whether the loader takes this reset for a start after power-on (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'The scenario update-pull ends with this reset; whether a real chip stops its watchdog is to be measured.'
+- id: REQ-FW-386
+  title: Update mode when the record is lost
+  text: 'If the watchdog has reset the unit without a record of the start, then the firmware shall start next in update mode.'
+  notes: 'The manual says both that the backup registers keep their contents (p. 206, 1068) and that a reset clears them (Table 165, p. 204). A start that finds neither the flag of the watchdog nor a record cannot know that one before it failed. AI approved: claude-opus-5-6 2026-12-25.'
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  verificationCriteria: 'The host test of the rule with both records lost.'

@@ -1,0 +1,23 @@
+# USB recording (with --dsp, an engine with USB audio on DSP 1): a 330 Hz tone at the guitar input goes to USB
+# record channel 1 (iso IN 0x83, 8 channels of 32 bits), and to no other channel. Half a second is captured
+# one second after the start of the stream. The pins are our own choice, as in usb-dsp.txt.
+#! guessed-pins dsp1 DAI5 DAI8 DAI20
+#! needs dsp
+#! needs sounds
+#! time 4s
+#! args --i2s0-pins 5,6 --dai-in dsp1:P13=tdm8:7:tone:330:-24 --dai-out dsp2:P18=out.wav
+#! expect console "test: the DSPs may drive the pins of the word 0x1"
+#! expect console "usb state 2"
+#! expect wav-hz usb-cap.bin 0 330
+#! expect wav-live usb-cap.bin 0
+#! expect noclip usb-cap.bin 0
+#! expect !wav usb-cap.bin 0.0001 1
+#! expect !wav usb-cap.bin 0.0001 2
+#! expect !wav usb-cap.bin 0.0001 7
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.0s   midi bf 76 01
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     usb alt 2 1
++1s    usb iso-in 0x83 224 4000 usb-cap.bin

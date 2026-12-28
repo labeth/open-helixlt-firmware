@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sir-bounds description of the SDK's DSP template (open-helixlt-sdk templates/dsp): the OHL
+# host link (ohl/) and the template's main loop (src/). The link library is checked against
+# the contract of its interface (ohl.h): an ohl object of sizeof(struct ohl) = 5137 words, a
+# frame finder of sizeof(struct ohl_rx) = 261 words, frames of OHL_FRAME_WORDS = 256 words,
+# and caller buffers of the length the call passes.
+root ../../../../open-helixlt-sdk
+
+flags -Itemplates/dsp/include -Itemplates/dsp/ohl -Icrates/adsp2146x-defs/include
+source templates/dsp/ohl/*.c
+source templates/dsp/src/*.c
+
+owned dm 0x0 0x3ffff IOP registers
+
+entry main
+entry-with ohl_crc32_words a0=a1
+entry-with ohl_build max=251 a0=256 a7=a8
+entry-with ohl_valid a0=256
+entry-with ohl_init a0=5137@ohl
+entry-with ohl_send a0=5137@ohl a2=a3
+entry-with ohl_recv a0=5137@ohl a1=1 a2=a3 a4=1
+entry-with ohl_on_frame a0=5137@ohl a1=256
+entry-with ohl_next_frame a0=5137@ohl a1=256
+entry-with ohl_fault_frame a0=5137@ohl a1=256 a2=a3
+entry-with ohl_rx_init a0=261@ohl_rx
+entry-with ohl_rx_push a0=261@ohl_rx a1=5137@ohl
+entry-with ohl_rx_push_n a0=261@ohl_rx a1=5137@ohl a2=a3
+entry-with ohl_dma_start a0=5137@ohl
+entry-with ohl_dma_poll a0=5137@ohl
+entry-with ohl_dma_fault a0=5137@ohl
+
+assume A-OHL 2026-11-27 callers of the OHL library initialise each ohl and ohl_rx object with ohl_init / ohl_rx_init and change it only through the library, and pass objects of the sizes in ohl.h (struct ohl, struct ohl_rx, frames of OHL_FRAME_WORDS words, buffers of the length they pass; ohl_build payloads of at most OHL_MAX_PAYLOAD words)

@@ -1,0 +1,33 @@
+# Changing between presets of sound modules while a tone plays (with --dsp and OHFW_SOUNDS, a
+# directory with the modules `middle` and `tight`): the engine starts on both DSPs, the modules
+# go over the links, and MIDI program changes switch. A preset that was not loaded ahead may
+# take 100 ms from the request; the sound may be away for 20 ms (REQ-FW-269, core's REQ-FW-216).
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 5s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "dsp 1 hello, self-test 0x0"
+#! expect console "dsp 2 hello, self-test 0x0"
+#! expect console "preset 'tight' plays after"
+#! expect console "preset 'middle' plays after"
+# (the first sound begins at 1.6 s and takes a second to rise)
+#! expect wav-window out.wav 6 2.7 3.1 0.05
+#! expect wav-window out.wav 6 3.3 3.8 0.05
+#! expect wav-window out.wav 6 4 4.9 0.05
+#! expect wav-gap out.wav 6 1.9 4.9 20
+#! expect noclip out.wav 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+#! expect !console "NeedsBoot"
+1.0s   midi bf 74 01
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 5 middle put1
++0     editor put 6 tight put2
+2.0s   midi cf 05
+3.2s   midi cf 06
+3.9s   midi cf 05
+4.9s   screenshot home.png

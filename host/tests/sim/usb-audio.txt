@@ -1,0 +1,14 @@
+# UAC2 8x8: select both streaming alternate settings, send playback packets on 0x03 and read
+# capture packets on 0x83 (implicit feedback: 6 frames of 8 x 4 bytes per microframe). I2S0 is
+# not wired in the simulator, so capture is the bridge's silence at the nominal rate.
+#! time 3s
+#! args --no-dsp
+#! expect console "usb state 2"
+#! expect file usb-cap-audio.bin 000000000000000000000000
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     usb alt 1 1
++0     usb alt 2 1
++0     usb iso-out 0x03 192 000000010000000200000003000000040000000500000006000000070000000800
++0     usb iso-in 0x83 224 8 usb-cap-audio.bin

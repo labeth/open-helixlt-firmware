@@ -1,0 +1,18 @@
+# A panel that never says anything: the unit reports it in the status lines and works without it.
+# The program of the panel's processor is our stand-in (host/fw/panel-stand-in), written from our own reading of
+# the link's specification: this shows that both sides fit together, not that the panel of a unit does the same.
+#! time 5.6s
+#! args --no-dsp
+#! panel silent
+#! expect console "panel=None"
+#! expect console " preset=3 "
+#! expect console "input switch 32 Press -> Fs(0)"
+#! expect !console "panel ready"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.2s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor live green,lead50,hall live
+1.5s   midi cf 02
+2.0s   fs 1 press
++80ms  fs 1 release

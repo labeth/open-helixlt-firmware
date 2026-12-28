@@ -1,0 +1,8 @@
+# The card never answers: the service and its diagnostics stay, and the watchdog stays fed.
+#! time 60s
+#! args --chip-restarts 3
+#! client copies
+#! injected 1
+#! expect start service usb !start2 !fault
+#! expect-text client "the card cannot be read"
+50ms   emmc busy on

@@ -1,0 +1,30 @@
+# Fuzz targets (scripts/fuzz.sh; docs/static-analysis.md). A workspace of its own: the libFuzzer
+# runtime is not a dependency of the firmware.
+[package]
+name = "ohfw-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ohfw-app = { path = "../host/crates/ohfw-app" }
+ohfw-proto = { path = "../host/crates/ohfw-proto" }
+ohfw-screen = { path = "../host/crates/ohfw-screen" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "reports"
+path = "fuzz_targets/reports.rs"
+test = false
+doc = false
+bench = false

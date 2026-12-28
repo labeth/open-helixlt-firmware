@@ -1,0 +1,32 @@
+# How long a preset takes from the player's choice, and how long the sound is away, with data for
+# one DSP, for both and with a large image (with --dsp and OHFW_SOUNDS, a directory with the
+# modules `middle`, `tight` and `big`). The presets are no neighbours, so nothing is loaded ahead.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 7s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "preset 'middle' plays after"
+#! expect console "preset 'middle,tight' plays after"
+#! expect console "preset 'big' plays after"
+#! expect wav-gap out.wav 6 2 6.9 20
+#! expect passes 0 6.5 10000
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+#! expect !console "NeedsBoot"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 middle put1
++0     editor put 20 middle,tight put2
++0     editor put 30 big put3
+2.1s   midi cf 0a
+2.6s   midi cf 14
+3.1s   midi cf 1e
+3.8s   midi cf 0a
+4.3s   midi cf 1e
+5.0s   midi cf 14
+5.5s   midi cf 1e
+6.2s   midi cf 14

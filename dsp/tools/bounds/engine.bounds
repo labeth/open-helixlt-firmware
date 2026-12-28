@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Program description of the engine image for sir-bounds (open-sharc-toolchain
+# crates/sir-bounds): the C sources with the flags of build.sh, the memory the engine owns,
+# the entry points, the allocators, and the contracts of the assembly functions called from C.
+# docs/memory-safety.md explains the verdicts and the assumptions.
+root ../../..
+# three times what the engine needed on 2026-12-23 (4.9 million); above the limit there is no verdict
+steps 15000000
+
+# ---- sources (build.sh: INC; -O2 for board/hot_files.txt) ----
+flags -I../open-helixlt-sounds/crates/soundpack/abi -Idsp/include -Idsp/lib -Idsp/engine -Idsp/blocks -Idsp/nam -I../open-helixlt-sdk/crates/adsp2146x-defs/include
+source dsp/lib/*.c
+source dsp/engine/*.c
+source dsp/blocks/*.c
+source dsp/nam/*.c
+exclude dsp/engine/platform.c
+source ../open-sharc-toolchain/crates/libsharc-rt/src/rt.c
+optimize-list dsp/board/hot_files.txt
+
+# ---- owned memory ----
+mem dsp/board/engine21469.mem
+# I/O processor registers (ADSP-21469 data sheet, memory map: IOP registers 0x0-0x3FFFF)
+owned dm 0x0 0x3ffff IOP registers
+# DDR2 arenas (engine/board_dsp.h; disjoint from the DDR2 sections: tools/ddr2_check.py)
+owned-defines dsp/engine/board_dsp.h EXT_ARENA LOOP_ARENA RES_ARENA MSGQ_ARENA
+
+# ---- entries ----
+entry main
+# block classes (include/block.h blk_class): every method is analysed against the contract
+# the runtime gives it (A-BLOCK); event word counts per kind from engine/proto.c (a message has
+# at most MSG_MAX = 512 words, three of them its head: engine/link_rx.c drops a longer one)
+blockclass n_in=1 n_out=2 n_params=3 state=5 init=6 param=7 process=8 event=9 reset=10 idle=11 words=12 buf=32 n=32 event_max=509 event_kinds=1:2,2:1,3:1,4:2,5:0,6:0,7:n,8:n,9:n
+
+# What modules call (open-helixlt-sounds crates/soundpack/abi/imports.txt), with the arguments that
+# block.h asks for; soundc checks the module's side of it (A-IMPORT).
+entry-any mem_alloc
+entry-any mem_alloc_raw
+entry-any mem_region_words
+entry-with mod_resource a2=1
+entry-any transport_phase
+entry-with mem_alloc_hot a1=1@hot
+entry-with engine_report a1=a2
+entry-with mod_emit_event a1=a2
+entry-with mod_meters a0=a1
+entry-with acc_ch_set a0=13@channel
+entry-with acc_add a0=13@channel
+entry mod_nam_new
+entry-with mod_nam_load a0=44@amp
+entry-with mod_nam_run a0=44@amp a1=32 a2=32
+
+# The parts of the host link that the engine itself does not call (engine/ohl.h), with the sizes of its
+# objects: struct ohl 5137 words, struct ohl_rx 261, a frame 256.
+entry-with ohl_valid a0=256
+entry-with ohl_fault_frame a0=5137@ohl a1=256 a2=a3
+entry-with ohl_rx_init a0=261@ohl_rx
+entry-with ohl_rx_push a0=261@ohl_rx a1=5137@ohl
+entry-with ohl_rx_push_n a0=261@ohl_rx a1=5137@ohl a2=a3
+
+# ---- memory written outside the C program: any value (A-HAVOC) ----
+# receive DMA (converter TDM, USB I2S, link port); the volatile objects, the ring and the counter of the
+# host link among them (engine/hw_spi_dma.c), have any value without being named
+havoc buf_a buf_b usb_rx lp_buf
+# The words of board/engine21469.mem that engine/call.c marks: two that a reset leaves alone, and the
+# lowest four steps of 64 words of the stack.
+extern-data _call_keep 2
+extern-data _stack_low 256
+# The number of imports (tools/gen_imports.py).
+extern-data mod_import_count 1
+
+# ---- DMA (HWR 2-3: every buffer base + (C - 1) * IM inside its object) ----
+defines ../open-helixlt-sdk/crates/adsp2146x-defs/include/adsp2146x.h
+dma-reg spi-rx ii=IISPI c=CSPI im=IMSPI
+dma-reg spi-tx ii=IISPIB c=CSPIB im=IMSPIB
+dma-reg link0 ii=IILB0 c=CLB0 im=IMLB0
+dma-reg link1 ii=IILB1 c=CLB1 im=IMLB1
+# chained DMA: TCBs {CP, C, IM, II} (engine/hw_main.c tcb, engine/hw_spi_dma.c)
+dma-tcb tcb_a stride=4 c=1 im=2 ii=3
+dma-tcb tcb_b stride=4 c=1 im=2 ii=3
+dma-tcb tcb_ut stride=4 c=1 im=2 ii=3
+dma-tcb tcb_ur stride=4 c=1 im=2 ii=3
+dma-tcb rx_tcb stride=4 c=1 im=2 ii=3
+dma-tcb tx_tcb stride=4 c=1 im=2 ii=3
+
+# ---- allocators (engine/mem.c; A-ALLOC) ----
+alloc mem_alloc 0 zeroed
+alloc mem_alloc_raw 0 raw
+alloc res_alloc 0 raw
+
+# ---- assembly functions called from C (asm/*.s, engine/*.s) ----
+# With a C reference of the same operation order (the host build's definition, compared bit
+# for bit with the assembly in the simulator tests): analysed through the reference (A-ASMREF).
+asm-ref dsp/engine/platform.c mem_zero mem_copy
+# The code arena as the build host has it: an array of 3 / 2 MOD_CODE_WORDS words (A-CODE). And
+# mod_class_at gives no class: what follows from a module's class is not analysed (A-MODULE).
+asm-ref dsp/engine/platform.c mod_code_data mod_code_address mod_class_at
+asm-ref dsp/engine/engine.c eng_copy eng_add eng_ramp eng_mix eng_fade eng_power eng_ramps
+asm-ref dsp/lib/fir.c fir_f_run
+# Without a C reference (A-ASMC: each accesses only what its line states).
+# converter kernels (engine/hw_tdm.s): 8 TDM slots x DSP_BLOCK frames
+asm hw_tdm_in reads 0 0 255 writes 1 0 255
+asm hw_tdm_out reads 0 0 255 writes 1 0 255
+# hw_tdm_signs(tdm): the block, and the word behind it to read
+asm hw_tdm_signs reads 0 0 256 writes 0 0 255
+asm hw_tdm_out_usb reads 0 0 255 writes 1 0 255
+# asm/mem_kern.s: r0 = EMUCLK; FLUSH CACHE; engine/hw_asm.s: the FLAGS register only
+asm-pure hw_cycles mod_code_changed ready_init ready_assert
+# the neural amp (asm/snd_nam_*.s): a run works in the banks its context names, 32 samples in and out;
+# wl_load fills the weight region its second argument points into; wl_reloc patches words of the
+# objects whose addresses the table of bases (third argument) holds. tools/nam_reloc_check.py checks
+# the offsets in the images' tables.
+asm wn_run writes-object 0 reads 1 0 31 writes 2 0 31
+asm wnf_run writes-object 0 reads 1 0 31 writes 2 0 31
+asm wnc_run writes-object 0 reads 1 0 31 writes 2 0 31
+asm wl_load reads 0 0 0 writes-object 1
+asm wl_reloc reads 0 0 2*a1-1 writes-via 2
+
+# ---- accepted assumptions (each read again on its date) ----
+assume A-BLOCK 2026-12-23 graph.c calls a block class's methods only with the state it allocated for that class (state_size words), input/output arrays of n_in/n_out pointers to DSP_BLOCK-word buffers, n = DSP_BLOCK, parameter indices below n_params, and event words a[0..n-1]
+assume A-MODULE 2026-12-23 the code of a loaded module is not analysed, nor what the engine does with its class (mod_class_at is taken as "no class"); module.c checks that the class, its functions and its parameter table lie inside the module, the engine goes by a copy of the class made before the code runs, and nothing checks what the code does
+assume A-CODE 2026-12-23 the code arena is analysed as the build host has it, an array of 3/2 MOD_CODE_WORDS data words; on the board platform.c gives the same words of the linker's region
+assume A-IMPORT 2026-12-23 a module calls the engine's functions with the arguments that block.h asks for: arrays as long as the count beside them, the channel and the amplifier it was given
+assume A-ALLOC 2026-12-23 mem_alloc, mem_alloc_raw and res_alloc return null or a block of at least the requested words inside their arena, disjoint from every other live block (sizes that wrap when rounded are refused: tests/hostile.rs)
+assume A-NULL 2026-12-23 a pointer read from zero-initialised state is set (by init or set-up) before the access that uses it
+assume A-HAVOC 2026-12-23 every object written by DMA or assembly outside the C program is volatile or in the havoc list (receive buffers and counters)
+assume A-DMA-CP 2026-12-23 DMA chain pointers point only at TCBs of the dma-tcb arrays (the chains are built by tdm_chain and spi_dma_start)
+assume A-ISR 2026-12-23 interrupt handlers are the address-taken functions without arguments (installed with sharc_install_isr) and the assembly handlers, which write volatile objects only
+assume A-OHL 2026-12-23 the parts of the host link that the engine does not call get objects of the sizes in ohl.h that ohl_init or ohl_rx_init has set up and only the library changes
+assume A-ASMC 2026-12-23 each assembly function accesses only what its asm line states
+assume A-ASMREF 2026-12-23 each assembly function with an asm-ref line accesses exactly the words its C reference accesses (same operation order; outputs compared bit for bit in the simulator tests)

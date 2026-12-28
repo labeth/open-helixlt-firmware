@@ -1,0 +1,12 @@
+# End-to-end latency (regression, not a sound): DSP 1 passes the guitar input through one
+# gain node to link output 0, DSP 2 passes link input 0 to the 1/4" outputs. Rendered with an
+# impulse input (renders/latency.sh), the output impulse's offset is the converter-to-
+# converter latency of the two-DSP path (docs/dsp-protocol.md §7). At 200 ms a gain change
+# (6 dB) measures when a parameter takes effect against its send time.
+0 1 graph_begin
+0 1 node 1 gain 0 0 in=in7 out=linkout0
+0 1 graph_end
+0 2 graph_begin
+0 2 node 1 gain2 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 graph_end
+200 1 param 1 0 6 0

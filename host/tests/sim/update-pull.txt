@@ -1,0 +1,32 @@
+# Update mode: the cable is pulled after each request of a session, before the computer reads the
+# answer, and plugged in again. Each time the unit enumerates, and the next session starts from
+# nothing: the same answer to its first request. At the end a whole session, and the unit resets.
+#! time 9s
+#! args --no-dsp
+#! allow-stop
+#! expect sim "host m4 stopped: ResetRequested"
+#! expect console "update mode (Forced)"
+#! expect console "update: session ended, reset"
+#! expect !console "reset by watchdog"
+#! expect !console "PANIC"
+#! expect file open.bin 0c00002880030110000000010001000900010000
+0s     fs 6 press
+0s     fs 12 press
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     update pull 1 p1
++0     update pull 2 p2
++0     update pull 3 p3
++0     update pull 4 p4
++0     update pull 5 p5
++0     update pull 6 p6
++0     update pull 7 p7
++0     update pull 8 p8
++0     update pull 9 p9
++0     usb bulk-out 0x01 0c0000280110ef03000000020001000100010000
++0     usb bulk-in 0x81 512 open.bin
++0     usb unplug
++0     usb plug
++0     usb enumerate usb-dev2.txt
++0     usb config 1
++0     update whole last.bin

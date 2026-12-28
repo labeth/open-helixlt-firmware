@@ -1,0 +1,331 @@
+schemaVersion: 3
+assurance:
+  controls:
+  - id: CTRL-FW-MODULE-LOADER
+    name: Loader checks
+    category: security
+    description: 'Before use the engine checks magic, abi, checksum, every size, relocation and import of a module image, and
+      that its class lies inside the module. It does not check what the code of the module does.'
+  - id: CTRL-FW-MODULE-FAULTS
+    name: Budget, overrun bypass and DSP restart
+    category: safety
+    description: 'The host refuses a graph whose stated cycles exceed the budget; the engine bypasses a node that overruns
+      repeatedly; the host restarts a stopped DSP without the module added last. A module of an older preset that stops
+      the DSP is not identified; the safe start is the way out then.'
+  - id: CTRL-FW-SAFE-START
+    name: Safe start
+    category: safety
+    description: 'Holding a footswitch at power-on starts the unit without user modules.'
+  - id: CTRL-FW-SIM-TESTS
+    name: Simulator tests
+    category: verification
+    description: Every feature is tested in open-helixlt-sim.
+  - id: CTRL-FW-OWNER-GATE
+    name: Owner load gate
+    category: safety
+    description: No unit-write target without a recorded owner decision; then hxupdate's write gate.
+  - id: CTRL-FW-POLICY
+    name: Policy tests and provenance scan
+    category: provenance
+    description: Licence, dependency and vendor-content checks.
+  - id: CTRL-FW-PUBLICATION-GATE
+    name: Publication gate
+    category: provenance
+    description: 'The repository becomes public only when docs/publication-blockers.md lists no open item: every finding
+      on provenance or licences is recorded there and resolved first, that is fixed, or ruled acceptable by the owner.'
+  risks:
+  - id: RISK-FW-UNTRUSTED-MODULE
+    title: 'A module damages the engine or stops a DSP'
+    statement: 'Modules are native code on a DSP without memory protection. One that passes the loader can still write over
+      other nodes or the engine: the sound breaks, gets loud, or stops until the restart. It can also send reports to the
+      host that the engine never made.'
+    status: open
+    likelihood: medium
+    impact: high
+    response: mitigate
+    owner: ACT-OWNER
+    appliesTo:
+    - FU-FW-DSP-ENGINE
+    - FU-FW-HOST-M4
+    relatedControls:
+    - CTRL-FW-MODULE-LOADER
+    - CTRL-FW-MODULE-FAULTS
+    - CTRL-FW-SAFE-START
+    attackVectors:
+    - AV-FW-MODULE
+    threatScenarios:
+    - TS-FW-HOSTILE-MODULE
+    residualRisk: medium
+    rationale: 'Proposed by an AI agent on 2026-12-22 for the owner''s decision; not accepted yet. Residual risk:
+      medium: damage inside the DSP is found late or not at all, and nothing limits the code of a module that passes
+      the checks. The host''s reader of reports was fuzzed: a long report could make it panic, and a message without
+      an end could make the link deaf; both are mended and run again with every push (REQ-FW-231, REQ-FW-232). The
+      engine''s own accesses, as counted on 2026-12-23: sir-bounds proves 3943 of 4668; 98 rest on stated assumptions;
+      627 it cannot prove (POAM-FW-BOUNDS-ACCEPTED). An AI agent has read each of them. Those where a file or a message
+      sets an index or a length are being read by a second one, who does not know the first one''s reasons. That second
+      reading, not the fuzzer, found a fault: the engine took a module and an item by a number that it had not checked. It
+      is mended. Groups marked READ ONCE still wait for their second reader; no person has read any of them. Open: in
+      run.c, graph.c and call.c the engine trusts the counts of inputs, outputs and parameters in the class of a module
+      after the module has run; a module that overruns its own data can make the engine write behind its lists. The engine
+      is to keep the checked counts itself. That protects against errors only: a module with bad intent can write
+      anywhere without it. Before the unit uses a new sound it asks the user, signed or not, and says that a sound
+      is a program that can do anything (REQ-FW-414, REQ-FW-415): that tells the user, it limits no module.'
+  - id: RISK-FW-STAGE-OVERLOAD
+    title: 'A sound drops out on stage'
+    statement: 'The cycles of a module are measured in the simulator and without its neighbours. Memory conflicts, a dense
+      passage or a wrong figure in a shared file can exceed the block time; the engine then bypasses the module in the
+      middle of a song, or the DSP restarts with a gap.'
+    status: open
+    likelihood: medium
+    impact: medium
+    response: mitigate
+    owner: ACT-OWNER
+    appliesTo:
+    - FU-FW-DSP-ENGINE
+    - FU-FW-HOST-M4
+    relatedControls:
+    - CTRL-FW-MODULE-FAULTS
+    residualRisk: low
+    rationale: 'Proposed by an AI agent on 2026-12-22 for the owner''s decision; not accepted yet. Residual risk: low
+      with a margin in the budget and figures taken at the worst setting; the cycle model is not yet compared with a
+      real DSP. Since 2026-12-23 the budget counts the most cycles measured under stress plus a margin, for the
+      engine too (ADR-FW-BUDGET). That is less certain than a proven bound, because a case that no test reached can take
+      longer; the engine''s handling of overruns has to cover it.'
+  - id: RISK-FW-LOUD-OUTPUT
+    title: 'A sound out of control harms the hearing'
+    statement: 'A sound whose feedback runs away, or that puts out values that are not finite, can drive the outputs to full
+      scale within a block. On headphones, or in front of a loudspeaker, that can harm the hearing before a hand is at the
+      volume knob. Sounds come from strangers too, and soundc measures them with test signals only.'
+    status: open
+    likelihood: medium
+    impact: high
+    response: mitigate
+    owner: ACT-OWNER
+    appliesTo:
+    - FU-FW-DSP-ENGINE
+    - FU-FW-HOST-M4
+    relatedControls:
+    - CTRL-FW-MODULE-FAULTS
+    residualRisk: medium
+    rationale: 'Proposed by an AI agent on 2026-12-23 for the owner''s decision; not accepted yet. The engine takes out
+      a sound with values that are not finite (REQ-FW-215). A guard at the outputs is being built: a limit on the main bus, a
+      cut-out and the bypass of a single sound far too loud. Residual risk: medium also with the guard, because full scale
+      itself can be harmful at a high volume, the USB record outputs have no guard, and no figure is from a real unit.'
+  - id: RISK-FW-BRICK
+    title: A unit is bricked by an early load
+    statement: Loading unfinished firmware on a unit can leave it unbootable.
+    status: open
+    likelihood: low
+    impact: high
+    response: avoid
+    owner: ACT-OWNER
+    appliesTo:
+    - FU-FW-HOST-M4
+    relatedControls:
+    - CTRL-FW-OWNER-GATE
+  - id: RISK-FW-HELPER-MARKERS
+    title: Helper functions without requirement links
+    statement: The trace scanner requires TRLC-LINKS on every function; some diagnostics, debug aids and tool plumbing
+      functions serve no requirement and stay unlinked until the owner decides (POAM-FW-HELPER-MARKERS lists them).
+    status: open
+    likelihood: low
+    impact: medium
+    response: mitigate
+    owner: ACT-MAINTAINER
+  - id: RISK-FW-C-LINKS-PENDING
+    title: C files linked later
+    statement: The trace scanner reads the C sources (engine C/C++ markers); three C files of dsp/ carry no owner or
+      requirement markers of this model, because they are vendored copies whose
+      markers belong in their upstream source (POAM-FW-C-LINKS-PENDING lists them).
+    status: open
+    likelihood: low
+    impact: low
+    response: mitigate
+    owner: ACT-MAINTAINER
+  - id: RISK-FW-AI-DECIDES
+    title: Decisions and requirement approvals made by AI agents are wrong
+    statement: 'Under the AI decides option (ADR-FW-MODEL-TIER), AI agents accept decisions and approve requirements
+      of this model without a person''s review first; a wrong design choice, or a requirement approved with a
+      wrong or weakened meaning, then stands in the model and the code until the owner audits it.'
+    status: accepted
+    likelihood: medium
+    impact: medium
+    response: accept
+    rationale: 'Every record an AI agent makes is listed as an acceptance.ai_decided warning for the owner''s
+      audit; risks, threat scenarios, tier and information-class decisions and the tier decision itself stay
+      accepted by a person only; the owner turns the option off with AI decides: no in ADR-FW-MODEL-TIER.'
+    acceptedBy:
+      actor: '@labeth'
+      role: owner
+      date: '2026-12-13'
+      statement: 'RISK-FW-AI-DECIDES is accepted by the owner on 2026-12-13, in conversation; an AI agent wrote it down. The owner allowed AI agents to take decisions, by a risk-based decision.'
+      independence: other-person
+  poamItems:
+  - id: POAM-FW-HELPER-MARKERS
+    riskRef: RISK-FW-HELPER-MARKERS
+    milestone: tier:product
+    status: in-progress
+    dueDate: '2027-03-31'
+    reason: Every other function carries TRLC-LINKS to the requirement it implements or verifies (harness and fixture
+      code by its verification role); these diagnostics, debug aids and tool plumbing serve no requirement and no link
+      is invented for them. The owner decides per function whether a requirement is missing (fault and diagnostic
+      reporting, the main-loop budget, build provenance) or the function stays unlinked. One entry per file (the
+      stable location; v0.14.2 drops the line list).
+    responsibleRole: ACT-MAINTAINER
+    artifacts:
+    - path: dsp/harness/dsp-render/src/main.rs
+      description: 'Owner question: booted (-v debug print).'
+    - path: dsp/harness/dsp-render/src/boot.rs
+      description: 'Owner question: watch_list, watch_addrs, map_symbol, regs, watched, print_link_regs, last_gap, dma_trace, spi_dump, report, dma_write_in, report_dsp (--watch, -v, DSP_RENDER_SPI and DMATRACE boot debugging; nothing checks their output).'
+    - path: dsp/harness/dsp-render/src/rig.rs
+      description: 'Owner question: debug_logs, trace_ring, print_ring, stop_pc, TraceRing::event (DSP_RENDER_TRACE/ECHO crash-hunting aids).'
+    - path: dsp/harness/dsp-tests/src/sig.rs
+      description: 'Owner question: write_wav (WAV dump for listening; no caller).'
+    - path: formal/tools/itf-summary.py
+      description: 'Owner question: v_dict, v, fr, ep, tx (ITF trace pretty-printer).'
+    - path: host/crates/ohfw-app/src/midi.rs
+      description: 'Owner question: is_realtime (only used by the MIDI-in log filter).'
+    - path: host/tools/ohfw-xtask/src/build.rs
+      description: 'Owner question: record_sdk (writes the SDK pin to sdk-pin.txt: build provenance, no requirement).'
+    - path: host/tools/ohfw-ux/src/main.rs
+      description: 'Owner question: pace, opt, or_exit, main, Ux::new, Ux::pass, run (CLI plumbing of the non-evidence UX trial tool).'
+    - path: host/fw/m0/src/main.rs
+      description: 'Owner question: report_fault, HardFault, panic (M0 fault record; no requirement, no check).'
+    defers:
+    - code: code.missing_trlc_link
+      path: dsp/harness/dsp-render/src/main.rs
+    - code: code.missing_trlc_link
+      path: dsp/harness/dsp-render/src/boot.rs
+    - code: code.missing_trlc_link
+      path: dsp/harness/dsp-render/src/rig.rs
+    - code: code.missing_trlc_link
+      path: dsp/harness/dsp-tests/src/sig.rs
+    - code: code.missing_trlc_link
+      path: formal/tools/itf-summary.py
+    - code: code.missing_trlc_link
+      path: host/crates/ohfw-app/src/midi.rs
+    - code: code.missing_trlc_link
+      path: host/tools/ohfw-xtask/src/build.rs
+    - code: code.missing_trlc_link
+      path: host/tools/ohfw-ux/src/main.rs
+    - code: code.missing_trlc_link
+      path: host/fw/m0/src/main.rs
+  - id: POAM-FW-BOUNDS-ACCEPTED
+    riskRef: RISK-FW-UNTRUSTED-MODULE
+    milestone: tier:product
+    status: planned
+    dueDate: '2027-06-30'
+    reason: 'Accesses of the engine that sir-bounds cannot prove stand in engine.accepted, each with a reason that a reader
+      gave. The checker shall learn three kinds of them, so that a proof replaces the reading: operands of messages that
+      were checked through the table of operations (about 90 accesses), limits of a module''s class kept from the check
+      to the use (about 95), and the state of the engine''s own blocks at set-up (about 30).'
+    responsibleRole: ACT-MAINTAINER
+    artifacts:
+    - path: dsp/tools/bounds/engine.accepted
+      description: 'The accesses that are not proven, with a reason each.'
+  - id: POAM-FW-C-LINKS-PENDING
+    riskRef: RISK-FW-C-LINKS-PENDING
+    milestone: tier:product
+    status: planned
+    dueDate: '2027-01-31'
+    reason: 'Every C function of dsp/ carries TRLC-LINKS and every C file an ENGMODEL-OWNER-UNIT marker, except the
+      vendored copies below: they say "Do not edit here" and carry the markers of open-helixlt-sdk.'
+    responsibleRole: ACT-MAINTAINER
+    artifacts:
+    - path: dsp/engine/ohl.c
+      description: 'Reason: vendored unchanged from open-helixlt-sdk templates/dsp/ohl ("Do not edit here"); its
+        owner (FU-SDK-TEMPLATES, an SDK unit) and links belong in the SDK source.'
+    - path: dsp/engine/ohl.h
+      description: 'Reason: vendored unchanged from open-helixlt-sdk templates/dsp/ohl ("Do not edit here"); its
+        owner (FU-SDK-TEMPLATES, an SDK unit) belongs in the SDK source.'
+    - path: dsp/engine/adsp2146x_dma.h
+      description: 'Reason: vendored unchanged from open-helixlt-sdk crates/adsp2146x-defs ("Do not edit here");
+        its owner (FU-SDK-ADSP-DEFS, an SDK unit) and links belong in the SDK source.'
+    defers:
+    - code: code.owner_unresolved
+      path: dsp/engine/ohl.c
+    - code: code.missing_trlc_link
+      path: dsp/engine/ohl.c
+    - code: code.owner_unresolved
+      path: dsp/engine/ohl.h
+    - code: code.owner_unresolved
+      path: dsp/engine/adsp2146x_dma.h
+    - code: code.missing_trlc_link
+      path: dsp/engine/adsp2146x_dma.h
+  controlVerifications:
+  - id: CV-FW-MODULE-LOADER
+    controlRef: CTRL-FW-MODULE-LOADER
+    method: test
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-MODULE-FAULTS
+    controlRef: CTRL-FW-MODULE-FAULTS
+    method: test
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-SAFE-START
+    controlRef: CTRL-FW-SAFE-START
+    method: test
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-SIM-TESTS
+    controlRef: CTRL-FW-SIM-TESTS
+    method: test
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-OWNER-GATE
+    controlRef: CTRL-FW-OWNER-GATE
+    method: inspection
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-POLICY
+    controlRef: CTRL-FW-POLICY
+    method: test
+    status: not-run
+    owner: ACT-MAINTAINER
+  - id: CV-FW-PUBLICATION-GATE
+    controlRef: CTRL-FW-PUBLICATION-GATE
+    method: audit
+    status: partial
+    owner: ACT-MAINTAINER
+    findings:
+    - Open items are listed in docs/publication-blockers.md and reviewed on every model pass.
+  attackVectors:
+  - id: AV-FW-MODULE
+    name: Module from the library
+    description: 'The DSP image of a sound module that a user put into the library of the unit.'
+  trustBoundaries:
+  - id: TB-FW-MODULE
+    name: Engine and modules
+    description: 'Between the engine and the code of sound modules; checked when a module is loaded, not while it runs.'
+    boundaryType: code-loading
+    members:
+    - FU-FW-DSP-ENGINE
+  threatScenarios:
+  - id: TS-FW-HOSTILE-MODULE
+    title: 'A module takes over a DSP'
+    summary: 'The code of a module writes outside its own memory or never returns.'
+    category: untrusted-code
+    stride: elevation-of-privilege
+    attackVectorRef: AV-FW-MODULE
+    appliesTo:
+    - FU-FW-DSP-ENGINE
+    flowRefs:
+    - FLOW-FW-MODULE
+    exploitPath:
+    - 'The image passes every check of the loader, because its structure is correct.'
+    - 'The process function writes to addresses it computes at run time.'
+    - 'The class of a module lies in the module''s own memory. After loading, the engine still takes its functions, its
+      parameter table, the size of its state and its counts of inputs, outputs and parameters from there, so a module that
+      writes over them makes the engine itself jump, read or write elsewhere.'
+    - 'The module writes reports of its own into the link''s memory; the host reads them as the engine''s.'
+    likelihood: low
+    impact: high
+    severity: medium
+    status: identified
+    owner: ACT-OWNER
+    riskRef: RISK-FW-UNTRUSTED-MODULE
+    relatedControls:
+    - CTRL-FW-MODULE-LOADER
+    - CTRL-FW-MODULE-FAULTS
+    - CTRL-FW-SAFE-START

@@ -1,0 +1,5 @@
+# The simulator holds no loader; the flash interface is as a reset leaves it, so the request is refused.
+#! time 60s
+#! client loader 256 loader.bin
+#! expect start service usb !start2 !fault
+#! expect-text client "cannot be read"

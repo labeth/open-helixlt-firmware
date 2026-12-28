@@ -1,0 +1,244 @@
+schemaVersion: 3
+catalog:
+  systems:
+  - id: SYS-FIRMWARE
+    name: firmware
+    definition: 'open-helixlt-firmware: the open host and DSP firmware for the Helix LT hardware.'
+    aliases:
+    - the firmware
+    - open-helixlt-firmware
+  - id: SYS-SCENARIO-RUNNER
+    name: scenario runner
+    definition: "ohfw-xtask simtest: plays the scenarios of host/tests/sim on the simulated board."
+    aliases:
+    - the scenario runner
+  dataTerms:
+  - id: TERM-PRESET
+    name: preset
+    definition: A saved combination of instruments, chains, parameters and mix; a song holds presets and snapshots.
+  - id: TERM-ALWAYS-ON
+    name: always-on functions
+    definition: The tuner, the metronome with tap tempo, the looper, MIDI clock in and out, the MIDI routing between
+      DIN and USB, USB audio and the preset library (docs/architecture.md, "Always").
+  - id: TERM-SNAPSHOT
+    name: snapshot
+    definition: One of the eight stored variations of a preset, holding the blocks' on/off states, the parameter
+      values that differ from the preset and an optional tempo (docs/preset-format.md §3.1).
+  - id: TERM-LIBRARY-FILE
+    name: library file
+    definition: A content file on the USB-drive volume in open-helixlt-sounds' formats, in /SOUNDS (.OHX), /IRS (.OHI) or
+      /MODELS (.OHM).
+  - id: TERM-MODULE
+    name: sound module
+    definition: 'One effect, instrument or tool as a file (open-helixlt-sounds docs/sound-modules.md) that a user adds to
+      the library or removes from it over USB without a firmware update.'
+  events:
+  - id: EVT-SPACE-REQUEST
+    name: a client asks for the space
+    definition: A program on the computer sends SPACE over the update pipe, to learn how much room the library has.
+  - id: EVT-FW-CONFIGURED-AGAIN
+    name: the computer configures the unit again
+    definition: The unit has a configuration, and a USB reset or a new SET_CONFIGURATION gives it another one.
+  - id: EVT-LIBRARY-CHANGE
+    name: the user changes the library
+    definition: Sound Studio uploads an item to the library of the unit or deletes one from it.
+  - id: EVT-BUILD
+    name: the firmware is built
+    definition: The firmware is built.
+  - id: EVT-MIDI-NOTE
+    name: a MIDI note arrives
+    definition: A MIDI note-on or note-off arrives from DIN or USB.
+  - id: EVT-DRUM-NOTE
+    name: a MIDI note arrives on the drum channel
+    definition: A note-on from DIN or USB on the drum channel set in the MIDI settings (default 10).
+  - id: EVT-FOOTSWITCH
+    name: the musician presses a footswitch
+    definition: The musician presses, holds or releases one of the twelve footswitches or the toe switch.
+  - id: EVT-LOAD-REQUEST
+    name: a unit load is requested
+    definition: Someone asks to load the firmware on a unit.
+  - id: EVT-POWER-ON
+    name: the unit starts
+    definition: The host controller starts after power-on or a reset.
+  - id: EVT-PRESET-SELECT
+    name: the musician selects a preset
+    definition: A preset is chosen from the preset list, a footswitch in preset mode, a song step, a MIDI program
+      change or the editor (PRESET_SELECT).
+  - id: EVT-SONG-LEAVE
+    name: the musician ends the song
+    definition: ACTION on the songs page while a song runs.
+  - id: EVT-SNAPSHOT-SELECT
+    name: the musician selects a snapshot
+    definition: A snapshot is chosen by a footswitch in snapshot mode, the snapshot page or MIDI CC 69.
+  - id: EVT-PARAM-CHANGE
+    name: the musician changes a parameter
+    definition: A knob, the editor's PARAM_SET or an expression pedal changes a block parameter of the current
+      preset.
+  - id: EVT-PRESET-SAVE
+    name: the musician saves a preset
+    definition: SAVE on the unit or the editor's PRESET_PUT stores a preset into a slot.
+  - id: EVT-KNOB
+    name: the musician turns a knob
+    definition: One of the six knobs or the joystick rotation reports encoder counts over the panel link.
+  - id: EVT-PANEL-BUTTON
+    name: the musician presses a panel button
+    definition: HOME, MENU, SAVE, ACTION, BYPASS, PRESET, PAGE, a knob push or the joystick reports a switch
+      change over the panel link.
+  - id: EVT-PEDAL
+    name: the musician moves an expression pedal
+    definition: The treadle, EXP 2 or EXP 3 reading changes.
+  - id: EVT-TAP
+    name: the musician taps the tempo
+    definition: The musician presses the tap-tempo footswitch or sends the tap controller.
+  - id: EVT-MIDI-CLOCK
+    name: MIDI clock arrives
+    definition: A MIDI timing clock message arrives from DIN or USB.
+  - id: EVT-MIDI-MESSAGE
+    name: a MIDI message arrives
+    definition: Any MIDI message arrives from DIN or USB.
+  - id: EVT-MIDI-CONTROL
+    name: a MIDI control message arrives on the control channel
+    definition: A program change or control change arrives on the control channel set in the MIDI settings.
+  - id: EVT-SYNTH-CONTROL
+    name: a MIDI controller message arrives on the synth channel
+    definition: A pitch bend, a control change (CC 1 modulation wheel, CC 11 expression, CC 64 sustain) or channel
+      aftertouch arrives from DIN or USB on the synth channel set in the MIDI settings (on omni, any channel but the
+      control and drum channels).
+  - id: EVT-LOOPER-COMMAND
+    name: a looper command arrives
+    definition: A looper footswitch, the looper page or MIDI CC 60-67 asks the looper to record, overdub, play,
+      stop, play once, undo, reverse, change speed or clear.
+  - id: EVT-DRIVE-REQUEST
+    name: the musician asks for the USB drive
+    definition: The USB drive page or the editor's DRIVE_MODE asks to show the sound drive on the computer.
+  - id: EVT-DRIVE-EJECT
+    name: the computer releases the USB drive
+    definition: The computer sends START STOP UNIT with eject, or the musician leaves drive mode on the unit.
+  - id: EVT-EDITOR-REQUEST
+    name: an editor request arrives
+    definition: A frame of the editor protocol arrives on the editor interface.
+  - id: EVT-TOOL-NO-ROOM
+    name: a tool lacks room
+    definition: The looper or metronome is switched on, and its load does not fit on the DSP beside the sounds of the preset.
+  - id: EVT-UPLOAD-END
+    name: an upload ends
+    definition: The editor sends UPLOAD_END for an open upload.
+  - id: EVT-UPDATE-REQUEST
+    name: an update request arrives
+    definition: A request of the update protocol (spec 08 §7.4) arrives on the message pipe.
+  - id: EVT-DSP-WATCHDOG
+    name: a DSP link watchdog fires
+    definition: A DSP link counts no progress for longer than the OHL watchdog allows.
+  - id: EVT-DSP-LINK-START
+    name: a DSP link starts
+    definition: The host starts or restarts the link to a DSP after booting it.
+  - id: EVT-DSP-HELLO
+    name: HELLO reaches a DSP
+    definition: The host's HELLO tells a DSP its number; the DSP answers with its own HELLO.
+  - id: EVT-HOST-MESSAGE
+    name: a host message reaches its due block
+    definition: A host message's due audio block (arrival block plus Kp, or plus K for GRAPH_END) starts on the
+      DSP (docs/dsp-protocol.md §7).
+  - id: EVT-GRAPH-LIVE
+    name: a new DSP graph goes live
+    definition: The graph built between GRAPH_BEGIN and GRAPH_END is activated at its due block.
+  - id: EVT-BACKUP-REQUEST
+    name: the musician asks for a backup
+    definition: Settings → Backup store.
+  - id: EVT-SETTING-CHANGE
+    name: the musician changes a setting
+    definition: A value of the settings or MIDI pages changes.
+  - id: EVT-RESTORE-REQUEST
+    name: the musician asks for a restore
+    definition: Settings → Restore backup.
+  - id: EVT-FACTORY-RESET
+    name: the musician asks for a factory reset
+    definition: Settings → Factory reset.
+  - id: EVT-TRAILS-BYPASS
+    name: the musician bypasses a trails block
+    definition: A delay or reverb block (the block types with trails) is bypassed.
+  - id: EVT-SONG-STEP
+    name: the musician selects a song step
+    definition: A footswitch in preset mode while a song is loaded, or the song page, selects a step of the song.
+  states:
+  - id: CST-NO-OWNER-DECISION
+    name: no owner decision to load a unit is recorded
+    definition: The owner has not recorded a decision that the firmware may be loaded on a unit.
+  - id: CST-UPDATE-MODE
+    name: the firmware is in update mode
+    definition: The host started in update mode (spec 08 §7.1) and serves only the update service.
+  - id: CST-PARTITION-OPEN
+    name: a partition is open for update
+    definition: The update service has opened a partition (cmd 6) and not yet finished it (cmd 9).
+  - id: CST-DRIVE-OWNED
+    name: the computer owns the USB drive
+    definition: 'Drive mode: the M0 presents the USB-drive volume as mass storage and the M4 does not use the
+      volume.'
+  - id: CST-TUNER-ON
+    name: the tuner is on
+    definition: The tuner page is shown and the DSP tuner reports.
+  - id: CST-METRONOME-ON
+    name: the metronome is on
+    definition: The metronome clicks on the transport's beats.
+  - id: CST-GRAPH-BUILDING
+    name: a DSP graph is being built
+    definition: A DSP has started the fade-out of GRAPH_BEGIN and its new graph has not gone live yet.
+  conditions:
+  - id: CND-FW-SNAPSHOT-VALUES
+    name: a preset from an editor has more than 96 snapshot values
+    definition: The count in the preset that PRESET_PUT brings.
+  - id: CND-FW-TRANSFER-INCOMPLETE
+    name: a USB transfer of the drive arrives incomplete
+    definition: The controller reports an error, or fewer bytes than the command has named.
+  - id: CND-FW-DRIVE-COMMAND
+    name: a command of the USB drive fails
+    definition: The card or the transfer fails, or the command is one that the drive refuses.
+  - id: CND-STACK-MARK-DAMAGED
+    name: a sound module damages the mark at the end of the stack
+    definition: 'After a call of a function of the module, the word that the engine keeps at the lower end of the stack holds another value.'
+  - id: CND-MODULE-FAILS
+    name: a sound module fails
+    definition: The image of a module does not pass the loader's checks, the module takes more time than its block allows
+      again and again, or a DSP stops while the module runs.
+  - id: CND-UPDATE-MODE-FAILS
+    name: update mode cannot run
+    definition: The start-up rule chose update mode (or could not read the eMMC to decide) and the update service
+      cannot run, for lack of a USB core or a readable eMMC.
+  - id: CND-FIRST-DSP-BOOT-FAILS
+    name: the first DSP boot fails
+    definition: The DSP boot at start-up from the engine image of record 2 returns an error.
+  - id: CND-POWER-CUT
+    name: power fails during an update write
+    definition: The unit loses power while the update service writes a partition.
+  - id: CND-TORN-WRITE
+    name: a store write is torn
+    definition: Power is lost during a slot write of the preset store, so the copy being written fails its CRCs.
+  - id: CND-STORE-WRITE-FAILS
+    name: a store write fails
+    definition: The eMMC reports an error for a write of the preset store.
+  - id: CND-MIDI-MALFORMED
+    name: malformed MIDI input arrives
+    definition: MIDI bytes that form no valid message (garbage, an unterminated SysEx, a flood beyond the queues)
+      arrive on DIN or USB.
+  - id: CND-ITEM-BAD
+    name: a library file fails its verification
+    definition: A library file is damaged, unlicensed, oversized or misplaced, or a pack item's SHA-256 differs.
+  - id: CND-PANEL-SILENT
+    name: the panel controller stays silent
+    definition: The panel controller sends no READY after the normal start, or reports another firmware version.
+  - id: CND-DRIVE-REGION-USED
+    name: the drive region holds other content
+    definition: The USB-drive region of the eMMC holds neither our drive descriptors nor one uniform fill value.
+  - id: CND-STORE-EMPTY
+    name: the preset store is empty
+    definition: Store A has no valid superblock or no preset at start.
+  features:
+  - id: FEAT-SEQUENCER
+    name: the step sequencer is running
+    definition: The drum step sequencer is running.
+  - id: FEAT-CLOCK-IN
+    name: MIDI clock in is on
+    definition: The MIDI setting "Clock in" is on.
+  - id: FEAT-CLOCK-OUT
+    name: MIDI clock out is on
+    definition: The MIDI setting "Clock out" is on.

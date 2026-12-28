@@ -1,0 +1,10 @@
+#! time 1500ms
+#! injected 1
+#! expect start service usb !start2 !fault
+#! expect-text dev "vid 1209 pid 0001"
+#! expect-text dev "speed Some(Full)"
+1s     usb enumerate before
++0     usb config 1
+1200ms usb speed full
++10ms  usb enumerate dev
++0     usb config 1

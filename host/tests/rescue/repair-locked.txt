@@ -1,0 +1,13 @@
+# Neither header can be read: only after the unlock the update tool repairs record 0. Record 1 stays closed.
+#! time 400s
+#! args --chip-restarts 3 --host rescue.img --emmc-read-error 0x0:heal:crc --emmc-read-error 0x4003:heal:timeout
+#! injected 2
+#! writes 0
+#! client copies
+#! client unlock rescue.hxf
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "record 0: unreadable, refused: no copy can be read (unlock)"
+#! expect-text client "written: records [0]"
+#! expect-text client "record 0: valid, refused: the other copy is not valid"
+#! expect-text client "record 1: unreadable, may be written"

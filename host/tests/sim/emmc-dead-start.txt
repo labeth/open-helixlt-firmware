@@ -1,0 +1,12 @@
+# No block of the store ever comes, from the start on: the unit says so, plays without a store, and its start and
+# its passes end long before the watchdog's 5.5 s and 4 s.
+#! time 12s
+#! args --no-dsp --emmc-read-error 0x2a2800+2047:stuck
+#! expect console "emmc: no answer"
+#! expect console "nothing is stored"
+#! expect console "watchdog_reset=0"
+#! expect passes 0 9 700000
+#! expect !console "store open"
+#! expect !console "watchdog_reset=1"
+#! expect !console "PANIC"
+4.0s   midi cf 04

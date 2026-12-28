@@ -1,0 +1,22 @@
+# Boot after the power cut of `restore-cut` (run it first): the presets are as before, and the backup can still
+# be put back.
+#! time 5s
+#! args --no-dsp
+#! emmc-from restore-cut
+#! expect console "store open (163 slots)"
+#! expect text before "tape"
+#! expect !text before "green"
+#! expect console "message Backup restored"
+#! expect file changed 4f4801041080
+#! expect text after "green"
+#! expect text after "hall"
+#! expect !text after "tape"
+#! expect !console "storage unavailable"
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+1.8s   editor presets before
+2.2s   midi bf 71 00
+# the message that the presets have changed
+4.5s   usb bulk-in 0x85 20480 changed
+4.6s   editor presets after

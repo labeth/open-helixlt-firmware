@@ -1,0 +1,14 @@
+# Where the sections of the compiled C files go in the image: FILE FROM TO, the first line that fits a file
+# and its section counts, a * stands for the rest of a name. Name: directory-file. Block 0 keeps the
+# mathematics and the assembly kernels; board/engine21469.mem has the places. Read by build.sh and by
+# harness/dsp-tests/src/run.rs.
+libm-* text text
+* text text2
+engine-hw_main bss bss
+engine-mem bss bss3
+engine-acc bss bss3
+engine-* bss bss2
+# the instance images of the neural amplifier are read only when a model loads
+nam-nam bss bss2
+nam-nam data ext
+nam-nam rodata ext

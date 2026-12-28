@@ -1,0 +1,9 @@
+# DDR2 size (regression, not a sound): a mono looper on DSP 2; RECORD at 50 ms makes it report
+# its capacity. Run by ddr2_check.sh with dsp-render --ddr2-mib 8, 16, 32 (parts that alias
+# above their size): the boot probe finds the size (HELLO word 6) and shortens or drops the
+# looper's arena (HELLO word 5 bits 1, 2).
+0 2 graph_begin
+0 2 node 1 looper 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 param 1 2 1
+0 2 graph_end
+50 2 command 1 1

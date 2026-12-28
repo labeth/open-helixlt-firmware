@@ -1,0 +1,302 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-USER-ASKS-DELETE-LIBRARY-ITEM
+    name: the user asks to delete a library item
+    definition: 'Delete on the item page, or ITEM_DELETE from the editor.'
+  - id: EVT-DSP-REPORTS-FAULT-SOUND-MODULE
+    name: a DSP reports a fault of a sound module
+    definition: 'NODE_FAULT: the module took too long several times and is bypassed, or its node was refused.'
+  - id: EVT-MUSICIAN-CHOOSES-LIBRARY-ITEM-CONTROL
+    name: the musician chooses a library item for a control
+    definition: 'A control whose parameter has the flag for an impulse response or a neural model.'
+  - id: EVT-SOUND-MODULE-REPORTS-MIDI-EVENT
+    name: a sound module reports a MIDI event
+    definition: 'A module of class MIDI source reports a note, a bend or a controller to the host.'
+  - id: EVT-MUSICIAN-CHANGES-NOTE-DRUM-LANE
+    name: the musician changes the note of a drum lane
+    definition: 'The lane note control on the sequencer page.'
+  - id: EVT-MUSICIAN-OPENS-READY-MADE-SETTINGS
+    name: the musician opens the ready-made settings of a sound
+    definition: 'The entry on the page of a block, when its module has a PRES chunk.'
+  - id: EVT-MUSICIAN-MOVES-BLOCK
+    name: the musician moves a block
+    definition: 'A block is moved, inserted, replaced or removed.'
+  - id: EVT-MEASURED-TEMPO-MIDI-CLOCK-0.3
+    name: the measured tempo of the MIDI clock has been more than 0.3 % away from the tempo in use for two beats
+    definition: 'Every measure of these two beats is that far away.'
+  - id: EVT-TEMPO-MIDI-CLOCK-JUMPS-BY
+    name: the tempo of the MIDI clock jumps by more than 3 %
+    definition: 'The measure of one beat has been that far away from the tempo in use for a whole beat.'
+  - id: EVT-NOTE-TUNER-FADES
+    name: the note in the tuner fades
+    definition: 'A reading does not confirm the note that is shown, or no reading comes for 200 ms.'
+  - id: EVT-PANEL-CONTROLLER-STARTS-AGAIN
+    name: the panel controller starts again
+    definition: 'Its message READY arrives while the link already runs.'
+  - id: EVT-MUSICIAN-ASKS-BACKUP-FEWER-PRESETS
+    name: the musician asks for a backup with fewer presets
+    definition: 'Fewer than the backup has that it would replace, or none but the one of a new unit.'
+  - id: EVT-SEARCH-PEDAL-ENDS
+    name: a search for a pedal ends
+    definition: 'The player has asked for it on the page of the pedals, left the pedal alone for a second and moved it to its other end, and nothing has moved since for 0.8 s.'
+  - id: EVT-PLAYER-SWITCHES-FULL-LEVEL-ON
+    name: the player switches full level on
+    definition: 'The question on the page has been answered.'
+  - id: EVT-FIRST-GRAPH-PLAYS-AFTER-START
+    name: the first graph plays after a start of DSP 2
+    definition: 'GRAPH_LIVE of the first graph after HELLO.'
+  - id: EVT-COPY-STORE-WRITTEN
+    name: a copy of the store is written
+    definition: 'The blocks of a backup or of a restored store, and then its mark.'
+  - id: EVT-DSP-2-REPORTS-THAT-VOLUME
+    name: DSP 2 reports that its volume was written over
+    definition: 'NODE_FAULT with reason 5: the engine keeps the volume twice, and the two did not agree.'
+  - id: EVT-SIMULATOR-SCENARIO-DSPS-ENDS
+    name: a simulator scenario with DSPs ends
+    definition: 'The runner has the recordings of the two lines of DSP 2 to the converters.'
+  - id: EVT-DSP-2-REPORTS-THAT-CONVERTER
+    name: DSP 2 reports that its converter port lost its place
+    definition: 'NODE_FAULT with reason 6 and the number of times before.'
+  - id: EVT-VALUE-FOR-DSP-NOT-FINITE
+    name: a value for a DSP is outside the finite numbers
+    definition: 'It is an infinity or NaN, whatever the file or the editor that it came from.'
+  - id: EVT-USB-CONNECTION-CHANGES
+    name: the USB connection changes
+    definition: 'The computer connects the unit, takes the connection back, or resets it.'
+  - id: EVT-UNIT-DELETES-FILE-LONG-NAME
+    name: the unit deletes a file with a long name
+    definition: 'A computer has put the file on the drive.'
+  states:
+  - id: CST-PRESET-PLAYS
+    name: a preset plays
+    definition: 'The DSPs run the graph of the preset in use.'
+  - id: CST-PRESET-LOADING-250-MS
+    name: a preset has been loading for more than 250 ms
+    definition: 'The DSPs do not have all of the preset yet.'
+  - id: CST-DSPS-WAIT-REST-GRAPHS-THEY
+    name: the DSPs wait for the rest of the graphs they change to
+    definition: 'A DSP has given up its old graph and not all messages of the new one are sent.'
+  - id: CST-SOUND-GETS-STEREO-SIGNAL-AS
+    name: a sound gets a stereo signal as one channel
+    definition: 'Its module has one input and does not run once for each side.'
+  - id: CST-ITEMS-PRESET-FIT-EMPTY-RESOURCE
+    name: the items of a preset fit an empty resource bank
+    definition: 'A bank has 512K words and 32 places; the items are images, models and impulse responses.'
+  - id: CST-DATA-CHOSEN-PRESET-WAITS-DSP
+    name: data of the chosen preset waits for a DSP
+    definition: 'Each step of reading the library takes several milliseconds, during which no data is sent.'
+  - id: CST-LIBRARY-ITEM-SENT-DSP
+    name: a library item is sent to a DSP
+    definition: 'an item is sent to a DSP from its first to its last piece of data'
+  - id: CST-MONO-GAIN-STAGE-GETS-STEREO
+    name: a mono gain stage gets a stereo signal
+    definition: 'A mono gain stage is a sound of class drive or amp with one input, one output and no neural model; the sound in front of it has two outputs.'
+  - id: CST-DSP-STILL-PLAYS-GRAPH-BEFORE
+    name: a DSP still plays the graph before
+    definition: 'From the change of the preset until the DSP reports that the new graph is live.'
+  - id: CST-DSP-BEING-STARTED
+    name: a DSP is being started
+    definition: 'From the reset of the DSP until its engine says that it runs, at power-on and after a stop.'
+  - id: CST-PLAYER-TURNS-THROUGH-LIST-ITEMS
+    name: the player turns through a list of items
+    definition: 'From a turn of a data control until 0.4 s without a further turn or until the control is pushed.'
+  - id: CST-MEASURED-TEMPO-MIDI-CLOCK-WITHIN
+    name: the measured tempo of the MIDI clock is within 0.3 % of the tempo in use
+    definition: 'The measure is a line of least squares through the pulses of the last two beats, so a pulse that is late or lost hardly moves it.'
+  - id: CST-FIRMWARE-FOLLOWS-MIDI-CLOCK
+    name: the firmware follows a MIDI clock
+    definition: 'MIDI clock in is on, pulses come, and one beat of them has been measured.'
+  - id: CST-GUARD-HOLDS-OUTPUT-DOWN-BY
+    name: the guard holds the output down by more than 6 dB
+    definition: 'The peak of the sum of all parts is more than twice the ceiling of the guard; the mark stands for one second after the last such peak.'
+  - id: CST-PINS-OUTPUT-STAY-INPUTS
+    name: the pins of an output stay inputs
+    definition: 'Their bit in the word pins of HELLO is 0 (engine/pins.rs).'
+  - id: CST-CLIENT-UPLOADS-FILE
+    name: a client uploads a file
+    definition: 'From the first data until the answer to its end: data is written, the file is checked and entered into its folder.'
+  - id: CST-PITCH-GUITAR-UNSURE
+    name: the pitch of the guitar is unsure
+    definition: 'The tuner has not yet had two readings in a row with a confidence of 0.93 or more within 25 cents of each other. A note that is shown needs 0.85 or more, within 50 cents of it. The limits are measured with dsp/blocks/tuner.c on calculated strings and noise.'
+  - id: CST-TUNER-HEARS-HUM-MAINS
+    name: the tuner hears the hum of the mains
+    definition: 'A pitch within 20 cents of 30, 50, 60, 100, 120, 150 or 180 Hz with no note shown: what the tuner reports for calculated hum of 15 shapes.'
+  - id: CST-COPY-STORE-GOES-ON
+    name: a copy of the store goes on
+    definition: 'From the command until its end is said: the backup is written or put back.'
+  - id: CST-DSP-OUT-CONTROL
+    name: a DSP is out of control
+    definition: 'Before its first start, after a failed one, from a stop until it is started again, and after a panic or a processor fault of the host.'
+  - id: CST-GUARD-GIVEN-UP
+    name: the guard is given up
+    definition: 'It has shut again within ten seconds of each of three openings.'
+  - id: CST-SETTING-EXT-AMP-JACK-SAYS
+    name: the setting for the EXT AMP jack says pedal
+    definition: 'The setting at first, and in a unit without stored settings.'
+  - id: CST-VOLUME-NEVER-SET
+    name: the volume has never been set
+    definition: 'A new unit, one after a reset, and one whose settings cannot be read.'
+  - id: CST-OUTPUT-QUIETER-20-DB-BY
+    name: the output is quieter than -20 dB by a setting
+    definition: 'The volume is lower than that, or the DSP holds its outputs low.'
+  - id: CST-FULL-LEVEL-LOCKED
+    name: full level is locked
+    definition: 'The constant FULL_LEVEL_IS_LOCKED of the host: after a start of DSP 2 its output can stay one word off.'
+  conditions:
+  - id: CND-UPLOAD-INTERRUPTED
+    name: an upload is interrupted
+    definition: 'The editor aborts an upload, starts another one, or the drive goes to the computer before UPLOAD_END.'
+  - id: CND-SOUND-MODULE-SIGNED-UNKNOWN-KEY
+    name: a sound module is signed with an unknown key
+    definition: 'The signature of the module is right, and its key is not among the keys accepted in the settings.'
+  - id: CND-SOUND-MODULE-PRESET-UNAVAILABLE
+    name: a sound module of a preset is unavailable
+    definition: 'It is not in the library, is held back, is signed with an unknown key, or the unit is in a safe start.'
+  - id: CND-PRESET-EXCEEDS-CAPACITY-DSPS
+    name: a preset exceeds the capacity of the DSPs
+    definition: 'Time, code or memory of every split is above the budget of a DSP.'
+  - id: CND-FOOTSWITCH-HELD-AT-POWER-ON
+    name: a footswitch is held at power-on
+    definition: 'Any footswitch is down while the unit starts, except those of the update start.'
+  - id: CND-DSP-STOPS-SOUND-ADDED-LAST
+    name: a DSP stops with the sound added last
+    definition: 'The DSP stops while the sound module that was added last, on the unit or by the editor, is in the playing preset.'
+  - id: CND-LIBRARY-ANOTHER-VERSION-MISSING-SOUND
+    name: the library has another version of a missing sound
+    definition: 'The same module name and the same major version.'
+  - id: CND-PRESET-HOLDS-ANOTHER-SOUND-BESIDE
+    name: a preset holds another sound beside a sound of size unit
+    definition: 'Any other block in any part.'
+  - id: CND-DSP-REFUSES-ONE-PART-SOUND
+    name: a DSP refuses one part of a sound of size unit
+    definition: 'The image of the part does not pass the checks of the DSP loader.'
+  - id: CND-FILE-DRIVE-FAILS-CHECK
+    name: a file of the drive fails a check
+    definition: 'A file in one of the library folders does not pass the checks of REQ-FW-252.'
+  - id: CND-TUNER-NO-ROOM-BESIDE-SOUNDS
+    name: the tuner has no room beside the sounds
+    definition: 'Its cycles and those of the sounds on its DSP are together above the limit.'
+  - id: CND-DATA-NEXT-PRESET-MISSING-ON
+    name: data of the next preset is missing on a DSP
+    definition: 'A module or an item of the next preset is not on the DSP that needs it.'
+  - id: CND-DSP-TAKES-NOTHING-WHILE-PRESET
+    name: a DSP takes nothing while a preset loads
+    definition: 'No message has gone to a DSP for 2 s and the preset still waits.'
+  - id: CND-NEURAL-MODEL-SHAPE-THAT-ENGINE
+    name: a neural model has a shape that the engine cannot play
+    definition: 'soundpack::limits has no cycles for its layers, or its weights are not 32-bit floats.'
+  - id: CND-DSP-THAT-RUNS-SENT-NO
+    name: a DSP that runs has sent no report for 0.6 s
+    definition: 'The engine reports its load every 250 ms; a stopped main loop or a report that blocks the link ends that while the link still answers.'
+  - id: CND-ONE-CHANGE-MAKES-REFUSED-PRESET
+    name: one change makes a refused preset fit
+    definition: 'One input set to mono, or one stereo sound behind the last sound that runs twice; the changed preset has been placed and fits.'
+  - id: CND-DSP-STOPS-THIRD-TIME-WITHIN
+    name: a DSP stops for the third time within one minute with several presets
+    definition: 'The presets whose graphs the DSPs had at the three stops have not all the same sounds. Stops with the sound added last in the playing preset do not count: that sound is held back. Both DSPs stopping within one second count as one stop.'
+  - id: CND-PLAYER-TURNS-SOUNDS-ON
+    name: the player turns the sounds on
+    definition: 'With footswitch 1 or in the menu, while the sounds of the library are off after a safe start or repeated stops.'
+  - id: CND-ITEM-DATA-CONTROL-CHANGES
+    name: the item of a data control changes
+    definition: 'Another model or impulse response is chosen for a sound of the preset that plays.'
+  - id: CND-DSP-CANNOT-BE-STARTED-AGAIN
+    name: a DSP cannot be started again
+    definition: 'Every attempt of a start after a stop; the next one comes after a pause of 5 s to 30 s.'
+  - id: CND-DSP-2-MISSES-HALF-BLOCKS
+    name: DSP 2 misses more than half of the blocks of DSP 1 in two load reports in a row
+    definition: 'A report comes four times a second. It counts when DSP 1 has played a graph since the report before.'
+  - id: CND-DSP-2-FAILS-FIVE-STARTS
+    name: DSP 2 fails five starts in a row
+    definition: 'After each of them it still misses the blocks of DSP 1: no load report with at least half of the blocks came in between.'
+  - id: CND-DSP-THAT-STOPPED-NAMES-SOUND
+    name: a DSP that stopped names a sound at its start
+    definition: 'Word 7 of its first message: the slot of the node that ran and which of its functions. It counts only for a stop that the unit did not cause itself.'
+  - id: CND-PLAYER-CHOOSES-LINE-THAT-ENDS
+    name: the player chooses a line that ends all stored presets
+    definition: '"Reset" deletes them and "Restore the backup" replaces them; both are on the settings page, one line from others that are harmless.'
+  - id: CND-FOOTSWITCH-PRESSED-WHILE-TUNER-ON
+    name: a footswitch is pressed while the tuner is on
+    definition: 'The press goes on until the footswitch is up again.'
+  - id: CND-PLAYER-SETS-TEMPO-WHILE-MIDI
+    name: the player sets a tempo while a MIDI clock is followed
+    definition: 'By the knob or by tapping.'
+  - id: CND-GUARD-OUTPUTS-SHUT
+    name: the guard of the outputs has shut
+    definition: 'It has faded out and stays silent until it is told to open or another graph plays. It is the node in front of the outputs of DSP 2 (docs/dsp-protocol.md).'
+  - id: CND-GUARD-OUTPUTS-SHUTS-AGAIN-AFTER
+    name: the guard of the outputs shuts again after three openings in a row
+    definition: 'Less than 10 s lie between each opening and the next time that it shuts.'
+  - id: CND-PLAYER-TURNS-ON-SOUND-THAT
+    name: the player turns on a sound that the firmware has bypassed because of trouble
+    definition: 'With its footswitch, in its menu, by a snapshot or from the computer; the chain shows a warning in its place until then.'
+  - id: CND-DSP-BYPASSES-SOUND-THAT-TOO
+    name: a DSP bypasses a sound that is too loud
+    definition: 'NODE_FAULT with reason 3, while the guard of the outputs holds the output down or has shut.'
+  - id: CND-GRAPH-SENT-DSP-FAILS-PLAY
+    name: a graph sent to a DSP fails to play within three seconds
+    definition: 'The DSP has the whole graph and has not said that it is live, nor refused it. A sound that does not finish its set-up can be the cause.'
+  - id: CND-DSP-REFUSES-END-GRAPH
+    name: a DSP refuses the end of a graph
+    definition: 'The old graph was given up when the new one began, so nothing plays on this DSP.'
+  - id: CND-SAME-PRESET-STOPS-DSP-THIRD
+    name: the same preset stops a DSP for the third time within one minute
+    definition: 'The three stops had graphs with the same sounds, and no single sound was to blame. A preset that is known to fail from an earlier start of the unit needs one stop only.'
+  - id: CND-DSP-REFUSES-EVERY-GRAPH-THAT
+    name: a DSP refuses every graph that has a sound of the library
+    definition: 'Each time the end of the graph is refused twice, and the DSP is started again. The third such stop leaves the sounds of the preset out.'
+  - id: CND-DSP-STOPS-WITHOUT-ANY-SOUND
+    name: a DSP stops without any sound soon after another stop
+    definition: 'No sound of the library was in its graph, and the stop before was less than one minute ago.'
+  - id: CND-USE-PIN-DSP-ONLY-GUESS
+    name: the use of a pin of a DSP is only a guess
+    definition: 'No document names the pin as an output, and nobody has measured it. dsp/board/pins-guess.txt lists these pins; dsp/board/pins.txt has those with a source.'
+  - id: CND-COPY-STORE-CUT
+    name: a copy of the store is cut
+    definition: 'Power fails or the unit starts again while the backup is written or put back.'
+  - id: CND-PART-BACKUP-CANNOT-BE-READ
+    name: a part of the backup cannot be read
+    definition: 'It has not as many slots as its mark says; or there is none at all.'
+  - id: CND-NO-AREA-MARKED-AS-STORE
+    name: no area is marked as the store
+    definition: 'At a start: the mark was damaged, or the unit is new.'
+  - id: CND-STORAGE-REFUSES-COPY-STORE
+    name: the storage refuses a copy of the store
+    definition: 'A read failed, or a write was refused eight times in a row. The eight are assumed.'
+  - id: CND-BLOCK-STORE-UNREADABLE
+    name: a block of the store is unreadable
+    definition: 'At the start. The access itself has tried twice.'
+  - id: CND-STORE-UNIT-UNAVAILABLE
+    name: the store of the unit is unavailable
+    definition: 'The eMMC has not started, the region holds other content, or no block of the store can be read.'
+  - id: CND-DSP-REFUSES-NODE-SOUND
+    name: a DSP refuses the node of a sound
+    definition: 'ACK of NODE_ADD with a status other than 0.'
+  - id: CND-CHECKSUM-ENGINE-IMAGE-WRONG
+    name: the checksum of the engine image is wrong
+    definition: 'The CRC-32 in the header of record 2 differs from that of the data.'
+  - id: CND-DSP-FAILS-SELF-TEST
+    name: a DSP fails its self-test
+    definition: 'HELLO names a link checksum that fails its known answer, or less DDR2 memory than the engine needs.'
+  - id: CND-INPUT-JUMPS-WITHOUT-BEING-TOUCHED
+    name: an input jumps without being touched
+    definition: 'It moves by more than the noise allowed while the pedal is to be left alone, or by a step that no foot makes.'
+  - id: CND-DSP-REFUSES-NODE-EARLIER-GRAPH
+    name: a DSP refuses a node of an earlier graph
+    definition: 'The number of the graph in the tag of the answer is not that of the graph that was sent last.'
+  - id: CND-AREA-HOLDS-STORE-ANOTHER-VERSION
+    name: an area holds the store of another version of the firmware
+    definition: 'Its mark is whole, but of another layout.'
+  - id: CND-STORED-PRESET-CANNOT-BE-UNDERSTOOD
+    name: a stored preset cannot be understood
+    definition: 'It is damaged, or its format is of another version.'
+  - id: CND-SOUND-GROWN-BY-ITSELF-EIGHTEEN
+    name: a sound has grown by itself for eighteen seconds
+    definition: 'The levels are read every 0.5 s while the guard of the outputs holds the output down. In nine sections of 2 s in a row, that end with any reading, the loudest reading of the sound is more than 18 dB over full scale, and in each at least 0.5 dB above that of the section before after what its input gained is taken off; the later four steps make at least 90 % of the first four.'
+  - id: CND-EMMC-FAILS-TO-ANSWER
+    name: the eMMC fails to answer
+    definition: 'An access fails after 0.4 s or more, when the driver has waited for its limit; or one fails after 0.2 to 0.4 s, a block that never came, for the second time within 5 s. The first missing block is asked for again.'
+  - id: CND-VOLUME-DRIVE-UNMOUNTABLE
+    name: the volume of the drive is unmountable
+    definition: 'Its boot sector cannot be read, is damaged, or is one of another file system.'

@@ -1,0 +1,5 @@
+# The reader's first request, over USB/IP.
+#! time 60s
+#! client hello
+#! expect start service usb !fault !start2
+#! expect-text client "protocol"

@@ -1,0 +1,7 @@
+# The loader leaves its own program running on the M0, and a core that sleeps deeply and after every interrupt.
+#! time 6s
+#! args --chip-restarts 3
+#! loader m0=0x20008000,reg=0xE000ED10:0x6
+#! expect start service usb !loaded !vendor !fault !start2
+1s     usb enumerate dev
++0     usb config 1

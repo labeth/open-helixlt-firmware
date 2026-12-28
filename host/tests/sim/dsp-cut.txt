@@ -1,0 +1,22 @@
+# Power cut while a preset is stored and the unit plays (with --dsp and OHFW_SOUNDS, a directory with the
+# modules `middle` and `tight`): the eMMC loses everything after the first block of the new version. The
+# tone sounds until then: the run ends with the power, soon after 2.9 s. `dsp-cut-reboot` boots from what survived.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 4s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! save-emmc
+#! expect file put1 4f4801013200
+#! expect console "preset 'middle' plays after"
+#! expect wav-gap out.wav 6 2.1 2.85 20
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 0 middle put1
+2.0s   midi cf 00
+2.8s   emmc cut-after-writes 1
+2.9s   editor put 0 middle,tight put2

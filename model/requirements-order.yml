@@ -1,0 +1,118 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-400
+  title: A new graph has the state of the metronome
+  text: 'When the firmware sends a graph to DSP 2, the firmware shall send the state of the metronome before the end of the graph.'
+  notes: 'The node of the metronome begins with the state on. Without room for it beside the sounds it is sent as off. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the messages before the end of a graph with the metronome on and off; the simulator scenario metronome, in which the sequencer runs and nothing may be heard.'
+- id: REQ-FW-401
+  title: Playing while a preset waits for its data
+  text: 'While a preset waits for its data, the firmware shall send what the musician plays at once to the preset that plays.'
+  notes: 'Notes, the ends of notes, bends and controllers go before the data. Nothing that is played then sounds in the next preset, which begins with the last value of each bend, controller and knob. The end of a note is never dropped. When one DSP has begun to change, both get what follows behind the new graphs. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of the order of the messages with data on the way, at the change, and with more notes than the queue takes.'
+- id: REQ-FW-402
+  title: The place of a clock at the moment it is sent
+  text: 'When the place of the sequencer goes to a DSP, the firmware shall send the place at that moment.'
+  notes: 'A place that waited would be taken for a jump of the clock. Of several that wait only one is sent. A start that goes out less than half a step late keeps its place, so that its first step is heard. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests in which the link stands still for two and a half beats of a MIDI clock, and for a moment at the start.'
+- id: REQ-FW-403
+  title: Both sequencers at one place after a restart
+  text: 'When a DSP has started again while the sequencer runs, the firmware shall send the DSP the place of the sequencer.'
+  notes: 'The other DSP works off what it is away from that place and does not jump. The DSP that has started begins the order of the patterns anew. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with a restart of each DSP, with and without a MIDI clock, with the rule by which the DSPs follow.'
+- id: REQ-FW-404
+  title: All notes of a source end
+  text: 'When a MIDI source reports the end of all its notes, the firmware shall end the notes of the source wherever they sound.'
+  notes: 'They sound on MIDI out and on the other DSP. On MIDI out each note that sounds gets its end; no other message is sent. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - IF-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with two notes that sound and one that has ended.'
+- id: REQ-FW-405
+  title: No note stays when its source is gone
+  text: 'When a MIDI source is gone, the firmware shall end the notes of the source that sound on MIDI out.'
+  notes: 'It is gone when its graph gives way to another one or when its DSP stops. The same goes for another channel: when the player chooses one, the notes end on the old one. Until the change of the graph the source plays by the preset that plays. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - IF-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of a preset change, a stop of the DSP and another channel.'
+- id: REQ-FW-406
+  title: The report that a graph plays counts for its graph
+  text: 'The firmware shall take a graph as playing when the DSP has answered for as many graphs as the firmware has sent.'
+  notes: 'A DSP answers for each graph once, in their order: with one GRAPH_LIVE when it accepts the GRAPH_END of a graph that is being built, or with the refusal and nothing more. What follows a refusal: REQ-FW-337. An item is freed only when the last graph plays. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with two graphs on their way, also when the DSP refuses the first one.'
+- id: REQ-FW-407
+  title: A start from outside does not go back
+  text: 'When a MIDI clock switches the sequencer, the firmware shall send no message of its own about the start or the stop.'
+  notes: 'The bridges pass on what came (REQ-FW-078). Otherwise two units that send and take the clock start each other without an end, and a Continue goes on as a Start. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - IF-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with Start, Stop and Continue from both inputs, and with a sequencer and a metronome that the player has started.'

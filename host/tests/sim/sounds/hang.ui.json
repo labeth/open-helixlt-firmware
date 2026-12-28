@@ -1,0 +1,4 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "hslider", "label": "After", "varname": "after", "init": 2, "min": 2, "max": 60, "step": 0.1,
+   "meta": [{"unit": "s"}]}
+]}]

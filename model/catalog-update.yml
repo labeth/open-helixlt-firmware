@@ -1,0 +1,25 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-COMPUTER-CONFIGURES-USB-UPDATE-MODE
+    name: the computer configures the USB device in update mode
+    definition: 'After the cable is plugged in, a reset of the bus, or a new choice of the configuration.'
+  - id: EVT-IMAGE-STARTS
+    name: the loader enters the image
+    definition: 'The first instruction of the host image, after power-on or a reset.'
+  - id: EVT-START-FINISHES
+    name: a start finishes
+    definition: 'The loop of the normal start has run for 30 s, or a computer has chosen the update service over USB.'
+  - id: EVT-UPDATE-SESSION-ENDS
+    name: an update session ends
+    definition: 'The end request (command 10) has been answered, or its connection is gone.'
+  conditions:
+  - id: CND-THREE-STARTS-FAIL
+    name: three starts in a row have failed
+    definition: 'Each of them hung, stopped with an error or was cut short by a reset or the power switch.'
+  - id: CND-WATCHDOG-WITHOUT-RECORD
+    name: the watchdog has reset the unit without a record of the start
+    definition: 'The chip says that the watchdog was the reason, and no copy of the record is whole.'
+  - id: CND-RESCUE-WITHOUT-SESSION
+    name: update mode after a failed start has no update session for 60 s
+    definition: 'Not after footswitches 6 and 12, and not when the start-up check fails.'

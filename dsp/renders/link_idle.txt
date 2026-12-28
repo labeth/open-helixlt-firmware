@@ -1,0 +1,11 @@
+# Idle link (regression, not a sound): a graph, then 2.5 s with no host message and no
+# subscribed reports, so neither side has anything to say; then one parameter change. The
+# DSP keeps sending frames with a new count (idle frames) all along (OHL keepalive), and
+# the change at the end is still taken.
+0 1 graph_begin
+0 1 node 1 gain 0 0 in=in7 out=linkout0
+0 1 graph_end
+0 2 graph_begin
+0 2 node 1 gain2 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 graph_end
+2600 both param 1 0 -3

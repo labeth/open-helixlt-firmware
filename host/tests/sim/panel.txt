@@ -1,0 +1,19 @@
+# The front panel's own processor: it says that it is ready, a knob and the joystick reach the
+# application, and the footswitches' lights show the preset. It needs the panel's own firmware, which is in no
+# repository. So it runs in no complete run and on no computer of GitHub, and proves nothing there: no
+# requirement may name it as its test. It is for people who have that firmware from their own unit.
+#! time 3.5s
+#! args --no-dsp
+#! needs panel
+#! expect console "panel ready, version"
+#! expect console "input encoder 0 3"
+#! expect console "input switch 6 Press -> JoyPush"
+#! expect led 0 on @3.4s
+#! expect !console "PANIC"
+1.2s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor live green,lead50,hall live
+2.0s   encoder 0 3
+2.3s   switch 6 press
++80ms  switch 6 release
+2.9s   screenshot sound.png

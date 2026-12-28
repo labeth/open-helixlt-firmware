@@ -1,0 +1,447 @@
+# CI: Rust (fmt, clippy -D warnings, test), static analysis (scripts/lint.sh), dependency policy (cargo-deny) and the engineering model.
+# The sibling repositories come from .github/actions/neighbours. The jobs use no secret (docs/ci.md).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # every push: the short jobs; weekly, by hand on a branch and before a piece goes to main: all (ADR-FW-CI-MINUTES)
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  # not on main: the next run compares with the commit before it only, so what an ended run left out stays untested
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: '1.94.0'          # bump together with the local toolchain
+  NIGHTLY: nightly-2026-11-26     # Miri and cargo-fuzz only (docs/static-analysis.md)
+  EMG_COMMIT: 00d3f0ed0e1ac890475ecf0a38b512ed662c35fb   # engineering-model-go v0.22.0
+  KANI_VERSION: '0.68.0'          # the version engkani parses (scripts/kani.sh)
+# with this shell a step fails when any command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt, clippy
+          targets: thumbv7em-none-eabihf, thumbv7m-none-eabi, thumbv6m-none-eabi
+      - uses: ./open-helixlt-firmware/.github/actions/registers
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/policy -> target
+            open-helixlt-firmware/host -> target
+            open-helixlt-firmware/host/fw -> target
+            open-helixlt-firmware/dsp -> target
+      # The three Cargo workspaces (policy/, host/, dsp/) and the embedded images (host/fw/):
+      # scripts/lint.sh lists them (WORKSPACES, NOSTD). Lints in lint-ratchet.toml are counted
+      # by the lint job, not failed here.
+      - name: fmt
+        working-directory: open-helixlt-firmware
+        run: scripts/lint.sh fmt
+      - name: clippy
+        working-directory: open-helixlt-firmware
+        run: scripts/lint.sh clippy
+      - name: clippy (embedded targets)
+        working-directory: open-helixlt-firmware
+        run: scripts/lint.sh nostd
+      - name: test (policy/, host/, the preview of the screens; dsp/ in job dsp-tests)
+        working-directory: open-helixlt-firmware
+        run: for x in policy host host/tools/ohfw-ux; do (cd "$x" && cargo test --workspace) || exit 1; done
+
+  dsp-tests:
+    # The DSP engine harness (dsp/): the portable engine C built for the host as the reference,
+    # and the same sources built by sharc-cc and run on the simulated SHARC. Release builds: the
+    # simulator is very slow unoptimised.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/dsp -> target
+            open-sharc-toolchain -> target
+      - uses: ./open-helixlt-firmware/.github/actions/engine
+      - name: test (the short set)
+        working-directory: open-helixlt-firmware/dsp
+        env:
+          DSP_TESTS_QUICK: '1'
+        run: cargo test --release --workspace
+      - name: Host link, and playing while modules arrive (on the simulated board)
+        run: open-helixlt-firmware/scripts/dsp_checks.py run push "$RUNNER_TEMP/checks"
+      - name: Simulator lockstep on the engine (reference interpreter vs fast tiers)
+        # the engine image as built from this commit, 50 ms of link_build with every core's
+        # run log compared (open-helixlt-sim crates/tools/scripts/runlog-lockstep.sh): a
+        # fast-tier difference on our code shows at once (~30 s)
+        working-directory: open-helixlt-firmware/dsp
+        run: |
+          (cd ../../open-helixlt-sim && cargo build --release -p tools --bin sharc-runlog-diff)
+          export SHARC_DIFF="$GITHUB_WORKSPACE/open-helixlt-sim/target/release/sharc-runlog-diff"
+          sh renders/modules.sh "$RUNNER_TEMP/scene"
+          cp renders/link_build.txt "$RUNNER_TEMP/scene"
+          sim=$PWD/../../open-helixlt-sim
+          cd "$RUNNER_TEMP/scene"
+          "$sim/crates/tools/scripts/runlog-lockstep.sh" "$RUNNER_TEMP/lockstep" -- \
+            "$DSP_RENDER" --ldr "$ENGINE_LDR" --script link_build.txt --time 0.05s
+
+  dsp-complete:
+    # Every test of the engine at full length, and every check on the simulated board (scripts/dsp_checks.py):
+    # weekly, by hand, and before a piece goes to main. The parts have three to four hours of processor in all.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, sanitized, changes, costs, sounds]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/dsp -> target
+            open-sharc-toolchain -> target
+      - uses: ./open-helixlt-firmware/.github/actions/engine
+      - name: every test at full length
+        if: matrix.part == 'tests'
+        working-directory: open-helixlt-firmware/dsp
+        run: cargo test --release --workspace
+      - name: the tests, with the engine's build for the host under the sanitizers
+        if: matrix.part == 'sanitized'
+        working-directory: open-helixlt-firmware/dsp
+        env:
+          DSP_TESTS_SANITIZE: '1'
+          DSP_TESTS_QUICK: '1'
+          ASAN_OPTIONS: verify_asan_link_order=0:detect_leaks=0
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: cargo test --release -p dsp-tests
+      - name: the checks of this part
+        if: matrix.part != 'tests' && matrix.part != 'sanitized'
+        env:
+          PART: ${{ matrix.part }}
+        run: open-helixlt-firmware/scripts/dsp_checks.py run "$PART" "$RUNNER_TEMP/checks"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: failure() && matrix.part != 'tests' && matrix.part != 'sanitized'
+        with:
+          name: dsp-checks-${{ matrix.part }}
+          path: ${{ runner.temp }}/checks/*.log
+
+  lint:
+    # The scripts/lint.sh steps not run above: the lint ratchet (lint-ratchet.toml), unused
+    # dependencies, spelling, shell, Python and workflow checks (docs/static-analysis.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-helixlt-firmware/policy -> target
+            open-helixlt-firmware/host -> target
+            open-helixlt-firmware/dsp -> target
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b   # v2
+        with:
+          tool: cargo-machete@0.9.1,typos@1.40.0
+      - name: actionlint (a Go tool; the module checksum database verifies the pinned version)
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: ruff
+        run: pipx install ruff==0.17.8
+      - name: clang-tidy, cppcheck (scripts/c-check.sh)
+        run: sudo apt-get update && sudo apt-get install -y clang-tidy cppcheck python3-yaml
+      - name: ratchet, machete, typos, shellcheck, ruff, actionlint
+        working-directory: open-helixlt-firmware
+        env:
+          LINT_STRICT: '1'
+        run: scripts/lint.sh ratchet machete typos shell python actions c kani
+      - name: the kept scripts of the engine fuzzer
+        run: open-helixlt-firmware/scripts/engine-fuzz.sh
+      - name: the kept inputs of the fuzz targets
+        run: open-helixlt-firmware/scripts/fuzz.sh kept
+
+  coverage:
+    # weekly and by hand (ADR-FW-CI-MINUTES)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Line coverage per crate of host/ (cargo-llvm-cov): a report in the job summary, not a gate.
+    # dsp/ is not measured: its tests run the simulator, far too slow instrumented.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: llvm-tools-preview
+      - uses: ./open-helixlt-firmware/.github/actions/registers
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: open-helixlt-firmware/host -> target
+          key: coverage
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b   # v2
+        with:
+          tool: cargo-llvm-cov@0.9.2
+      - name: coverage
+        working-directory: open-helixlt-firmware
+        run: |
+          (cd host && cargo llvm-cov --workspace --summary-only) | tee -a "$GITHUB_WORKSPACE/coverage.txt"
+          { echo '```'; cat "$GITHUB_WORKSPACE/coverage.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        with:
+          name: coverage
+          path: coverage.txt
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b   # v2
+        with:
+          tool: cargo-deny@0.22.3
+      - name: advisories, licences, bans and sources (deny.toml; policy, host, host/fw, dsp)
+        working-directory: open-helixlt-firmware
+        env:
+          LINT_STRICT: '1'
+        run: scripts/lint.sh deny
+      - name: licences of every other workspace (any directory with a tracked Cargo.lock, e.g. fuzz/)
+        working-directory: open-helixlt-firmware
+        run: |
+          for l in $(git ls-files '*/Cargo.lock'); do
+            d=$(dirname "$l"); echo "== $d"
+            (cd "$d" && cargo deny check licenses)
+          done
+
+  dsp-images:
+    # Builds the DSP engine image with sharc-build, whose whole-image hardware-loop check
+    # (PGR 4-54..4-74) fails the job on any violation. The toolchain is checked out at the
+    # firmware's pinned commit (dsp/TOOLCHAIN_PIN, maintained with the DSP code).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: open-sharc-toolchain -> target
+      - name: Toolchain binaries at the pin
+        working-directory: open-sharc-toolchain
+        run: cargo build --release -p sharc-cc -p sharc-binutils
+      - name: Engine image (sharc-build, image loop check)
+        env:
+          SHARC_TOOLCHAIN_BIN: ${{ github.workspace }}/open-sharc-toolchain/target/release
+        run: sh open-helixlt-firmware/dsp/build.sh
+
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+          fetch-depth: 0   # enghealth check compares with the base revision of a pull request
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16   # v6
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Install engineering-model CLIs
+        run: |
+          for c in engdoc engview engtrace enghealth engquint; do
+            go install "github.com/labeth/engineering-model-go/cmd/$c@$EMG_COMMIT"
+          done
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          python3 -c 'import yaml' || python3 -m pip install --user --break-system-packages pyyaml
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961   # v5
+        # Apalache (quint verify) needs Java 21; verify mode runs weekly and on manual dispatch only
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Quint toolchain (the engine's pinned Quint 0.33.1 and Apalache 0.62.4)
+        run: |
+          git clone -q https://github.com/labeth/engineering-model-go emg
+          git -C emg checkout -q "$EMG_COMMIT"
+          emg/scripts/install-quint-toolchain.sh
+          echo "ENGMOD_QUINT=$PWD/emg/.engmod/tooling/quint/node_modules/.bin/quint" >> "$GITHUB_ENV"
+          echo "QUINT_HOME=$PWD/emg/.engmod/tooling/quint-home" >> "$GITHUB_ENV"
+      - name: Model workspace (the sibling models)
+        run: |
+          {
+            echo 'schemaVersion: 3'
+            echo 'replacements:'
+            for r in open-helixlt-sim open-sharc-toolchain open-helixlt-sdk open-helixlt-sounds open-helixlt-firmware; do
+              echo "- module: github.com/labeth/$r/model@v0"
+              echo "  path: ./$r/model"
+            done
+          } > engmod.work.yml
+      - name: Quint check of the behavior machines (scripts/quint.sh)
+        # the committed modules model/generated/quint must match the machines (drift fails) and every
+        # invariant must hold: run mode (quint run, bounded simulation) on each push, run and verify
+        # (Apalache, bounded model checking) weekly and on manual dispatch; the evidence
+        # model/test-results/quint-formal.json feeds the trace of the next step
+        working-directory: open-helixlt-firmware
+        env:
+          QUINT_MODE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'both' || 'run' }}
+          QUINT_CHECK_ARGS: --timeout 90m   # engquint's default overall limit is 30m
+        run: scripts/quint.sh check "$QUINT_MODE"
+      - name: Validate the model and render the documentation
+        working-directory: open-helixlt-firmware
+        run: ./model/generate.sh
+      # Code health at the model's tier (product): every finding not in the committed baseline is an error
+      # (ADR-FW-HEALTH-BASELINE); the baseline must be exactly the current debt, so it only shrinks.
+      - name: Code health scan
+        working-directory: open-helixlt-firmware
+        run: enghealth scan --model model/engmod.yml --fail-on-error
+      - name: Code health baseline is current
+        working-directory: open-helixlt-firmware
+        run: enghealth baseline write --model model/engmod.yml --check
+      - name: Code health of the change (no new or worsened finding, no unrecorded policy weakening)
+        if: github.event_name == 'pull_request'
+        working-directory: open-helixlt-firmware
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: enghealth check --model model/engmod.yml --base "origin/$BASE_REF"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        with:
+          name: model-docs
+          path: open-helixlt-firmware/model/generated/
+          if-no-files-found: error
+
+  kani:
+    # weekly and manual only (ADR-FW-CI-MINUTES): the Kani proofs of the host's protocol code
+    # (scripts/kani.sh); the committed record model/generated/kani/results.json must be this run's
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16   # v6
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Install Kani and engkani
+        run: |
+          cargo install --locked kani-verifier --version "$KANI_VERSION"
+          cargo kani setup
+          go install "github.com/labeth/engineering-model-go/cmd/engkani@$EMG_COMMIT"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Kani proofs and their record
+        working-directory: open-helixlt-firmware
+        run: scripts/kani.sh --check
+
+  memory-safety:
+    # weekly and by hand (ADR-FW-CI-MINUTES)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # sir-bounds (open-sharc-toolchain crates/sir-bounds) over the engine image's C, the SDK's
+    # DSP template and the sounds kernels' C: fails when a result differs from the accepted
+    # lists (dsp/tools/bounds/*.accepted, which may only shrink). docs/memory-safety.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-helixlt-firmware
+          persist-credentials: false
+      - uses: ./open-helixlt-firmware/.github/actions/neighbours
+        with:
+          toolchain-pin: dsp/tools/bounds/TOOLCHAIN_PIN
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: open-sharc-toolchain -> target
+      - name: sir-bounds at the pin
+        working-directory: open-sharc-toolchain
+        run: cargo build --release -p sir-bounds
+      - name: Bounds of every access (accepted lists only shrink)
+        env:
+          SIR_BOUNDS: ${{ github.workspace }}/open-sharc-toolchain/target/release/sir-bounds
+        run: sh open-helixlt-firmware/dsp/tools/bounds/check.sh
+      - name: Engine fuzzer (10 minutes, new scripts each time)
+        run: open-helixlt-firmware/scripts/engine-fuzz.sh 600 "$GITHUB_RUN_NUMBER"
+      - name: The engine fuzzer finds a fault that is put back
+        run: open-helixlt-firmware/scripts/engine-fuzz-selftest.sh
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: failure()
+        with:
+          name: engine-fuzz-script
+          path: engine-fuzz-*.txt
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.NIGHTLY }}
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b   # v2
+        with:
+          tool: cargo-fuzz@0.13.2
+      - name: Reports of a hostile DSP (10 minutes)
+        env:
+          FUZZ_TOOLCHAIN: ${{ env.NIGHTLY }}
+        run: open-helixlt-firmware/scripts/fuzz.sh 600
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: failure()
+        with:
+          name: fuzz-artifacts
+          path: open-helixlt-firmware/fuzz/artifacts/
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5
+        if: always()
+        with:
+          name: bounds-reports
+          path: open-helixlt-firmware/dsp/target/bounds/

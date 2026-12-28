@@ -1,0 +1,23 @@
+# DSP engine from record 2 (build with --dsp ENGINE.ldr): SPI boot of both DSPs, the
+# run-time links, HELLO from both, graph of the first preset. Slow: the DSP models run. The eMMC leaves out one
+# block in the middle of the engine's image: it is asked for again, or the unit would be without sound.
+#! needs dsp
+#! time 3s
+#! expect console "emmc access failed"
+#! expect console "dsp booted"
+#! expect console "dsp 1 hello"
+#! expect console "dsp 2 hello"
+#! expect !console "PANIC"
+# no invalid OHL frame from either DSP from link start on (DSP 2 used to send ~1.3 s of
+# invalid frames before the SDK's receiver was mended): any count other than 0 starts 1-9
+#! expect !console "invalid=1"
+#! expect !console "invalid=2"
+#! expect !console "invalid=3"
+#! expect !console "invalid=4"
+#! expect !console "invalid=5"
+#! expect !console "invalid=6"
+#! expect !console "invalid=7"
+#! expect !console "invalid=8"
+#! expect !console "invalid=9"
+0s     emmc fault silent 0x8027 1
+2.8s   screenshot booted.png

@@ -1,0 +1,5 @@
+# A window in which no feed is ever good, under WDPROTECT: the service widens it and stays. WINDOW too takes three cycles of the watchdog clock to act.
+#! time 8s
+#! args --chip-restarts 3 --chip-timing watchdog=all
+#! loader reg=0x40080004:0xB71B00,reg=0x40080018:0x80,reg=0x40080000:0x13,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! expect start service !start2 !fault

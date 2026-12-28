@@ -1,0 +1,8 @@
+# Our own image over record 0, then the reset that the computer asked for: the maker's firmware.
+#! time 9s
+#! args --chip-restarts 3
+#! writes 0
+#! expect start service usb start2 loaded vendor !service2 !fault
+1s     usb enumerate dev
++0     usb config 1
++10ms  rescue write 0 rescue.img session

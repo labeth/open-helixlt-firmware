@@ -1,0 +1,59 @@
+# The card fails while the computer uses the drive. An error that passes is not seen by the computer; one that
+# stays is reported for the command that met it, and the next command works. (The drive's sector 0x40000 is the
+# card's 0x262800; `fault KIND SECTOR TIMES`: the firmware tries an access twice.)
+#! time 9s
+#! args --no-dsp
+#! expect same once once-back
+#! expect same last last-back
+#! expect same last last-again
+#! expect same busy busy-back
+#! expect same after after-back
+#! expect same after after-reset
+#! expect file once.csw 55534253010000000000000000
+#! expect file last.csw 55534253010000000000000000
+#! expect file busy.csw 55534253010000000000000000
+#! expect file middle.csw 555342530100000000c0000001
+#! expect file end.csw 55534253010000000040000001
+#! expect file lost.csw 55534253010000000040000001
+#! expect file bad.csw 55534253010000000040000001
+#! expect file after.csw 55534253010000000000000000
+#! expect console "emmc access failed"
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor drive drive
+3.0s   usb enumerate usb-msc.txt
++0     usb config 1
+# passing: a refused program, a bad block in the middle and in the last block, a disturbed answer
++0     emmc fault program 0x262805
++0     drive write 0x40000 16384 once
++0     emmc fault read-crc 0x262807
++0     drive read 0x40000 16384 once-back
++0     emmc fault write-crc 0x26291f
++0     drive write 0x40100 16384 last
++0     emmc fault read-crc 0x26291f
++0     drive read 0x40100 16384 last-back
++0     emmc fault answer 0x262900
++0     drive read 0x40100 16384 last-again
+# the card stays busy for longer than a write may take, and works again
++0     emmc fault busy 0x262a1f 600
++0     drive write 0x40200 16384 busy
++0     drive read 0x40200 16384 busy-back
+# lasting, in the second of four pieces: the computer still sends, so the endpoint stalls
++0     emmc fault write-crc 0x262b20 2
++0     drive write 0x40300 65536 middle
++0     drive release out
+# lasting, in the last piece, and one that the card reports only afterwards
++0     emmc fault write-crc 0x262b7f 2
++0     drive write 0x40340 32768 end
++0     emmc fault program 0x262c00 2
++0     drive write 0x40400 16384 lost
+# a read that fails twice stalls, too
++0     emmc fault read-crc 0x262800 2
++0     drive read 0x40000 16384 bad
++0     drive release in bad
+# and then all is well, also after the computer has reset the drive
++0     drive write 0x40500 32768 after
++0     drive read 0x40500 32768 after-back
++0     drive reset
++0     drive read 0x40500 32768 after-reset

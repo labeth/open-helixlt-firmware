@@ -1,0 +1,20 @@
+# The sequencer runs and the metronome is off (with --dsp): a new graph does not click (REQ-FW-400).
+# Controller 71 on the control channel chooses the sequencer's footswitches, the eleventh starts it.
+# The hook at 1 s is only in the simulator's build: full level and a volume of 0 dB, so that a
+# click is not hidden by the low level of a new unit.
+#! needs dsp
+#! time 4s
+#! args --dai-out dsp2:P18=out.wav
+#! expect console "dsp 1 hello, self-test 0x0"
+#! expect console "dsp 2 hello, self-test 0x0"
+#! expect midi-out fa
+# the recording has begun before the sequencer is started
+#! expect wav-lasts out.wav 2.4
+#! expect !wav out.wav 0.0001
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.5s   midi bf 47 04
+1.6s   fs 11 press
++0.1s  fs 11 release

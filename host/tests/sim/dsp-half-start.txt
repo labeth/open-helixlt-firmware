@@ -1,0 +1,17 @@
+# DSP 1 starts and DSP 2 does not, at each of the three attempts: it gets half an engine (a hook of the
+# simulator's build: CC 115 on channel 16). The one that runs must not play alone: the output stays silent,
+# the unit says that there is no audio, and its main loop goes on.
+#! needs dsp
+#! time 11s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "test: DSP 2 gets half an engine from now on: 1"
+#! expect console "dsp boot failed (attempt 3 of 3)"
+#! expect console "running without audio"
+#! expect !console "dsp booted"
+#! expect !console "PANIC"
+#! stays-off dsp2
+# while nothing plays the unit tells its longest pass every 5 s, here at about 5.4 and 10.4 s: the mark lies between them
+#! expect passes 0 8 1000000
+# after the first pass takes MIDI (0.48 s) and before DSP 2 gets its image (about 0.9 s)
+0.6s   midi bf 73 01
+8.9s   screenshot end.png

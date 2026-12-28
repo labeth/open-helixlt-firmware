@@ -1,0 +1,15 @@
+# Update mode: the cable is pulled while the answer to the last request of a session waits. The unit
+# still resets, as the session has asked.
+#! time 4s
+#! args --no-dsp
+#! allow-stop
+#! expect sim "host m4 stopped: ResetRequested"
+#! expect console "update mode (Forced)"
+#! expect console "update: session ended, reset"
+#! expect !console "reset by watchdog"
+#! expect !console "PANIC"
+0s     fs 6 press
+0s     fs 12 press
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     update pull 10 p10

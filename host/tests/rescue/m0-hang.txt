@@ -1,0 +1,6 @@
+# The M0 hangs: the exit to the maker's firmware.
+#! time 9s
+#! args --chip-restarts 3
+#! injected 1
+#! expect start service start2 loaded vendor !service2 !fault
+2s     core m0 hang

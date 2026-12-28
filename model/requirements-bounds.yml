@@ -1,0 +1,83 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-230
+  title: Memory of the engine under damaged input
+  text: "If malformed input arrives at the DSP, then the firmware shall access no memory outside the objects of the engine."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23. It is about what the engine does with the input. The code of a module that passes the checks is not covered: it can write anywhere (docs/memory-safety.md, "Modules from strangers").'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: "scripts/engine-fuzz.sh runs the C code of the loader, the resource store, the graph and the host link under AddressSanitizer and UndefinedBehaviorSanitizer with changed images, messages and frames whose checksums are right, and stops at the first fault; every script that found one runs again with each push. dsp/tools/bounds/check.sh fails on an access that is neither proven nor in the accepted list."
+- id: REQ-FW-231
+  title: Unit works on after hostile reports
+  text: "If a hostile report arrives from a DSP, then the firmware shall still load the next preset that the user chooses."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23. Run in the simulator with the whole unit: DSPs whose message never arrives (host/tests/sim/dsp-long-message.txt) and DSPs without reports (dsp-no-reports.txt) start again and the preset plays. Open: both runs were made before the DSPs started within the main loop.'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "fuzz/fuzz_targets/reports.rs gives the application changed sequences of reports, with pages drawn and the editor served between them. It fails on a panic, when more than 8192 messages wait for the DSPs, on a damaged frame for the editor, a meter that is not a number or a damaged MIDI message, and when no preset loads after both DSPs have been started again. The inputs in fuzz/seeds/reports (late-meters, old-faults) run with each push."
+- id: REQ-FW-232
+  title: User files safe from a DSP
+  text: "If a hostile report arrives from a DSP, then the firmware shall write no preset, sound or library file because of it."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23. The settings are written, for a sound that is held back is kept there.'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: security
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "fuzz/fuzz_targets/reports.rs compares the drive before and after, and fails when anything but the settings is written to the storage. The inputs in fuzz/seeds/reports (late-meters, old-faults) run with each push."
+- id: REQ-FW-475
+  title: Room for mends of the engine
+  text: "When an engine image is built, the firmware shall leave at least 1 000 instructions of the engine's program memory free."
+  notes: 'AI approved: claude-opus-5-6 2026-12-25. Why 1 000: the checks of the module loader took 650 instructions, the guards of the tempo, the looper and the amp tables 406, and the check of the tuner beside a second string 360. So one such change, the largest included, finds room before anything has to move. The program memory is the region CODE2 (dsp/board/engine21469.mem).'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: constraint
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "scripts/test_room_check.py: a linker map with 1 000 free instructions passes and one with 999 is refused with both numbers; a map without the region's line, an empty one and one in another form are refused; dsp/build.sh calls the check with 1 000."
+- id: REQ-FW-473
+  title: No note that only two strings have in common
+  text: "If the input lacks the frequency found, then the firmware shall report no note of the tuner."
+  notes: 'It is lacking when neither the frequency itself nor both its second and its third harmonic nor three in a row up to the seventh sound in the input, nor, under 40 Hz, its second harmonic with a trace of the frequency itself. Two strings that ring together repeat with a period that they have in common: a tone below both, which nobody plays. One harmonic alone is not enough, for it may be one of the strings; both together are, and so are three in a row, for some strings hardly have a fundamental. Two strings a fifth apart have both (docs/tuner-two-strings.md). A string struck more softly than one that rings on is hardly ever named, with or without this check. The limit of a third for the new string was set after the measurement: at first it was 40 %, taken from another set of cases, which no tuner had ever reached in these; they have 37.7 % without the check and 35.7 % with it, and 1 second report that agrees on a foreign note instead of 1323 (calculated strings, not recordings). AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-TUNER
+  verificationMethods:
+  - test
+  verificationCriteria: "Of the seven open strings from the low B of a bass on, each struck beside one of its neighbours or theirs that rings, louder, as loud and softer, under 4 % of the reports are a second one that agrees on a foreign note, and over a third name the new string. A low string whose fundamental has a hundredth of the power is named, and so are a bright one and the low B of a bass."
+- id: REQ-FW-239
+  title: Limit for the set-up of a sound
+  text: "If the set-up of a sound takes longer than 0.5 s, then the firmware shall start the graph with this sound bypassed and report the sound."
+  notes: 'Without a limit one faulty sound holds every later message of its DSP. Decided in ADR-FW-SET-UP-LIMIT. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests modules, a_sound_that_never_gets_ready_is_bypassed; dsp/renders/link_check.sh, faulty_build: on the engine image the graph goes live, the sound is reported and the message behind the graph is answered."

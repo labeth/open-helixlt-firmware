@@ -1,0 +1,5 @@
+# build output (scripts/c-check.sh at the root, cargo in each workspace)
+target/
+# engineering-model tool caches (enghealth)
+.engmod/
+__pycache__/

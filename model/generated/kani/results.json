@@ -1,0 +1,87 @@
+{
+  "schema": "engmod-kani-results/1",
+  "kaniVersion": "0.68.0",
+  "cbmcVersion": "6.11.0",
+  "harnesses": [
+    {
+      "crate": "ohfw-proto",
+      "crateDir": "../host/crates/ohfw-proto",
+      "harness": "kani_proofs::build_writes_nothing_past_a_short_buffer",
+      "file": "../host/crates/ohfw-proto/src/kani_proofs.rs",
+      "line": 78,
+      "verdict": "successful",
+      "checks": 117,
+      "failedChecks": 0,
+      "unreachableChecks": 4,
+      "covers": {
+        "total": 2,
+        "satisfied": 2,
+        "unsatisfiable": 0,
+        "unreachable": 0
+      },
+      "unwind": 25,
+      "unwindSource": "attribute",
+      "sourceSha256": "a180d9c215dfe5b7ce0dbd58cd9e7c991a5fb27625d793b563e33350953b393f"
+    },
+    {
+      "crate": "ohfw-proto",
+      "crateDir": "../host/crates/ohfw-proto",
+      "harness": "kani_proofs::parse_accepts_only_frames_that_hold_their_payload",
+      "file": "../host/crates/ohfw-proto/src/kani_proofs.rs",
+      "line": 26,
+      "verdict": "successful",
+      "checks": 302,
+      "failedChecks": 0,
+      "unreachableChecks": 1,
+      "covers": {
+        "total": 3,
+        "satisfied": 3,
+        "unsatisfiable": 0,
+        "unreachable": 0
+      },
+      "unwind": 25,
+      "unwindSource": "attribute",
+      "sourceSha256": "a180d9c215dfe5b7ce0dbd58cd9e7c991a5fb27625d793b563e33350953b393f"
+    },
+    {
+      "crate": "ohfw-proto",
+      "crateDir": "../host/crates/ohfw-proto",
+      "harness": "kani_proofs::parse_reads_back_what_build_writes",
+      "file": "../host/crates/ohfw-proto/src/kani_proofs.rs",
+      "line": 54,
+      "verdict": "successful",
+      "checks": 265,
+      "failedChecks": 0,
+      "unreachableChecks": 4,
+      "covers": {
+        "total": 1,
+        "satisfied": 1,
+        "unsatisfiable": 0,
+        "unreachable": 0
+      },
+      "unwind": 25,
+      "unwindSource": "attribute",
+      "sourceSha256": "a180d9c215dfe5b7ce0dbd58cd9e7c991a5fb27625d793b563e33350953b393f"
+    },
+    {
+      "crate": "ohfw-proto",
+      "crateDir": "../host/crates/ohfw-proto",
+      "harness": "kani_proofs::payload_reader_never_reads_past_the_payload",
+      "file": "../host/crates/ohfw-proto/src/kani_proofs.rs",
+      "line": 105,
+      "verdict": "successful",
+      "checks": 304,
+      "failedChecks": 0,
+      "unreachableChecks": 9,
+      "covers": {
+        "total": 2,
+        "satisfied": 2,
+        "unsatisfiable": 0,
+        "unreachable": 0
+      },
+      "unwind": 7,
+      "unwindSource": "attribute",
+      "sourceSha256": "a180d9c215dfe5b7ce0dbd58cd9e7c991a5fb27625d793b563e33350953b393f"
+    }
+  ]
+}

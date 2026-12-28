@@ -1,0 +1,12 @@
+[package]
+name = "ohfw-store"
+description = "Firmware storage on the eMMC windows: slot store with two CRC-checked copies per slot, backup/restore, and the USB-drive region claim with its FAT32 format"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+ohfw-proto = { path = "../ohfw-proto" }
+
+[lints]
+workspace = true

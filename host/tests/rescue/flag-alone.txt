@@ -1,0 +1,6 @@
+# The reset clears the SRAM: the watchdog's flag alone leads to the maker's firmware.
+#! time 4s
+#! args --chip-restarts 3 --reset-loses local-sram
+#! injected 1
+#! expect start service fault start2 loaded vendor !service2
+2s     core m4 hardfault

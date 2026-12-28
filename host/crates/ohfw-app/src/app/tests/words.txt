@@ -1,0 +1,1096 @@
+= 01-home
++001 | Wide Lead | • | 120.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | >{<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Green Drive | .Drive | .Output | −60.0 | .Main  1 / 2
+Drive | .Tone | .Level | .Clipping | .Voice | .Boost
+66 | (0-66) | 1.25 | (0-50) | −3.5 | (70-77) | {Soft} | {Classic}
+~% | ~kHz | ~dB
+On
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 02-home-bypassed
++001 | Wide Lead | • | 120.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Stereo Chorus | .Bypassed
+.Rate | .Sync | .Depth | .Mix
+.0.80 | (0-52) | [.Off] | .50 | (0-50) | .50 | (0-50)
+~Hz | ~% | ~%
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 03-home-keys
++001 | Wide Lead | • | 120.0 | ~BPM
+.Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+Keys | >{<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Electric Piano | .Keys
+.Tine | .Bark | .Decay | .Tremolo | .Rate | .Level
+50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 5.2 | (0-74)
+~% | ~% | ~% | ~% | ~Hz
+0.0 | ~dB
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 04-home-free
++001 | Wide Lead | • | 120.0 | ~BPM
+.Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+Keys | {<keys>} | {<delay>} | >[<plus>]
+.Drums | {<drums>} | #<plus>
+Add a sound
+.Push the joystick to choose one
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 05-sound
+IR Cabinet
+{<cab>} | {On}
+.Cab
+.Cabinet
+.Response | .Low Cut | .High Cut | .Mix | .Level
+~<cab>
+~Nothing | 80 | 8.00 | 50 | 0.0
+(0-43) | (0-69) | (0-50) | (50-50)
+~chosen | ~Hz | ~kHz | ~% | ~dB
+~Push to choose
+= 05-sound-item
+IR Cabinet
+{<cab>} | {On}
+.Cab
+.Cabinet
+Response | .Low Cut | .High Cut | .Mix | .Level
+#<cab>
+Bright | 80 | 8.00 | 50 | 0.0
+(0-43) | (0-69) | (0-50) | (50-50)
+2x12 | ~Hz | ~kHz | ~% | ~dB
+.11 ms
+~Push to choose
+.The cabinet's impulse response
+= 05-sound-mono
+Stereo Chorus
+[.<modulation>] | .Bypassed
+.Modulation
+.Main
+.Rate | .Sync | .Depth | .Mix
+.0.80 | (0-52) | .50 | (0-50) | .50 | (0-50)
+~Hz | [Off] | ~% | ~%
+.1/16T
+~1/32.
+.Mixes stereo to mono. A stereo effect stays stereo after it.
+= 06-picker
+Add a sound | 120.0 | ~BPM
+[All] | #<drive> | #<amp> | #<cab> | #<dynamics> | #<modulation> | #<delay> | #<reverb> | #<midi>
+[4x12 Closed]
+{<cab>} | [16 %]
+[.Cab]
+British Lead 50
+{<amp>} | 16 %
+.Amp
+Green Drive
+{<drive>} | 4.1 %
+.Drive
+Guitar to MIDI
+{<midi>} | 13 %
+.MIDI Source
+IR Cabinet
+{<cab>} | 8.9 %
+.Cab
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 07-picker-class
+Add a sound | 120.0 | ~BPM
+.All | #<drive> | [<amp>] | [Amp] | #<cab> | #<dynamics> | #<modulation> | #<delay> | #<reverb> | #<midi>
+[British Lead 50]
+{<amp>} | [16 %]
+[.Amp]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 08-actions
+Green Drive | 120.0 | ~BPM
+Add a sound after it
+[Replace it]
+Ready-made settings
+Footswitch
+Pedal 1 moves Drive
+Pedal 2 moves Drive
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 09-assign
+Footswitch | 120.0 | ~BPM
+Footswitch 1
+.Guitar to MIDI
+[Footswitch 2]
+[.Noise Gate]
+Footswitch 3
++<check>
+.Green Drive
+Footswitch 4
+.British Lead 50
+Footswitch 5
+.IR Cabinet
+Footswitch 7
+.Stereo Chorus
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 10-presets
+Presets | 120.0 | ~BPM
+First Preset | 001 | +<check>
+[Empty] | [002]
+Empty | 003
+Empty | 004
+Empty | 005
+Empty | 006
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 11-library
+Library | 120.0 | ~BPM
+4x12 Closed
+{<cab>} | 16 %
+.Cab
+[Bright 2x12]
+[<mic>]
+[.Impulse response, 11 ms]
+British Lead 50
+{<amp>} | 16 %
+.Amp
+Electric Piano
+{<keys>} | 10 %
+.Keys
+Green Drive
+{<drive>} | 4.1 %
+.Drive
+Guitar to MIDI
+{<midi>} | 13 %
+.MIDI Source
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 12-menu
+Menu | 120.0 | ~BPM
+Volume
+[<mixer>] | 0 dB
+.Of everything the unit gives out
+[Presets]
+[<preset>]
+[.Load another preset]
+Songs
+[<song>]
+.Presets in the order of a song
+Snapshots
+[<snapshot>]
+.Variations of this preset
+Mixer
+[<mixer>]
+.Level and pan of guitar, keys and drums
+Keys
+[<keys>]
+.Octave, velocity and bend of the keys
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 13-settings
+Settings | 120.0 | ~BPM
+Velocity curve
+Linear
+.For new notes from MIDI
+[Display brightness] | [100 %]
+Headphones
+Off
+.Not yet measured on a real unit
+S/PDIF
+Off
+.Not yet measured on a real unit
+USB audio
+Off
+.Not yet measured on a real unit
+Pedals
+.Find them; what is in the EXT AMP jack
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 14-midi
+MIDI | 120.0 | ~BPM
+Control channel
+16
+.Program changes and controllers
+[Keys channel]
+[All]
+[.Plays the keys]
+Drum channel
+10
+.Plays the drums
+Program change in
+On
+.Loads presets
+Clock in
+Off
+.Follow the tempo of MIDI clock
+Clock out
+On
+.Send MIDI clock, start and stop
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 15-snapshots
+Snapshots | 120.0 | ~BPM
+Snapshot 1 | +<check>
+[Snapshot 2]
+Snapshot 3
+Snapshot 4
+Snapshot 5
+Snapshot 6
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 16-item
+Library | 120.0 | ~BPM
+[Green Drive]
+[4 KB]
+[.Drive]
+Signature
+.Not signed
+Used by
+.Wide Lead
+Delete
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 08-actions-end
+Green Drive | 120.0 | ~BPM
+Footswitch
+Pedal 1 moves Drive
+Pedal 2 moves Drive
+Move left
+Move right
+[Remove]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 12-menu-end
+Menu | 120.0 | ~BPM
+Tempo
+[<tempo>]
+.Tempo and metronome
+Looper
+[<looper>]
+.Record and overdub
+Library
+[<library>]
+.Sounds, impulse responses and models
+MIDI
+[<midi>]
+.Channels, clock and thru
+Settings
+[<settings>]
+.Pedals, display, backup
+[USB Drive]
+[<usb>]
+[.Copy files from a computer]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 14-midi-end
+MIDI | 120.0 | ~BPM
+Program change in
+On
+.Loads presets
+Clock in
+Off
+.Follow the tempo of MIDI clock
+Clock out
+On
+.Send MIDI clock, start and stop
+DIN thru
+Off
+.DIN in to DIN out
+DIN to USB
+On
+.DIN in to the computer
+[USB to DIN]
+[On]
+[.From the computer to DIN out]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 20-tuner-nothing
+Tuner | 120.0 | ~BPM
+.Play a string
+~Damp the other strings
+~The output is silent. Any footswitch leaves the tuner.
+= 20-tuner
+Tuner | 120.0 | ~BPM
+.109.2 Hz
+A
+.2
+Too low
+~The output is silent. Any footswitch leaves the tuner.
+= 21-tuner-in-tune
+Tuner | 120.0 | ~BPM
+.185.1 Hz
++<sharp>
++F
+.3
++In tune
+•
+~The output is silent. Any footswitch leaves the tuner.
+= 21-tuner-fades
+Tuner | 120.0 | ~BPM
+~<sharp>
+~F
+.3
+~The output is silent. Any footswitch leaves the tuner.
+= 22-mixer
+Mixer | 120.0 | ~BPM
+.Guitar | Keys | .Drums | .Guitar pan | .Keys pan | .Drums pan
+0.0 | (83-83) | −5.0 | (76-83) | 0.0 | (83-83) | (50-50) | 0 | (50-50) | 0 | (50-50) | 0
+~dB | ~dB | ~dB
+{<mute>} | {Muted}
+.Push the knob to mute the part
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 23-sequencer
+Drum Sequencer | .Pattern 1 repeats | 120.0 | ~BPM
+Kick
+~Snare
+~Closed Hat
+~Open Hat
+~Low Tom
+~High Tom
+~Clap
+~Rim
+.Tempo | .Swing | .Pattern | .Steps | .Lane | .Lane note
+120 | (0-33) | 0 | (0-0) | (0-0) | 1 | (0-48) | 16 | (0-0) | 1 | (0-28) | 36
+~BPM | ~%
+*Step 1 | .Step 2 | .Step 3 | .Step 4 | *Kick | *Sequencer
+.Step 5 | *Step 6 | .Step 7 | .Step 8 | *Stop | *Tap
+= 24-looper-empty
+Looper | 120.0 | ~BPM
+.<looper> | .Empty
+~Hold FS6 for the looper on the footswitches
+.Record | .Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 24-looper
+Looper | 120.0 | ~BPM
+!<record> | !Overdubbing
+2.4 / 7.5 s
+~Hold FS6 for the looper on the footswitches
+*Record | *Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 25-tempo
+Tempo | 121.0 | ~BPM
+Tempo | .Metronome | .Click level
+121 | (0-34) | 70 | (0-70)
+~BPM | ~%
+~Off
+.FS12 taps the tempo
+*Record | *Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 26-route
+Guitar to MIDI | 121.0 | ~BPM
+Guitar plays | .MIDI out
+.Nothing
+{Keys} | {Off}
+.Drums | .1
+~2
+.The part that plays the notes of the guitar. Needs a MIDI source in the guitar's row.
+*Record | *Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 27-keys
+Keys | 121.0 | ~BPM
+Octave | .Velocity | .Bend range
+(50-67) | 1 | 2 | (0-4)
+{Linear} | ~st
+.Soft
+~Hard
+*Record | *Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 28-drive
+USB Drive | 121.0 | ~BPM
+<usb>
+Copy files from a computer
+.Push the joystick: the unit appears as a drive with SOUNDS, IRS and MODELS.
+*Record | *Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 30-home-trouble
++001 | Wide Lead | • | 121.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | {<drive>} | >!<missing> | {<cab>} | [.<modulation>] | !<warning> | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums
+{<drums>} | #<plus>
+!Muted
+lead50
+.Not in the library
+[Large Hall took too long: bypassed]
+*Guitar to MI… | *Noise Gate | *Green Drive | .lead50 | *IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | *Tape Echo | *Tap
+= 31-missing
+Sound | 121.0 | ~BPM
+!<missing>
+lead50
+.Not in the library
+~Its settings are kept. ACTION shows what can be done.
+*Guitar to MI… | *Noise Gate | *Green Drive | .lead50 | *IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | *Tape Echo | *Tap
+= 32-picker-unit
+Add a sound | 121.0 | ~BPM
+[All] | #<keys>
+[Concert Grand]
+{<keys>} | [Whole unit]
+[.Keys, version 1.0.0]
+Electric Piano
+{<keys>} | 10 %
+.Keys, version 1.0.0
+*Guitar to MI… | *Noise Gate | *Green Drive | .lead50 | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 33-refused
++001 | Wide Lead | • | 121.0 | ~BPM
+.Guitar | {<midi>} | {<dynamics>} | {<drive>} | !<missing> | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+Keys | >{<keys>} | {<delay>} | #<plus>
+.Drums
+{<drums>} | #<plus>
+!Muted
+Electric Piano | .Keys
+.Tine | .Bark | .Decay | .Tremolo | .Rate | .Level
+50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 5.2 | (0-74)
+~% | ~% | ~% | [Concert Grand uses the whole unit: remove the other sounds] | ~% | ~Hz
+0.0 | ~dB
+*Guitar to MI… | *Noise Gate | *Green Drive | .lead50 | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 02-home-limited
++001 | Wide Lead | • | !LIMIT | 120.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[!LIMIT] | [mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+British Lead 50 | .Drives the output into its limit | .Channel  1 / 2
+.Gain | .Bass | .Middle | .Treble | .Presence | .Master
+(0-64) | 6.4 | (0-45) | 4.5 | (0-70) | 7.0 | (0-55) | 5.5 | (0-50) | 5.0 | (0-42) | 4.2
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 40-1
+Noise Gate | .Gain | −60.0
+{<dynamics>} | {On}
+.Dynamics
+.Main
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+= 41-1
+Green Drive | .Output | −60.0
+{<drive>} | {On}
+.Drive
+Main | ~Mix | ~1 / 2
+.Drive | .Tone | .Level | .Clipping | .Voice | .Boost
+• | [Classic]
+62 | (0-62) | 1.25 | (0-50) | −3.5 | (70-77)
+~% | ~kHz | ~dB | {Soft} | .Open
+.Hard | .Tight
+~Germanium
+On
+= 41-2
+Green Drive | .Output | −60.0
+{<drive>} | {On}
+.Drive
+~Main | Mix | ~2 / 2
+.Dry | .Bias | .Kick | .Stages
+(32-50) | −0.35 | 2
+50 | ~% | ~Push
+= 42-1
+British Lead 50
+{<amp>} | {On}
+.Amp
+Channel | ~Power | ~1 / 2
+.Gain | .Bass | .Middle | .Treble | .Presence | .Master
+(0-64) | 6.4 | (0-45) | 4.5 | (0-70) | 7.0 | (0-55) | 5.5 | (0-50) | 5.0 | (0-42) | 4.2
+= 42-2
+British Lead 50
+{<amp>} | {On}
+.Amp
+~Channel | Power | ~2 / 2
+.Sag | .Bias | .Bright
+50 | (0-50) | 50 | (0-50)
+~% | ~%
+~Off
+= 43-1
+4x12 Closed
+{<cab>} | {On}
+.Cab
+.Microphone
+.Mic | .Position | .Distance | .Low Cut | .High Cut | .Level
+4.0 | (0-10) | 80 | (0-43) | 8.00 | (0-69) | 0.0 | (50-50)
+{Dynamic} | ~cm | ~Hz | ~kHz | ~dB
+.Ribbon
+~Condenser
+50 | ~%
+= 44-1
+IR Cabinet
+{<cab>} | {On}
+.Cab
+.Cabinet
+.Response | .Low Cut | .High Cut | .Mix | .Level
+~<cab>
+~Nothing | 80 | 8.00 | 50 | 0.0
+(0-43) | (0-69) | (0-50) | (50-50)
+~chosen | ~Hz | ~kHz | ~% | ~dB
+~Push to choose
+= 45-1
+Stereo Chorus
+{<modulation>} | {On}
+.Modulation
+.Main
+.Rate | .Sync | .Depth | .Mix
+0.80 | (0-52) | 50 | (0-50) | 50 | (0-50)
+~Hz | {Off} | ~% | ~%
+.1/16T
+~1/32.
+= 46-1
+Tape Echo
+{<delay>} | {On}
+.Delay
+Echo | ~Tape | ~1 / 2
+.Time | .Sync | .Feedback | .Mix | .Wow | .Spread
+375 | (0-64) | 38 | (0-35) | 28 | (0-28) | 20 | (0-20) | 30 | (50-65)
+~ms | {Off} | ~% | ~% | ~% | ~%
+.1/16T
+~1/32.
+= 46-2
+Tape Echo
+{<delay>} | {On}
+.Delay
+~Echo | Tape | ~2 / 2
+.Age | .Hold
+50 | (0-50)
+~%
+~Push
+= 47-1
+Large Hall
+{<reverb>} | {On}
+.Reverb
+.Main
+.Decay | .Pre-delay | .Mix | .Damping | .Size | .Freeze
+3.2 | (0-60) | 24 | (0-12) | 25 | (0-25) | 6.20 | (0-73)
+~s | ~ms | ~% | ~kHz
+50 | ~% | ~Push
+= 48-1
+Guitar to MIDI | .Input | −60.0
+{<midi>} | {On}
+.MIDI Source
+.Tracking
+.Sensitivity | .Mode | .Lowest | .Bend
+50 | (0-50) | • | [Single] | 40
+~%
+.Chords
+On
+= 49-1
+Electric Piano
+{<keys>} | {On}
+.Keys
+.Tone
+.Tine | .Bark | .Decay | .Tremolo | .Rate | .Level
+50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 50 | (0-50) | 5.2 | (0-74)
+~% | ~% | ~% | ~% | ~Hz
+0.0 | ~dB
+= 50-1
+Studio Kit
+{<drums>} | {On}
+.Drums
+.Levels
+.Kick | .Snare | .Hats | .Toms | .Room | .Tune
+0 | (50-50)
+~st
+0.0 | ~dB | 0.0 | ~dB | −4.0 | ~dB | 0.0 | ~dB | 50 | ~%
+= 17-input
+British Lead 50 | 120.0 | ~BPM
+Add a sound after it
+Replace it
+Ready-made settings
+[Input: Stereo (runs twice)]
+[.Mono: 26 % less of a processor]
+Footswitch
+Pedal 1 moves Gain
+*Stereo Chor… | *British Lead… | *Stomp
+*Tap
+= 18-input-refused
+British Lead 50 | 120.0 | ~BPM
+Add a sound after it
+Replace it
+Ready-made settings
+[Input: Mono]
+[.Stereo (runs twice): 63 % more of a processor]
+Footswitch
+Pedal 1 moves Gain | [Too much processor time (128 %): set British Lead 50's input to Mono]
+*Stereo Chor… | *British Lead… | *Stomp
+*Tap
+= 19-long-message
+British Lead 50 | 120.0 | ~BPM
+Add a sound after it
+Replace it
+Ready-made settings
+[Input: Mono]
+[.Stereo (runs twice): 63 % more of a processor]
+Footswitch
+[Too much processor time (112 %):]
+Pedal 1 moves Gain | [move Wide Stereo Chorus 1980 behind Small Bass Amplifier]
+*Stereo Chor… | *British Lead… | *Stomp
+*Tap
+= 19-silenced
+British Lead 50 | 120.0 | ~BPM
+Add a sound after it
+Replace it
+Ready-made settings
+[Input: Mono]
+[.Stereo (runs twice): 63 % more of a processor]
+Footswitch
+Pedal 1 moves Gain | [The outputs are silent, a sound was too loud: choose a preset]
+*Stereo Chor… | *British Lead… | *Stomp
+*Tap
+= 34-unfinished
+Guitar to MIDI | .Input | −60.0
+{<midi>} | {On}
+.MIDI Source | !<lab> | !unfinished
+.Tracking
+.Sensitivity | .Mode | .Lowest | .Bend
+50 | (0-50) | • | [Single] | 40
+~%
+.Chords
+On
+= 35-unfinished-picker
+Add a sound | 120.0 | ~BPM
+[All] | #<midi>
+[Guitar to MIDI]
+{<midi>} | [13 %]
+[.MIDI Source, unfinished]
+*Guitar to MI… | *Stomp
+*Tap
+= 60-items
+Choose | 120.0 | ~BPM
+[Bright 2x12]
+[.11 ms]
+Warm 1x15
+.43 ms
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 61-sound-presets
+Ready-made settings | 120.0 | ~BPM
+[Loud]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 62-delete
+Delete? | 120.0 | ~BPM
+[Keep it]
+Delete it
+.1 preset will miss it
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 63-restore
+Restore the backup? | 120.0 | ~BPM
+[Keep everything]
+Restore it
+.The backup replaces all presets; changes that are not saved are lost
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 63-write-backup
+Write a backup? | 120.0 | ~BPM
+[Keep everything]
+Write it anyway
+.Presets on the unit: 1. In the backup that it replaces: 0
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 64-reset
+Reset? | 120.0 | ~BPM
+[Keep everything]
+Delete them
+.All presets, songs and settings
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 65-songs
+Songs | 120.0 | ~BPM
+[First Song]
+[120 BPM]
+[.3 steps]
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 66-song
+Songs | 120.0 | ~BPM
+[Verse]
+[001]
+[.First Preset]
+Chorus
+001 | +<check>
+.First Preset
+Solo
+001
+.First Preset
+Leave the song
+.Verse | *Chorus | .Solo | *Preset
+*Tap
+= 67-offer-backup
+Restore the backup? | 120.0 | ~BPM
+[Restore it]
+[.The unit has no presets, but a backup]
+Start as a new unit
+.The backup stays
+*Stomp
+*Tap
+= 68-nothing-stored
++001 | New Preset | !Nothing is stored | 120.0 | ~BPM
+Guitar | >[<plus>]
+.Keys | #<plus>
+.Drums | #<plus>
+Add a sound
+.Push the joystick to choose one
+[The unit cannot use its memory: nothing is stored]
+*Stomp
+*Tap
+= 70-snapshots
++010 | Wide Lead | • | .S3 | 120.0 | ~BPM
+Guitar | {<midi>} | >{<dynamics>} | {<drive>} | {<amp>} | {<cab>} | {<modulation>} | {<reverb>} | #<plus>
+[mono]
+.Keys
+{<keys>} | {<delay>} | #<plus>
+!Muted
+.Drums | {<drums>} | #<plus>
+Noise Gate | .Dynamics | .Gain | −60.0
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+.Snapshot 1 | .Snapshot 2 | *Snapshot 3 | .Snapshot 4 | .Snapshot 5 | *Snapshot
+.Snapshot 6 | .Snapshot 7 | .Snapshot 8 | *Tap
+= 71-presets
++010 | Wide Lead | • | .S3 | 120.0 | ~BPM
+Guitar | {<midi>} | >{<dynamics>} | {<drive>} | {<amp>} | {<cab>} | {<modulation>} | {<reverb>} | #<plus>
+[mono]
+.Keys
+{<keys>} | {<delay>} | #<plus>
+!Muted
+.Drums | {<drums>} | #<plus>
+Noise Gate | .Dynamics | .Gain | −60.0
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+.Bank up | .009  | *010 Wide Le… | .011  | .012  | *Preset
+.Bank down | .013  | .014  | .015  | .016  | *Tap
+= 72-looper
++010 | Wide Lead | • | .S3 | 120.0 | ~BPM
+Guitar | {<midi>} | >{<dynamics>} | {<drive>} | {<amp>} | {<cab>} | {<modulation>} | {<reverb>} | #<plus>
+[mono]
+.Keys
+{<keys>} | {<delay>} | #<plus>
+!Muted
+.Drums | {<drums>} | #<plus>
+Noise Gate | .Dynamics | .Gain | −60.0
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+.Record | .Play | .Once | .Undo | .Reverse | *Looper
+.Half | .Clear | *Tap
+= 73-steps
++010 | Wide Lead | • | .S3 | 120.0 | ~BPM
+Guitar | {<midi>} | >{<dynamics>} | {<drive>} | {<amp>} | {<cab>} | {<modulation>} | {<reverb>} | #<plus>
+[mono]
+.Keys
+{<keys>} | {<delay>} | #<plus>
+!Muted
+.Drums | {<drums>} | #<plus>
+Noise Gate | .Dynamics | .Gain | −60.0
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+*Step 1 | .Step 2 | .Step 3 | .Step 4 | *Kick | *Sequencer
+.Step 5 | .Step 6 | .Step 7 | .Step 8 | .Play | *Tap
+= 80-sounds-off
++001 | Wide Lead | • | !Sounds off | 120.0 | ~BPM
+Guitar | [.<midi>] | [.<dynamics>] | [.<drive>] | [.<amp>] | [.<cab>] | [.<modulation>] | [.<reverb>] | #<plus>
+[!off] | [!off] | [!off] | [!off] | [!off] | [!off] | [!off]
+.Keys | [.<keys>] | [.<delay>] | #<plus>
+[!off] | [!off]
+.Drums | [.<drums>] | #<plus>
+[!off]
+Noise Gate
+.Safe start: sounds are off
+*Sounds on | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 81-sounds-off-menu
+Menu | !Sounds off | 120.0 | ~BPM
+[Turn the sounds on]
+[<warning>]
+[.They are off since the start or a stop]
+Volume
+[<mixer>] | 0 dB
+.Of everything the unit gives out
+Presets
+[<preset>]
+.Load another preset
+Songs
+[<song>]
+.Presets in the order of a song
+Snapshots
+[<snapshot>]
+.Variations of this preset
+Mixer
+[<mixer>]
+.Level and pan of guitar, keys and drums
+*Sounds on | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 82-reading
+USB Drive | ~Reading library | 120.0 | ~BPM
++<usb>
++The computer has the drive
+.Eject it on the computer, then push the joystick.
+.tracker | .gate | .green | .lead50 | .ir | *Stomp
+.chorus | .hall | .tape | *Tap
+= 83-empty
++001 | First Preset | 120.0 | ~BPM
+Guitar | >[<plus>]
+.Keys | #<plus>
+.Drums | #<plus>
+Add a sound
+.Push the joystick to choose one
+*Stomp
+*Tap
+= 84-empty-library
+Library | 120.0 | ~BPM
+.The library is empty. Add sounds over USB.
+*Stomp
+*Tap
+= 85-empty-picker
+Add a sound | 120.0 | ~BPM
+[All]
+.No sound in the library fits here
+*Stomp
+*Tap
+= 85-stopped
++001 | Wide Lead | • | 120.0 | ~BPM
+.Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+Drums | >{<drums>} | #<plus>
+Studio Kit | .Drums
+.Kick | .Snare | .Hats | .Toms | .Room | .Tune
+0 | (50-50)
+[A processor stopped and starts again] | ~st
+0.0 | ~dB | 0.0 | ~dB | −4.0 | ~dB | 0.0 | ~dB | 50 | ~%
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 86-failing
++001 | Wide Lead | • | 120.0 | ~BPM
+.Guitar | [.<midi>] | [.<dynamics>] | [.<drive>] | [.<amp>] | [.<cab>] | [.<modulation>] | [.<reverb>] | #<plus>
+[!off] | [!off] | [!off] | [!off] | [!off] | [!off] | [!off]
+.Keys | [.<keys>] | [.<delay>] | #<plus>
+[!off] | [!off]
+Drums | [.<drums>] | #<plus>
+[!off]
+Studio Kit | .Off: this preset keeps failing
+.Kick | .Snare | .Hats | .Toms | .Room | .Tune
+.0 | (50-50)
+['Wide Lead' keeps failing and plays without effects: footswitch 1 tries again] | ~st
+.0.0 | ~dB | .0.0 | ~dB | .−4.0 | ~dB | .0.0 | ~dB | .50 | ~%
+*Try again | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 87-no-sound
++001 | Wide Lead | • | 120.0 | ~BPM
+.Guitar | [.<midi>] | [.<dynamics>] | [.<drive>] | [.<amp>] | [.<cab>] | [.<modulation>] | [.<reverb>] | #<plus>
+[!off] | [!off] | [!off] | [!off] | [!off] | [!off] | [!off]
+.Keys | [.<keys>] | [.<delay>] | #<plus>
+[!off] | [!off]
+Drums | [.<drums>] | #<plus>
+[!off]
+{<warning>}
+{No sound: processor 1 does not answer}
+{Choose a preset, or switch the unit off and on}
+.Guitar to MI… | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 88-failing-menu
+Menu | 120.0 | ~BPM
+[Try the effects again]
+[<warning>]
+[.This preset failed with them]
+Volume
+[<mixer>] | 0 dB
+.Of everything the unit gives out
+Presets
+[<preset>]
+.Load another preset
+Songs
+[<song>]
+.Presets in the order of a song
+Snapshots
+[<snapshot>]
+.Variations of this preset
+Mixer | [No sound: choose a preset, or switch the unit off and on]
+[<mixer>]
+.Level and pan of guitar, keys and drums
+.Guitar to MI… | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 89-refused
++001 | Wide Lead | • | 120.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | [.<drive>] | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[!off] | [mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Green Drive
+.A sound processor refused it
+[Green Drive could not be loaded]
+*Guitar to MI… | *Noise Gate | .Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 89-self-test
++001 | Wide Lead | • | 120.0 | ~BPM
+Guitar | {<midi>} | {<dynamics>} | [.<drive>] | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[!off] | [mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+{<warning>}
+{No sound: processor 1 failed its self-test}
+{Switch the unit off and on}
+*Guitar to MI… | *Noise Gate | .Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 90-loading
++001 | Wide Lead | • | +Loading | 120.0 | ~BPM
+Guitar | {<midi>} | >{<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Noise Gate | .Dynamics | .Gain | −60.0
+.Threshold | .Release | .Range
+−54.0 | (0-40) | 180 | (0-55) | −60 | (0-33)
+~dB | ~ms | ~dB
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 91-held-back
++001 | Wide Lead | • | 120.0 | ~BPM
+Guitar | {<midi>} | [.<dynamics>] | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[!off] | [mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+.Drums | {<drums>} | #<plus>
+Noise Gate
+.Stopped the engine: held back
+*Guitar to MI… | .Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 92-held-back-item
+Library | 120.0 | ~BPM
+[Noise Gate]
+[2 KB]
+[.Stopped the engine: held back]
+Signature
+.Not signed
+Used by
+.Wide Lead
+Allow this sound
+Delete
+*Guitar to MI… | .Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 96-allow
+Allow it? | 120.0 | ~BPM
+[Noise Gate]
+[<warning>]
+[.Stopped the engine: held back]
+A sound is a program
+.It can do anything on this unit, also be very loud
+Keep it off
+Allow this sound
+*Guitar to MI… | .Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 97-makers
+Trusted makers | 120.0 | ~BPM
+[Key 5a5a5a5a5a5a5a5a]
+[.Push: no longer trust it]
+Trust no maker
+.Their sounds ask again
+Forget the allowed sounds
+10
+.Each of them asks again
+*Guitar to MI… | .Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 98-waiting
+Library | 120.0 | ~BPM
+[10 sounds wait for you]
+[<warning>]
+[.They play when you allow them]
+4x12 Closed
+{<cab>} | 16 %
+.Not signed: allow it first
+Bright 2x12
+[<mic>]
+.Impulse response, 11 ms
+British Lead 50
+{<amp>} | 16 %
+.Not signed: allow it first
+Electric Piano
+{<keys>} | 10 %
+.Not signed: allow it first
+Green Drive
+{<drive>} | 4.1 %
+.Not signed: allow it first
+.Guitar to MI… | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 99-allow-all
+Allow it? | 120.0 | ~BPM
+[10 sounds wait]
+[<warning>]
+[.Not signed, or their makers are unknown]
+A sound is a program
+.It can do anything on this unit, also be very loud
+Keep it off
+Allow all 10 sounds
+.Guitar to MI… | .Noise Gate | .Green Drive | .British Lead… | .IR Cabinet | *Stomp
+.Stereo Chor… | .Large Hall | .Tape Echo | *Tap
+= 93-pedals
+Pedals | 120.0 | ~BPM
+Find pedal 1
+Input 1
+.The pedal of the unit
+[Find pedal 2]
+[Not found]
+[.Now move it slowly from heel to toe, and leave it there]
+Find the volume knob
+Not found
+.Until then the menu sets the volume
+EXT AMP jack
+Pedal
+.What is plugged into it
+Readings of the inputs
+502 / 1019 / 3
+.0 to 1023, for a measurement
+Forget them
+.No input moves anything then
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 94-full-level
+Full output level? | 120.0 | ~BPM
+[Keep everything]
+Full level
+.42 dB louder: only when the outputs are measured
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 95-held-low
++001 | Wide Lead | • | .Output held low | 120.0 | ~BPM
+.Guitar | {<midi>} | {<dynamics>} | {<drive>} | {<amp>} | {<cab>} | [.<modulation>] | {<reverb>} | #<plus>
+[mono]
+.Keys | {<keys>} | {<delay>} | #<plus>
+Drums | >{<drums>} | #<plus>
+Studio Kit | .Drums
+.Kick | .Snare | .Hats | .Toms | .Room | .Tune
+0 | (50-50)
+~st
+0.0 | ~dB | 0.0 | ~dB | −4.0 | ~dB | 0.0 | ~dB | 50 | ~%
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap
+= 95-volume
+Menu | .Volume −30 dB | 120.0 | ~BPM
+[Volume]
+[<mixer>] | [−30 dB]
+[.Of everything the unit gives out]
+Presets
+[<preset>]
+.Load another preset
+Songs
+[<song>]
+.Presets in the order of a song
+Snapshots
+[<snapshot>]
+.Variations of this preset
+Mixer
+[<mixer>]
+.Level and pan of guitar, keys and drums
+Keys
+[<keys>]
+.Octave, velocity and bend of the keys
+*Guitar to MI… | *Noise Gate | *Green Drive | *British Lead… | *IR Cabinet | *Stomp
+.Stereo Chor… | *Large Hall | *Tape Echo | *Tap

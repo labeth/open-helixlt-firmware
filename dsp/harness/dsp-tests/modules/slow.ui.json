@@ -1,0 +1,3 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "nentry", "label": "Kilocycles", "varname": "k", "init": 0, "min": 0, "max": 1000, "step": 1}
+]}]

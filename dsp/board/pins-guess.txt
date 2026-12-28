@@ -1,0 +1,9 @@
+# Pins that are inputs until the host names them in HELLO (docs/dsp-protocol.md §3): no specification says that
+# they are outputs of the DSP. Driven in the simulator only, by the scenarios that ask for it. The form is that
+# of pins.txt; the bit of the word `pins` stands with the source.
+#
+# chip | pin | signal | source
+dsp1 | DAI5 | USB audio to the host | guess, bit 0
+dsp1 | DAI8 | USB audio, word select | guess, bit 0
+dsp1 | DAI20 | USB audio, bit clock | guess, bit 0
+dsp2 | DAI20 | converter data, outputs 8 to 15 | guess, bit 1

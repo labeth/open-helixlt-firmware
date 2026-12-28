@@ -1,0 +1,18 @@
+# Graphs that do not come about as they should (link_check.sh; regression, not a sound). At 200 ms a
+# GRAPH_END says that it is longer than it is: it is refused, so the graph goes live only with the right
+# one at 300 ms. At 500 ms comes a sound whose set-up never ends (it waits for a model that is not
+# there): after 0.5 s it is bypassed and reported, and the graph and the ECHO behind it go on.
+0 both load 20
+0 1 module 1 never.ohx
+0 1 graph_begin
+0 1 node 1 gain 0 0 in=in7 out=linkout0
+0 1 graph_end
+200 1 graph_begin
+200 1 node 1 gain 0 0 in=in7 out=linkout0
+200 1 raw 03000002 ffffffff 00010009
+300 1 graph_end
+500 1 graph_begin
+500 1 node 3 m1 0 0 in=in7 out=linkout0
+500 1 param 3 0 9
+500 1 graph_end
+500 1 raw 7e000002 00000000 00010007 0000abcd

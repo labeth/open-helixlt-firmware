@@ -1,0 +1,14 @@
+# The program of the host panics while a tone plays (a hook of the simulator's build: CC 117 = 1 on channel
+# 16). Nobody watches the DSPs from then on, so they are put into reset before anything is written: the
+# output must be silent 20 ms later. The simulator goes on for 50 ms after the text of the panic.
+# The first line of the script is a hook as well: full level at the outputs and a volume of 0 dB.
+#! needs dsp
+#! time 4s
+#! allow-stop
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "test: the host stops with cause 1"
+#! expect console "PANIC"
+#! expect wav-gap out.wav 6 2.5 2.99 10
+#! expect wav-to out.wav 6 3.0 20
+1.0s   midi bf 74 01
+3s     midi bf 75 01

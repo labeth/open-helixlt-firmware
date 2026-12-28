@@ -1,0 +1,60 @@
+# A client begins to upload a sound while somebody plays and the drive has 2 MB left, all at its end (with
+# --dsp and OHFW_SOUNDS, a directory with all sounds of these scenarios and, in its folder `upload`, the
+# module `late` of 64 KB): notes sound within 20 ms, a footswitch turns the sound off, no pass is long, and
+# the sound arrives. The free space is counted then. The same holds while a sound is deleted, and the first
+# reading of the library is short too.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! drive-left 2048
+#! time 6.2s
+#! args --dai-out dsp2:P18=out.wav
+#! expect file up-begin 4f4801012000
+#! expect file up 4f4801012200
+#! expect file space 4f4801011600
+#! expect console "preset 'tame,ping' plays after"
+#! expect wav-from out.wav 6 2.3 20
+#! expect wav-from out.wav 6 2.55 20
+#! expect wav-from out.wav 6 2.65 20
+#! expect wav-from out.wav 6 2.85 20
+#! expect wav-from out.wav 6 4.8 20
+#! expect wav-from out.wav 6 5.02 20
+#! expect file gone 4f4801011200
+#! expect wav-to out.wav 6 2.75 40
+#! expect passes 0 5.65 10000
+#! expect passes 2.9 4.5 2000
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+#! expect !console "lost each other"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 tame,ping put1
+2.0s   midi cf 0a
+2.3s   midi 90 3c 64
+2.35s  midi 80 3c 00
+# the message that the library has been read
+2.4s   usb bulk-in 0x85 20480 read
+2.5s   editor begin late up
+2.55s  midi 90 3c 64
+2.6s   midi 80 3c 00
+2.65s  midi 90 3c 64
+# the footswitch turns the sound off, which fades it in 10 ms, and on again
+2.75s  fs 11 press
+2.77s  fs 11 release
++0     midi 80 3c 00
+2.8s   fs 11 press
+2.82s  fs 11 release
+2.85s  midi 90 3c 64
+2.9s   midi 80 3c 00
+2.95s  editor rest late 1 up
+# the message that the library has changed, then the free space
+4.0s   usb bulk-in 0x85 20480 changed
+4.1s   editor space space
+4.8s   midi 90 3c 64
+4.85s  midi 80 3c 00
+5.0s   editor delete late gone
+5.02s  midi 90 3c 64
+5.07s  midi 80 3c 00

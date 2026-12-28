@@ -1,0 +1,81 @@
+schemaVersion: 3
+module:
+  path: github.com/labeth/open-helixlt-firmware/model@v0
+  version: v0.1.0
+  modelId: helixlt-firmware
+  title: open-helixlt-firmware engineering model
+  introduction: 'Open firmware for the Helix LT hardware: the base that runs sound modules. The host (Rust) holds the update
+    service, the library of sounds, presets, controls and screens; both DSPs (C and assembly) hold the graph, the mixer,
+    the transport, tuner, looper, metronome and the module loader. Every effect and instrument is a module from
+    open-helixlt-sounds or from a user. Built with the SDK and the SHARC toolchain and run in open-helixlt-sim until the
+    owner decides otherwise. GPL-3.0-or-later.'
+  kind: system
+documents:
+  catalog: [catalog.yml, catalog-*.yml]
+  requirements: [requirements.yml, requirements-*.yml]
+  architecture: [architecture.yml, architecture-*.yml]
+  behavior: [behavior.yml, behavior-*.yml]
+  assurance: [assurance.yml]
+  compliance: [compliance.yml]
+  views: [views.yml]
+  decisions: [decisions.yml]
+dependencies:
+- alias: sim
+  path: github.com/labeth/open-helixlt-sim/model@v0
+  version: v0.1.0
+  publications:
+  - public
+- alias: tc
+  path: github.com/labeth/open-sharc-toolchain/model@v0
+  version: v0.1.0
+  publications:
+  - public
+- alias: sdk
+  path: github.com/labeth/open-helixlt-sdk/model@v0
+  version: v0.1.0
+  publications:
+  - public
+- alias: snd
+  path: github.com/labeth/open-helixlt-sounds/model@v0
+  version: v0.1.0
+  publications:
+  - public
+lifecycle:
+  tier: product
+  bundles:
+  - foundation
+  - security
+  tierDecision: ADR-FW-MODEL-TIER
+requirementLinks: strict
+publications:
+# Units and interfaces that other models use. Capabilities are not published: a published one needs each of its
+# requirements listed here (contract.realizer_unpublished), and no other model refers to them.
+- id: public
+  architecture:
+  - FG-FW-HOST
+  - FG-FW-DSP
+  - FG-FW-PROTOCOLS
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - FU-FW-UI
+  - FU-FW-DSP-ENGINE
+  - FU-FW-PROTOCOLS
+  - FU-FW-POLICY
+  - IF-FW-DSP-LINK
+  - IF-FW-PRESET-FORMAT
+  - IF-FW-EDITOR-PROTOCOL
+  - IF-FW-USB-AUDIO
+  - IF-FW-MODULE-SCREEN
+  - IF-FW-MODULE-LOADER
+inferenceHints:
+  exclude:
+  - target/**
+  - host/target/**
+  - policy/target/**
+  - dsp/target/**
+  - host/fw/target/**
+health:
+  baseline:
+    file: health-baseline.json
+    decision: ADR-FW-HEALTH-BASELINE
+  policyDecision: ADR-FW-C-TRACE-DEFERRALS

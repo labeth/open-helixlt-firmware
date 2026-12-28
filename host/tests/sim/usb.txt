@@ -1,0 +1,36 @@
+# USB: enumeration (own descriptors 1209:0001), USB MIDI in, editor protocol
+# HELLO / PRESET_LIST over the vendor interface, DRIVE_MODE → mass storage (READ CAPACITY,
+# READ of the FAT32 boot sector) → eject → back to normal USB.
+#! time 7s
+#! args --no-dsp
+#! expect console "usb state 2"
+#! expect console "midi in Usb NoteOn { ch: 0, note: 60, vel: 100 }"
+#! expect console "system Drive(true)"
+#! expect console "drive back"
+#! expect text usb-dev.txt "vid 1209 pid 0001"
+#! expect text usb-msc.txt "vid 1209 pid 0001"
+#! expect file usb-cap.bin 0007f7ff00000200
+#! expect file usb-csw1.bin 55534253
+#! expect file usb-sector0.bin eb5890
+#! expect file hello 4f4801010100
+#! expect file presets 4f4801013000
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     usb midi 0x04 09903c64
++0     editor hello hello
++0     editor presets presets
++0     editor drive drive
+3.0s   usb enumerate usb-msc.txt
++0     usb config 1
++0     usb bulk-out 0x01 55534243010000000800000080000a25000000000000000000000000000000
++0     usb bulk-in 0x81 8 usb-cap.bin
++0     usb bulk-in 0x81 13 usb-csw1.bin
++0     usb bulk-out 0x01 55534243020000000002000080000a28000000000000000100000000000000
++0     usb bulk-in 0x81 512 usb-sector0.bin
++0     usb bulk-in 0x81 13 usb-csw2.bin
++0     usb bulk-out 0x01 5553424303000000000000000000061b000000020000000000000000000000
++0     usb bulk-in 0x81 13 usb-csw3.bin
+5.0s   usb enumerate usb-dev2.txt
+6.5s   screenshot drive.png

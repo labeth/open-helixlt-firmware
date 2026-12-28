@@ -1,0 +1,168 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-440
+  title: Looper starts and stops without clicks
+  text: "When the sound of the loop changes at once, the firmware shall cross over from the old sound to the new one in 4 ms."
+  notes: "What stops goes on in the loop while it fades out, beside what starts there; the length and the times of the loop stay as they are. The rules are in docs/dsp-protocol.md §6. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output equals the one reckoned from the rules, sample by sample, for the listed cases and for random commands (tests/looper.rs, looper_model.py); no step is above that of the played signal and of the fade, also for commands that follow within a fade."
+- id: REQ-FW-441
+  title: Ends of an overdub
+  text: "When an overdub meets one of its ends, the firmware shall fade the recorded input over 192 frames of the loop."
+  notes: "The end lies behind the command: the overdub goes on for 192 frames while its input fades out, so an overdub of exactly one round meets its own start without a dip. Frames, not time: at half speed 8 ms. One shorter than 192 frames fades out from as loud as it has become; in a loop shorter than that the end runs round and adds to what it has written. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output equals the one reckoned from the rules, and a steady tone overdubbed for one round comes back with a level that varies by less than 0.1 % (tests/looper.rs)."
+- id: REQ-FW-442
+  title: Between two frames
+  text: "While the looper plays at half speed, the firmware shall play the mean of two neighbouring frames at a place between them, in both directions."
+  notes: "AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output equals the one reckoned from the rules, forwards and backwards (tests/looper.rs between_two_frames_both_ways)."
+- id: REQ-FW-443
+  title: Seam of the loop
+  text: "When the first take ends, the firmware shall mix the input of the next 4 ms into the start of the loop so that the end of the loop runs into its start."
+  notes: "PLAY, ONCE and STOP that come in these 4 ms wait for their end, for a block has no time to read one more place. At the first frame there is only what was played after the take, at the end of the fade only the take; a loop shorter than the fade takes its whole length. A tone that runs through the seam without a break gets no dip, for the two parts add up to one. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output equals the one reckoned from the rules; a tone whose period fits the loop comes back with a level that varies by less than 0.1 %, and one that does not fit has no step at the seam (tests/looper.rs)."
+- id: REQ-FW-444
+  title: End of play once
+  text: "When a recording begins, the firmware shall end the mode 'play once'."
+  notes: "Until 2026-12-25 only PLAY ended it, and an overdub stopped at the end of the loop. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "An overdub started while the loop plays once goes on past the end of the loop (tests/looper.rs an_overdub_ends_play_once)."
+- id: REQ-FW-445
+  title: Input in an overdub
+  text: "While an overdub records, the firmware shall play the recorded input from the next round of the loop on."
+  notes: "At half speed the places between two frames had half of the input that had just been recorded. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output at half speed equals the one reckoned from the rules, in both directions (tests/looper.rs an_overdub_does_not_hear_itself)."
+- id: REQ-FW-446
+  title: A take that fills the memory
+  text: "When the first take fills the memory of the looper, the firmware shall play the loop from the next sample on."
+  notes: "The loop came one sample late, and the input of that sample was lost. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "The output equals the one reckoned from the rules for one and two channels (tests/looper.rs a_take_that_fills_the_memory)."
+- id: REQ-FW-447
+  title: Frames of an overdub
+  text: "While an overdub records at full speed, the firmware shall write every frame that it passes."
+  notes: "'Play once' backwards at half speed ended between two frames; an overdub at full speed from there wrote nothing. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "An overdub after such an end is heard in the next round (tests/looper.rs an_overdub_writes_after_half_speed)."
+- id: REQ-FW-448
+  title: A pattern that gets shorter
+  text: "When the pattern that plays gets another number of steps, the firmware shall keep the pattern on the grid of its new length."
+  notes: "The next pattern or round began wherever the old place stood beyond the new end. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "A pattern of 16 steps made 8 steps long at each of its steps starts its rounds where they would have been with 8 steps from the start (tests/sequencer cases)."
+- id: REQ-FW-449
+  title: Trails that come back
+  text: "When a sound is switched on again while its trails ring, the firmware shall leave the trails as they are while the input fades in."
+  notes: "The output jumped to silence and faded in with the sound. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "The output of an echo goes on without a step, equal to that of an echo whose input was faded by the same steps, for each moment of the bypass (tests/graph.rs)."
+- id: REQ-FW-450
+  title: Check of a sound that fades out
+  text: "While a bypassed sound still runs, the firmware shall check its output in each block."
+  notes: "In the last block of the fade a NaN went out unchecked, and the level of the sound stayed NaN. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "A sound that gives out a NaN in any block of the fade is silent in that block, and its level is a number afterwards (tests/modules.rs)."
+- id: REQ-FW-451
+  title: Switches of the looper
+  text: "When the looper reports its state, the firmware shall show the switches of that report."
+  notes: "The host counted its own commands; the DSP leaves the direction as it is during an overdub. AI approved: claude-opus-5-6 2026-12-25"
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FU-FW-HOST-M4
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  verificationCriteria: "REVERSE during an overdub changes neither the sound nor the screen; the reports carry both switches (tests/looper.rs, ohfw-app)."

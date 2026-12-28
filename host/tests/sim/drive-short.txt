@@ -1,0 +1,21 @@
+# The data of a write ends before the announced length: nothing of that piece goes to the card, the command is
+# reported as failed, and the next one works.
+#! time 6s
+#! args --no-dsp
+#! expect same before before-back
+#! expect file cut.csw 55534253010000000040000001
+#! expect file next.csw 55534253010000000000000000
+#! expect same next next-back
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor drive drive
+3.0s   usb enumerate usb-msc.txt
++0     usb config 1
++0     drive write 0x40000 16384 before
+# other sectors go through the unit's buffer in between
++0     drive write 0x40100 16384 other
++0     drive cut 0x40000 16384 cut 8200
++0     drive read 0x40000 16384 before-back
++0     drive write 0x40000 16384 next
++0     drive read 0x40000 16384 next-back

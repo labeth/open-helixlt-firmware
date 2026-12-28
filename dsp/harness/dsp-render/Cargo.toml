@@ -1,0 +1,18 @@
+[package]
+name = "dsp-render"
+description = "Runs the DSP engine image on two simulated ADSP-21469s with a host stand-in (boot, spec 03 link, our protocol) and renders WAV files from WAV/MIDI input"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+dsp-proto = { path = "../dsp-proto" }
+soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
+board = { path = "../../../../open-helixlt-sim/crates/board" }
+adsp2146x = { path = "../../../../open-helixlt-sim/crates/adsp2146x" }
+sharc = { path = "../../../../open-helixlt-sim/crates/sharc" }
+sim-core = { path = "../../../../open-helixlt-sim/crates/sim-core" }
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp" }
+
+[lints]
+workspace = true

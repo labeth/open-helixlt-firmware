@@ -1,0 +1,28 @@
+# The main loop stands still for 104, 240 and 1000 ms while a note rings (with --dsp and OHFW_SOUNDS, a
+# directory with the module `ping`): the DSPs play on, none of them is started again, and only what is played
+# in the meantime comes late.
+#! needs dsp
+#! needs sounds
+#! time 6s
+#! args --dai-out dsp2:P18=out.wav
+#! expect console "preset 'ping' plays after"
+#! expect console "the main loop stands still for 104 ms"
+#! expect console "the main loop stands still for 240 ms"
+#! expect console "the main loop stands still for 1000 ms"
+#! expect wav-gap out.wav 6 2.4 5.2 5
+#! expect wav-from out.wav 6 5.4 20
+#! expect !console "link NeedsBoot"
+#! expect !console "missed blocks"
+#! expect !console "lost each other"
+#! expect !console "PANIC"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 ping put1
+2.0s   midi cf 0a
+2.3s   midi 90 3c 64
+2.5s   midi bf 6f 0d
+3.0s   midi bf 6f 1e
+3.7s   midi bf 6f 7d
+5.25s  midi 80 3c 00
+5.4s   midi 90 3c 64

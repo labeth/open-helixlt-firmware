@@ -1,0 +1,12 @@
+# A card that works on one data line only, and the header of record 0 cannot be read: the update tool still repairs record 0.
+#! time 400s
+#! args --chip-restarts 3 --emmc-fails-in 8bit,hs --host rescue.img --emmc-read-error 0x0:heal:crc
+#! injected 1
+#! writes 0
+#! client copies
+#! client hxupdate update rescue.hxf --rescue-unit --no-reset
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "record 0: unreadable, may be written"
+#! expect-text client "written: records [0]"
+#! expect-text client "record 0: valid, may be written"

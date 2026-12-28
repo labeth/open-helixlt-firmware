@@ -1,0 +1,50 @@
+# Graph builds against the host link (regression, not a sound): DSP 2 builds a graph with the
+# looper, two nodes of a module, the metronome and the tuner while nothing plays, then rebuilds it
+# twice while the metronome, the sequencer and the guitar play. The DSP must keep sending fresh
+# frames through every build: link_check.sh requires the longest time without a new frame
+# count (and the engine's own longest gap between link services, LOAD word 4) under 20 ms.
+0 both load 50
+0 1 module 1 shape.ohx
+0 1 graph_begin
+0 1 node 1 m1 0 0 in=in7 out=linkout0
+0 1 node 2 tuner 0 0 in=in7
+0 1 param 1 0 4
+0 1 graph_end
+0 2 module 1 tone.ohx
+0 2 graph_begin
+0 2 node 1 looper 0 0 in=linkin0,linkin0 out=g0,g1
+0 2 node 2 strip 0 add in=g0,g1 out=g20,g21
+0 2 node 3 m1 1 0 out=g2,g3,g4,g5
+0 2 node 4 m1 2 0 out=g6,g7,g8,g9
+0 2 node 5 metronome 0 0 out=g10,g11
+0 2 node 6 strip 0 add in=g10,g11 out=g20,g21
+0 2 node 7 tuner 0 0 in=linkin0
+0 2 node 8 gain2 0 0 in=g20,g21 out=out6,out7
+0 2 param 8 0 -12
+0 2 graph_end
+100 2 pattern 0 16 8 100,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0
+100 2 chain 0
+200 both transport play 120 0 0
+300 2 note_on 1 48 0.8
+1000 2 graph_begin
+1000 2 node 1 looper 0 0 in=linkin0,linkin0 out=g0,g1
+1000 2 node 2 strip 0 add in=g0,g1 out=g20,g21
+1000 2 node 3 m1 1 0 out=g2,g3,g4,g5
+1000 2 node 4 m1 2 0 out=g6,g7,g8,g9
+1000 2 node 5 metronome 0 0 out=g10,g11
+1000 2 node 6 strip 0 add in=g10,g11 out=g20,g21
+1000 2 node 7 tuner 0 0 in=linkin0
+1000 2 node 8 gain2 0 0 in=g20,g21 out=out6,out7
+1000 2 param 8 0 -12
+1000 2 graph_end
+1600 2 graph_begin
+1600 2 node 1 looper 0 0 in=linkin0,linkin0 out=g0,g1
+1600 2 node 2 strip 0 add in=g0,g1 out=g20,g21
+1600 2 node 3 m1 1 0 out=g2,g3,g4,g5
+1600 2 node 4 m1 2 0 out=g6,g7,g8,g9
+1600 2 node 5 metronome 0 0 out=g10,g11
+1600 2 node 6 strip 0 add in=g10,g11 out=g20,g21
+1600 2 node 7 tuner 0 0 in=linkin0
+1600 2 node 8 gain2 0 0 in=g20,g21 out=out6,out7
+1600 2 param 8 0 -12
+1600 2 graph_end

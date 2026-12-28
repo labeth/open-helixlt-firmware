@@ -1,0 +1,18 @@
+# DSP 1 refuses the end of every graph until it is started again (with
+# --dsp $(dsp/harness/misbehave/build.sh refuse-always)). The firmware sends the graph once more, then it
+# starts this DSP again, and the preset plays. The tone was away for 0.42 s when this was measured.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp refuse-always
+#! time 5.4s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "dsp 1 refused op 0x03"
+#! expect console "dsp 1 stopped: booting it again"
+#! expect console "message A processor stopped and starts again"
+#! expect console "number 3, preset 'New Preset' plays after"
+#! expect !console "dsp 2 stopped"
+#! expect wav-gap out.wav 6 1.9 5.3 700
+#! expect wav-same out.wav 6 2.9 3.4 4.9 5.3
+#! expect !console "PANIC"
+1.0s   midi bf 74 01
+3.5s   midi cf 02

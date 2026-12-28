@@ -1,0 +1,6 @@
+# The program hangs: the watchdog ends it.
+#! time 9s
+#! args --chip-restarts 3
+#! injected 1
+#! expect start service start2 loaded vendor !service2 !fault
+2s     core m4 hang

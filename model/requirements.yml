@@ -1,0 +1,1410 @@
+schemaVersion: 3
+lintRun:
+  id: helixlt-firmware-requirements
+  mode: strict
+  catalogRef: ./catalog.yml
+requirements:
+# ---- instruments ----
+- id: REQ-FW-366
+  title: An interrupt gives everything back
+  text: "The firmware shall give back all bits of every register that an interrupt of a DSP uses."
+  notes: 'AI approved: claude-opus-5-6 2026-12-25. Code computes with all 40 bits of a data register, and a store keeps 32, so the routes take them through PX in two words. The upper part of a product comes back after the part that writes its sign into it. What no handler of the engine uses is not saved but looked for in the image: the B registers, USTAT1 to 4, the sticky flags and the registers of the second unit.'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests registers, an_interrupt_gives_everything_back: with every register full, products and data registers in their whole width, each interrupt route leaves all of them as they were; a check on the image finds no register that a handler writes and the route does not save."
+- id: REQ-FW-001
+  title: Guitar and bass chains
+  text: When the musician selects a preset, the firmware shall run the preset's guitar or bass chain of sound modules
+    on the guitar input.
+  notes: 'A chain holds up to twelve blocks.
+    Snapshots, part of this requirement before 2026-12-03, are REQ-FW-007.'
+  status: approved
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods: &id001
+  - test
+  verificationCriteria: Simulator tests feed WAV input and compare the output with the rendering of the
+    same modules by soundc.
+- id: REQ-FW-002
+  title: Synth voices
+  text: When a MIDI note arrives, the firmware shall start or release a synth voice at the note's pitch with the
+    note's velocity.
+  status: implemented
+  realizes:
+  - CAP-FW-SYNTH
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests from the MIDI bytes to the messages for the DSP; the sounds repository plays its instruments on the simulated unit and measures pitch and level. No scenario goes from DIN or USB to the audio output, so this is not verified.
+- id: REQ-FW-003
+  title: Drum sequencer
+  text: While the step sequencer is running, the firmware shall play the programmed drum steps at the set tempo
+    with the set swing.
+  status: verified
+  realizes:
+  - CAP-FW-DRUMS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Simulator tests check onset times against the tempo within one audio frame.
+- id: REQ-FW-004
+  title: Layering
+  text: The firmware shall run any combination of the guitar or synth or drum parts at once with each part through
+    its own chain into its own mixer strip.
+  status: approved
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods: *id001
+  verificationCriteria: Simulator tests run guitar, drums and synth together within the measured DSP budget.
+- id: REQ-FW-005
+  title: Always-on functions
+  text: The firmware shall keep the always-on functions available in every instrument mode.
+  notes: The functions are listed in the catalog term TERM-ALWAYS-ON; each has its own requirement (REQ-FW-006,
+    REQ-FW-070 to REQ-FW-078).
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - FU-FW-DSP-ENGINE
+  verificationMethods: *id001
+  verificationCriteria: The tests of each function's own requirement. No test shows all of them in every instrument mode, so this is not verified.
+- id: REQ-FW-006
+  title: USB audio interface
+  text: The firmware shall present a USB audio interface of 8 inputs with 8 outputs at 48 kHz beside USB-MIDI.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - IF-FW-USB-AUDIO
+  verificationMethods: *id001
+  verificationCriteria: Enumeration and streaming tests over the simulator's USB/IP.
+- id: REQ-FW-472
+  title: MIDI after a new connection
+  text: When the computer configures the unit again, the firmware shall send the MIDI events that follow.
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  verificationMethods:
+  - test
+  verificationCriteria: 'Simulator scenario midi-replug: events before and after the cable was pulled while
+    nobody read them.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+- id: REQ-FW-007
+  title: Snapshots
+  text: When the musician selects a snapshot, the firmware shall apply the snapshot's block states with its stored
+    parameter values to the current preset.
+  notes: Split from REQ-FW-001 on 2026-12-03 ("with snapshots per song").
+  status: verified
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-PRESET
+  verificationMethods: *id001
+  verificationCriteria: Host tests select each snapshot and check the block states and values sent to the DSPs.
+- id: REQ-FW-008
+  title: Trails bypass
+  text: When the musician bypasses a trails block, the firmware shall let the block's tails ring out.
+  notes: BYPASS mode 2 for delay and reverb types (docs/dsp-protocol.md §3, docs/dsp-engine.md "Graph runtime").
+  status: implemented
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the bypass mode per block type; dsp-tests of the trails bypass.
+- id: REQ-FW-009
+  title: Drum pads from MIDI
+  text: When a MIDI note arrives on the drum channel, the firmware shall play the kit voice its General MIDI
+    percussion number selects.
+  notes: docs/host-ui.md §6.
+  status: implemented
+  realizes:
+  - CAP-FW-DRUMS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the drum channel (each_channel_plays_its_own_part, the_drum_channel_plays_the_drums_with_its_own_notes); dsp-tests of
+    the drum voices.
+# ---- protocols and formats ----
+- id: REQ-FW-010
+  title: Own host-DSP protocol
+  text: The firmware shall carry every host-DSP message only in our own documented link protocol.
+  notes: Message layer docs/dsp-protocol.md over OHL (open-helixlt-sdk docs/link-protocol.md).
+  status: verified
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-PROTOCOLS
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods: *id001
+  verificationCriteria: Protocol document and conformance tests on both ends in the simulator.
+- id: REQ-FW-011
+  title: Own preset format
+  text: The firmware shall store every preset or song only in our own documented format outside the partitions
+    of spec 09.
+  notes: docs/preset-format.md; the store lies inside the USB-drive region.
+  status: verified
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-PROTOCOLS
+  - FU-FW-HOST-M4
+  - IF-FW-PRESET-FORMAT
+  verificationMethods: *id001
+  verificationCriteria: Round-trip tests; simulator test that no spec 09 partition is written.
+- id: REQ-FW-012
+  title: Own editor protocol
+  text: When an editor request arrives, the firmware shall answer it only through our own documented editor
+    protocol.
+  status: verified
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-PROTOCOLS
+  - FU-FW-HOST-M0
+  - IF-FW-EDITOR-PROTOCOL
+  - FLOW-FW-USB
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: Editor protocol tests over USB/IP; Kani proofs that the frame layer accepts only frames that
+    hold their payload, reads back what it builds and never reads past a payload.
+- id: REQ-FW-013
+  title: DSP images built with the loop check
+  text: When the firmware is built, the firmware shall build every DSP image with the hardware-loop restriction
+    check enabled.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: constraint
+  appliesTo:
+  - FLOW-FW-BUILD
+  - FU-FW-DSP-ENGINE
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  verificationCriteria: The policy test hardware_loop_check_not_disabled finds no unreviewed --no-loop-check; CI
+    builds the engine and link-test images with sharc-build, whose image loop check fails the job on a violation.
+- id: REQ-FW-014
+  title: DSP memory layout checked
+  text: When the firmware is built, the firmware shall refuse a DSP image whose DDR2 sections overlap a run-time
+    arena.
+  notes: dsp/tools/ddr2_check.py after every link (docs/dsp-budget.md "DDR2 layout").
+  status: implemented
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-BUILD
+  verificationMethods:
+  - test
+  verificationCriteria: dsp/build.sh fails on an overlapping layout; renders/ddr2_check.sh boots the image.
+- id: REQ-FW-015
+  title: Neural amp tables checked
+  text: When the firmware is built, the firmware shall refuse a NAM image whose table writes fall outside their
+    arena bank.
+  notes: dsp/tools/nam_reloc_check.py (docs/memory-safety.md "Machine-level table check").
+  status: implemented
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-BUILD
+  verificationMethods:
+  - test
+  verificationCriteria: dsp/build.sh runs the check on all three images before the link and stops when it fails.
+- id: REQ-FW-348
+  title: Order of volatile reads kept
+  text: When the firmware is built, the firmware shall refuse an engine image whose code does not read the count of the
+    received link buffers both before and after the DMA address that this count guards.
+  notes: 'AI approved: claude-opus-5-6 2026-12-24. dsp/tools/read_order_check.py on the assembly of engine/hw_spi_dma.c. The
+    compiler swapped the two later reads in all five copies; KEEP_READ_ORDER (engine/adsp2146x_dma.h) holds them.
+    From reading the source, not measured: handlers do not nest, at most two run between those reads, each some thousand
+    cycles against about 180 000 for a receive buffer, so the swapped order did not lead to a wrong count.'
+  status: approved
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-BUILD
+  verificationMethods:
+  - test
+  verificationCriteria: dsp/build.sh runs the check before the link and stops when it fails; without the macro it fails.
+# ---- deployment and provenance ----
+- id: REQ-FW-020
+  title: Simulator only until the owner decides
+  text: While no owner decision to load a unit is recorded, the firmware shall run only in the simulator.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-UNIT-LOAD
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: The build and packaging tests refuse a unit-write target without the recorded owner decision;
+    inspection of the decision record.
+- id: REQ-FW-021
+  title: Panel firmware taken from the owner's package
+  text: When the firmware is built, the firmware shall take the panel controller's firmware only from the owner's
+    update package.
+  notes: The second half of this requirement before 2026-12-03 (no copy kept) is REQ-FW-022.
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: constraint
+  appliesTo:
+  - FLOW-FW-BUILD
+  - FU-FW-HOST-M4
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: The build reads record 3 from the path of the user's package only, and is tested with a package that lacks it. No test shows that there is no other source, so this is not verified.
+- id: REQ-FW-022
+  title: Panel firmware never stored
+  text: The firmware shall keep no copy of the panel controller's firmware in the repository or in kept build
+    outputs.
+  notes: Split from REQ-FW-021 on 2026-12-03.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: constraint
+  appliesTo:
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: The policy test finds no panel image tracked.
+- id: REQ-FW-023
+  title: Host image format
+  text: When the firmware is built, the firmware shall produce each host image in the image format of spec 02 §4.
+  notes: ohfw-xtask build (header, segments, trampoline entry in local SRAM; docs/host-architecture.md).
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: constraint
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-BUILD
+  verificationMethods:
+  - test
+  verificationCriteria: The xtask test image_header_and_chain; hxpkg's host-image check of every package.
+- id: REQ-FW-024
+  title: Simulator scenarios
+  text: The firmware shall pass its simulator scenarios of docs/host-testing.md in open-helixlt-sim before each
+    merge to main.
+  notes: ohfw-xtask simtest and run (CTRL-FW-SIM-TESTS); the eMMC fixture and the scenario checks.
+  status: implemented
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  verificationCriteria: CI runs the scenarios; the runner's own tests check its measurements.
+- id: REQ-FW-030
+  title: GPL-3-compatible code only
+  text: The firmware shall contain only our own code or imports under GPL-3-compatible licences recorded in
+    docs/third-party.md.
+  status: verified
+  realizes:
+  - CAP-FW-PROVENANCE
+  category: constraint
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - FU-FW-DSP-ENGINE
+  - FU-FW-DSP-ENGINE
+  - FU-FW-PROTOCOLS
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: cargo-deny where Cargo is used; the policy tests.
+- id: REQ-FW-031
+  title: No vendor content
+  text: The firmware shall contain no vendor firmware or vendor data.
+  notes: Vendor data covers models, IRs, parameters, names and any other data of the unit's vendor.
+  status: verified
+  realizes:
+  - CAP-FW-PROVENANCE
+  category: constraint
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - FU-FW-DSP-ENGINE
+  - FU-FW-DSP-ENGINE
+  - FU-FW-PROTOCOLS
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: The policy tests and the provenance scan.
+- id: REQ-FW-032
+  title: Static analysis gate
+  text: The firmware shall pass every gating check of docs/static-analysis.md before each merge to main.
+  notes: scripts/lint.sh with the lint ratchet (scripts/lint-ratchet.py, lint-ratchet.toml); ADR-FW-STATIC-ANALYSIS.
+  status: implemented
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-POLICY
+  verificationMethods:
+  - test
+  verificationCriteria: CI's lint job.
+- id: REQ-FW-033
+  title: Formal checks
+  text: The firmware shall hold every property of its Quint specifications before each merge to main.
+  notes: formal/check.sh (docs/formal-verification.md) and the machine invariants of model/behavior.yml
+    (scripts/quint.sh).
+  status: implemented
+  realizes:
+  - CAP-FW-VERIFIED
+  category: constraint
+  appliesTo:
+  - FU-FW-POLICY
+  verificationMethods:
+  - analysis
+  verificationCriteria: CI's formal and quint jobs.
+# ---- start-up and update (spec 08 §7, docs: ohfw-update crate docs) ----
+- id: REQ-FW-040
+  title: Start-up mode
+  text: When the unit starts, the firmware shall choose update mode or normal mode by the start-up rule of spec
+    08 §7.1.
+  notes: Update mode when a partition header is invalid, the 16 versions differ, or footswitches 6 and 12 are
+    held at power-on (ohfw_update::startup).
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the start-up rule; the Quint trace replay checks the start-up mode after
+    every cut or reset.
+- id: REQ-FW-041
+  title: Update service
+  text: While the firmware is in update mode, when an update request arrives, the firmware shall answer it by
+    the update protocol of spec 08 §7.4.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-HOST-M0
+  - IF-FW-UPDATE-PROTOCOL
+  - SM-FW-UPDATE
+  - FLOW-FW-UPDATE
+  verificationMethods: *id001
+  verificationCriteria: Oracle tests run the SDK's hxupdate client and reference unit against the service with
+    real packages.
+- id: REQ-FW-042
+  title: Header last
+  text: While a partition is open for update, the firmware shall keep the partition's header invalid.
+  notes: Invariant I1 of spec 08 §7.8; the header is written only by a finish whose read-back data match the
+    descriptor's Fletcher pair and the storage header and, for a host copy, pass the image checks of spec 02
+    §4.1. An open is taken only directly after an accepted select.
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: The invariant checks after every request and after a power cut at every write; the
+    machine invariant INV-UPD-HEADER-LAST.
+- id: REQ-FW-043
+  title: One bootable host copy
+  text: While the firmware is in update mode, the firmware shall keep one host partition with a valid header.
+  notes: Invariant I2 of spec 08 §7.8, stricter than §7.4 (select and open are refused unless the other host copy
+    is valid in header, data CRC and image checks, or the target is itself invalid). It holds from the first
+    moment one copy is valid, so that a unit with two bad copies can be repaired.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: The twin-open tests, the table of all copy states (rules.rs) and the trace replay; the
+    machine invariant INV-UPD-TWIN.
+- id: REQ-FW-044
+  title: Writes inside the partitions
+  text: While the firmware is in update mode, the firmware shall write only inside the 16 firmware partitions.
+  notes: Invariant I3 of spec 08 §7.8.
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods: *id001
+  verificationCriteria: The invariant checks of the write log after every request.
+- id: REQ-FW-045
+  title: Start after a power cut
+  text: If power fails during an update write, then the firmware shall start next in update mode or in normal
+    mode with 16 valid partitions.
+  notes: Invariant I4 of spec 08 §7.8. Shown on a model of the storage; how a real card ends a write that loses its
+    power is not known. In update mode the M4 feeds the watchdog only while the M0 runs (heartbeat, fault record),
+    so a dead USB side ends in a reset too.
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: A power cut at every write of the oracle tests; the machine invariant
+    INV-UPD-NORMAL-VALID.
+- id: REQ-FW-046
+  title: Update mode that cannot run
+  text: If update mode cannot run, then the firmware shall show the failure on the display without a normal
+    start.
+  notes: No USB core for the update pipe, or an eMMC the start-up rule cannot read (ohfw_update::startup::start);
+    the host halts until a power cycle tries again (spec 08 §7.8).
+  status: verified
+  realizes:
+  - CAP-FW-SAFE-UPDATE
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-UPDATE
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: startup::tests::update_mode_without_its_service_fails_safe; the machine invariant
+    INV-UPD-NORMAL-VALID.
+# ---- DSP boot, link and graph (docs/dsp-protocol.md, docs/dsp-engine.md, docs/host-architecture.md) ----
+- id: REQ-FW-050
+  title: DSP boot
+  text: When the unit starts, the firmware shall boot both DSPs from the engine image of record 2.
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-DSP-LINK
+  - FLOW-FW-DSP-START
+  verificationMethods: *id001
+  verificationCriteria: Simulator scenarios boot both DSPs and receive HELLO from each.
+- id: REQ-FW-051
+  title: HELLO first
+  text: When a DSP link starts, the firmware shall send HELLO with the DSP's number as the link's first message.
+  status: implemented
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  - SM-FW-DSP-LINK
+  verificationMethods: *id001
+  verificationCriteria: Simulator scenarios and dsp-tests check that a DSP starts its audio I/O only after HELLO.
+- id: REQ-FW-052
+  title: DSP recovery
+  text: When a DSP link watchdog fires, the firmware shall boot that DSP again.
+  notes: DSPs that were given up are the exception (REQ-FW-339). docs/dsp-protocol.md §1 Recovery; the link restarts with a new epoch whether the boot succeeded or not.
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-DSP-LINK
+  verificationMethods: *id001
+  verificationCriteria: A simulator scenario stops a DSP and checks that the host boots it again.
+- id: REQ-FW-053
+  title: Silent while a graph is built
+  text: While a DSP graph is being built, the firmware shall keep that DSP's graph outputs silent.
+  notes: GRAPH_BEGIN fades out over 4 ms, a graph being built does not run (docs/dsp-protocol.md §7).
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-DSP-GRAPH
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: dsp-tests of the graph rebuild; the machine invariant INV-GRAPH-SILENT.
+- id: REQ-FW-054
+  title: Graph goes live set up
+  text: When a new DSP graph goes live, the firmware shall start every node of the graph from its finished set-up.
+  notes: Idle set-up work must be finished before activation, so the output does not depend on how long the
+    build took (docs/dsp-protocol.md §7).
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-DSP-GRAPH
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: renders/det_check.sh (bit-identical output); the machine invariant INV-GRAPH-SETUP-DONE.
+- id: REQ-FW-055
+  title: Block-accurate message timing
+  text: When a host message reaches its due block, the firmware shall apply the message at the start of that
+    block.
+  notes: docs/dsp-protocol.md §7; messages act in their order, behind GRAPH_END from the activation on.
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-DSP-GRAPH
+  verificationMethods: *id001
+  verificationCriteria: LOAD words 9, 11 and 12 stay 0 in every render; renders/det_check.sh.
+- id: REQ-FW-056
+  title: Chain placement on the DSPs
+  text: When the musician selects a preset, the firmware shall place the guitar chain on DSP 1 up to its first
+    block on DSP 2 with every later block on DSP 2.
+  notes: One crossing of the DSP 1 to DSP 2 link (docs/host-architecture.md §4, docs/editor-protocol-impl.md §4).
+  status: verified
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the graph compiler.
+- id: REQ-FW-057
+  title: DDR2 size reported
+  text: When HELLO reaches a DSP, the firmware shall report the DDR2 size the DSP's boot probe found with its
+    self-test results.
+  notes: HELLO self-test bits 1-3 and the DDR2 MiB; the looper is sized to the memory found (docs/dsp-protocol.md
+    §4, docs/dsp-io.md).
+  status: implemented
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-DSP-GRAPH
+  verificationMethods: *id001
+  verificationCriteria: renders/ddr2_check.sh boots the image on boards with smaller DDR2 parts.
+# ---- controls and screen (docs/host-ui.md) ----
+- id: REQ-FW-058
+  title: First DSP boot retried
+  text: If the first DSP boot fails, then the firmware shall boot the DSPs again up to three attempts and report a
+    boot that still fails on the display.
+  notes: Each failed attempt is logged; no engine image is not retried (ohfw_app::dsp::first_boot).
+  status: verified
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-DSP-LINK
+  - FLOW-FW-DSP-START
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: a_failed_first_start_is_tried_again_and_reported; the machine invariant
+    INV-LINK-FIRST-BOOT-RETRIED.
+- id: REQ-FW-060
+  title: Footswitch functions
+  text: When the musician presses a footswitch, the firmware shall perform the function the current footswitch
+    mode assigns to that footswitch.
+  notes: Modes and assignments in docs/host-ui.md §3-8; the toe switch counts as a footswitch.
+  status: implemented
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-CONTROLS
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Host tests per footswitch mode; simulator scenarios press the footswitches.
+- id: REQ-FW-061
+  title: Knobs
+  text: When the musician turns a knob, the firmware shall change the value the current page assigns to that knob.
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-CONTROLS
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Host tests turn each page's knobs and check the values.
+- id: REQ-FW-062
+  title: Panel buttons
+  text: When the musician presses a panel button, the firmware shall perform the page action of docs/host-ui.md
+    for that button.
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-CONTROLS
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the page navigation.
+- id: REQ-FW-064
+  title: Footswitch LEDs
+  text: The firmware shall light each footswitch LED ring in the colour of its footswitch's current function state.
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PANEL-LINK
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the LED colours per mode.
+- id: REQ-FW-065
+  title: Expression pedals
+  text: When the musician moves an expression pedal, the firmware shall set the pedal's assigned target from the
+    pedal position between its heel and its toe.
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FLOW-FW-PLAY
+  - FU-FW-HOST-M4
+  - IF-FW-CONTROLS
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the position in the range that was found, and of the pedal targets.
+- id: REQ-FW-066
+  title: Panel started without reprogramming
+  text: When the unit starts, the firmware shall start the panel controller without reprogramming it.
+  notes: ADR-FW-PANEL-KEEPS-UNIT-FIRMWARE; spec 06 §2.3 normal start with its hold-offs.
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: constraint
+  appliesTo:
+  - EVT-POWER-ON
+  - FU-FW-HOST-M4
+  - IF-FW-PANEL-LINK
+  verificationMethods:
+  - test
+  - inspection
+  verificationCriteria: Simulator scenario of the panel start; inspection that no panel programming code exists.
+- id: REQ-FW-067
+  title: Continue without the panel
+  text: If the panel controller stays silent, then the firmware shall report it with the firmware continuing
+    without the panel.
+  status: implemented
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PANEL-LINK
+  verificationMethods: *id001
+  verificationCriteria: Simulator scenario with a silent panel.
+- id: REQ-FW-068
+  title: Start-up screen
+  text: When the unit starts, the firmware shall show a start-up screen on the LCD until the first page is drawn.
+  notes: docs/host-architecture.md §2 step 2 (splash in frame buffer 0; also "update mode" and storage preparation).
+  status: implemented
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-CONTROLS
+  - EVT-POWER-ON
+  verificationMethods: *id001
+  verificationCriteria: Simulator scenarios capture the LCD at start.
+# ---- always-on functions (docs/host-ui.md §8-9, docs/dsp-protocol.md §6-7) ----
+- id: REQ-FW-070
+  title: Tuner
+  text: While the tuner is on, the firmware shall show the note of the guitar input with its deviation in cents.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - SM-FW-TUNER
+  verificationMethods: *id001
+  verificationCriteria: dsp-tests within 1 cent on a steady note; host tests of the tuner page.
+- id: REQ-FW-071
+  title: Tuner mutes the sounds
+  text: While the tuner is on, the firmware shall mute the guitar, the keys and the drums.
+  notes: The tuner's COMMAND 1 mutes the outputs of its DSP (docs/dsp-protocol.md §6), re-sent on every rebuild;
+    the host mutes the strips of all three parts, as keys and drums may play on the other DSP. Leaving the
+    tuner page turns the tuner off.
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - SM-FW-TUNER
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: Host tests the_tuner_starts_when_the_sounds_have_faded_out and leaving_the_page_ends_the_tuner,
+    dsp-tests of the tuner mute; the machine invariant INV-TUNER-MUTED.
+- id: REQ-FW-072
+  title: Tap tempo
+  text: When the musician taps the tempo, the firmware shall set the tempo from the interval between the taps.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the tap tempo.
+- id: REQ-FW-073
+  title: Metronome
+  text: While the metronome is on, the firmware shall click on every beat of the transport.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: dsp-tests of the metronome against the transport.
+- id: REQ-FW-074
+  title: Looper
+  text: When a looper command arrives, the firmware shall apply the command to the loop by the looper rules of
+    docs/dsp-protocol.md §6.
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FU-FW-HOST-M4
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: dsp-tests of the looper; formal/engine/looper.qnt; the SM-FW-LOOPER invariants.
+- id: REQ-FW-075
+  title: Looper commands never stall audio
+  text: When a looper command arrives, the firmware shall finish the command without stopping the audio of that
+    block.
+  notes: UNDO clears the layer in the background; an OVERDUB asked for meanwhile starts when the sweep ends.
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - SM-FW-LOOPER
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: WCET facts of the looper's undo sweep; the invariant INV-LOOP-NO-OVERDUB-DURING-UNDO.
+- id: REQ-FW-076
+  title: MIDI clock in
+  text: Where MIDI clock in is on, when MIDI clock arrives, the firmware shall follow the tempo of the clock.
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the clock follower; dsp-tests of the transport sync.
+- id: REQ-FW-077
+  title: MIDI clock out
+  text: Where MIDI clock out is on, the firmware shall send 24 MIDI clock messages per beat on DIN with a copy
+    on USB.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the clock output.
+- id: REQ-FW-078
+  title: MIDI routing
+  text: When a MIDI message arrives, the firmware shall forward the message to the MIDI outputs its routing settings
+    select.
+  notes: DIN thru, DIN to USB, USB to DIN (docs/host-ui.md §9).
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the router.
+- id: REQ-FW-079
+  title: MIDI control map
+  text: When a MIDI control message arrives on the control channel, the firmware shall perform the function the
+    MIDI map of docs/host-ui.md §9 assigns to it.
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the program change and control change map
+    (a_program_change_needs_the_setting, the_control_channel_steps_through_snapshots, controllers_59_67_and_68_are_toe_looper_mode_and_tuner).
+# ---- storage, USB drive and library (docs/preset-format.md, docs/host-usb.md, docs/editor-protocol-impl.md) ----
+- id: REQ-FW-080
+  title: Torn writes keep the previous copy
+  text: If a store write is torn, then the firmware shall keep the previous copy of the slot current.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-PRESET-FORMAT
+  verificationMethods: *id001
+  verificationCriteria: a_torn_write_keeps_the_previous_file.
+- id: REQ-FW-081
+  title: Backup store
+  text: When the musician asks for a backup, the firmware shall copy every non-empty slot of store A into store B.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FLOW-FW-STORE
+  - FU-FW-HOST-M4
+  verificationMethods: *id001
+  verificationCriteria: Host tests of backup and restore.
+- id: REQ-FW-082
+  title: Foreign drive region left alone
+  text: If the drive region holds other content, then the firmware shall play without a store and without writing
+    to the eMMC.
+  status: implemented
+  realizes:
+  - CAP-FW-SAFE-DEPLOYMENT
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the drive claim's uniformity check.
+- id: REQ-FW-083
+  title: USB drive mode
+  text: When the musician asks for the USB drive, the firmware shall present the USB-drive volume to the computer
+    as USB mass storage.
+  status: implemented
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - FU-FW-HOST-M4
+  - IF-FW-USB-DRIVE
+  - SM-FW-USB
+  - FLOW-FW-DRIVE
+  verificationMethods: *id001
+  verificationCriteria: MSC tests of the SCSI commands; simulator scenario of drive mode.
+- id: REQ-FW-469
+  title: The drive moves any length unchanged
+  text: While the computer owns the USB drive, the firmware shall move the sectors of a command of any length
+    unchanged.
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - IF-FW-USB-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Simulator scenario drive-sizes: files of 1 byte, 20,480 and 20,481 bytes, 32 KiB and 1
+    MiB, each written and read back in one command.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+- id: REQ-FW-470
+  title: No old data on the card
+  text: If a USB transfer of the drive arrives incomplete, then the firmware shall write nothing of it to the
+    card and report the command as failed.
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - IF-FW-USB-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Simulator scenario drive-short: a command whose data ends early leaves the sectors as
+    they were.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+- id: REQ-FW-471
+  title: The drive goes on after an error
+  text: If a command of the USB drive fails, then the firmware shall report its status and carry out the next
+    command.
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - IF-FW-USB-DRIVE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Simulator scenario drive-errors: card errors that pass and that last, in the middle and
+    in the last piece, of reads and writes, and a reset by the computer; the unit test
+    an_answer_fits_the_announced_data_phase.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+- id: REQ-FW-084
+  title: Drive accesses bounded
+  text: While the computer owns the USB drive, the firmware shall refuse every sector access outside the USB-drive
+    volume.
+  status: implemented
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M0
+  - FU-FW-HOST-M4
+  - IF-FW-USB-DRIVE
+  - SM-FW-USB
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: MSC bounds tests on the M0; the BSP window check on the M4.
+- id: REQ-FW-085
+  title: Library verified on import
+  text: When the computer releases the USB drive, the firmware shall check each new library file before its item can be
+    used.
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-USB
+  - FLOW-FW-DRIVE
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the import scan with good, damaged and unlicensed files.
+- id: REQ-FW-086
+  title: Bad library files never loaded
+  text: If a library file fails its verification, then the firmware shall never send the file's content to a DSP.
+  status: implemented
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the library with rejected files.
+- id: REQ-FW-087
+  title: Uploads verified before commit
+  text: When an upload ends, the firmware shall commit the uploaded file to the drive only after its verification.
+  notes: Until UPLOAD_END nothing on the volume changes (docs/editor-protocol-impl.md §6).
+  status: verified
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-EDITOR-PROTOCOL
+  - SM-FW-USB
+  - FLOW-FW-UPLOAD
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: Host tests an_upload_goes_on_where_it_was and a_file_that_is_not_what_was_announced_is_refused;
+    the invariant INV-USB-UPLOAD-RUN-FREE.
+- id: REQ-FW-088
+  title: First start
+  text: If the preset store is empty, then the firmware shall write an empty preset with one song into the store.
+  notes: The base has no sounds, so there are no factory presets.
+  status: approved
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the first start.
+# ---- presets, songs and settings ----
+- id: REQ-FW-090
+  title: Edited marker
+  text: When the musician changes a parameter, the firmware shall mark the current preset as edited until it is
+    saved or another preset is loaded.
+  notes: The header shows '*' (docs/host-ui.md §2).
+  status: verified
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-PRESET
+  verificationMethods:
+  - test
+  - analysis
+  verificationCriteria: Host tests; the invariant INV-PRESET-CLEAN-STORED.
+- id: REQ-FW-091
+  title: Preset save
+  text: When the musician saves a preset, the firmware shall write the preset into its slot of the store.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FLOW-FW-STORE
+  - FU-FW-HOST-M4
+  - SM-FW-PRESET
+  verificationMethods: *id001
+  verificationCriteria: Host tests save and reload a preset.
+- id: REQ-FW-092
+  title: Song steps
+  text: When the musician selects a song step, the firmware shall load the step's preset with the step's snapshot.
+  status: verified
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FLOW-FW-PRESET-LOAD
+  - FU-FW-HOST-M4
+  - SM-FW-SONG
+  verificationMethods: *id001
+  verificationCriteria: Host tests of songs.
+- id: REQ-FW-093
+  title: Settings kept
+  text: When the musician changes a setting, the firmware shall store the settings in their slot of the store.
+  status: verified
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FLOW-FW-STORE
+  - FU-FW-HOST-M4
+  verificationMethods: *id001
+  verificationCriteria: Host tests of the settings round trip.
+- id: REQ-FW-094
+  title: Store write errors
+  text: If a store write fails, then the firmware shall report the failure while keeping the preset in memory.
+  notes: docs/host-testing.md (emmc-errors scenario, robustness tests).
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-PRESET
+  verificationMethods: *id001
+  verificationCriteria: a_failed_save_is_said_and_the_edit_stays; the emmc-errors scenario; the
+    SM-FW-PRESET transitions TR-PRESET-SAVE-FAILED(-CLEAN).
+- id: REQ-FW-095
+  title: Malformed MIDI
+  text: If malformed MIDI input arrives, then the firmware shall discard the input it cannot parse.
+  notes: Its MIDI state stays bounded and the controls keep working (docs/host-testing.md, midi-flood).
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - IF-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: random_bytes_do_not_stop_the_midi_input and a_flood_of_midi_leaves_the_unit_in_order; the midi-flood scenario.
+- id: REQ-FW-096
+  title: Restore backup
+  text: When the musician asks for a restore, the firmware shall copy every non-empty slot of store B into store A.
+  notes: docs/preset-format.md §2, docs/host-ui.md §10.
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods: *id001
+  verificationCriteria: Host tests of backup and restore.
+- id: REQ-FW-097
+  title: Factory reset
+  text: When the musician asks for a factory reset, the firmware shall delete all presets, songs and settings and
+    write what a first start writes (REQ-FW-088).
+  notes: The base has no sounds, so there are no factory presets to go back to.
+  status: implemented
+  realizes:
+  - CAP-FW-ALWAYS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods: *id001
+  verificationCriteria: Host test a_reset_deletes_presets_and_settings.
+- id: REQ-FW-098
+  title: Synth controllers from MIDI
+  text: When a MIDI controller message arrives on the synth channel, the firmware shall pass the message's value
+    to the synth engine with pitch bends scaled to the preset's bend range.
+  notes: docs/host-ui.md §5 (pitch bend, CC 1, CC 11, CC 64, channel aftertouch); the engine controls of
+    docs/dsp-protocol.md (PITCHBEND, CONTROL). Spec gap found 2026-12-04 (code without a requirement).
+  status: verified
+  realizes:
+  - CAP-FW-SYNTH
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-MIDI
+  verificationMethods: *id001
+  verificationCriteria: bend_and_controllers_reach_the_instrument and the_control_channel_does_not_play_the_keys.
+- id: REQ-FW-099
+  title: Ending a song
+  text: When the musician ends the song, the firmware shall return the preset footswitches to the presets of the
+    current bank.
+  notes: docs/host-ui.md §4 (ACTION on the songs page). Before 2026-12-05 a started song could not be left.
+  status: verified
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - SM-FW-SONG
+  verificationMethods: *id001
+  verificationCriteria: a_song_is_played_step_by_step_and_left; the invariant INV-SONG-STEPS.
+# ---- DSP engine runtime (spec gaps found by the C trace links, 2026-12-06;
+# approved by an AI agent) ----
+- id: REQ-FW-120
+  title: Parameter ramps
+  text: When a host message reaches its due block, the firmware shall move each smoothed block parameter that the
+    message sets to its clamped new value in equal steps per audio block over the message's ramp time.
+  notes: PARAM_SET (docs/dsp-protocol.md §5); a non-finite value is refused, an integer or unsmoothed parameter or a
+    ramp of 0 ms takes the value at once, a ramp is capped at one minute (dsp/engine/graph.c graph_param). Spec gap
+    found by the C trace links; approved 2026-12-06 by an AI agent, which the owner allowed in general.
+  status: approved
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  - FLOW-FW-PLAY
+  verificationMethods: *id001
+  verificationCriteria: dsp-tests parameter changes without clicks (param_ramp_is_smooth and the other graph tests).
+- id: REQ-FW-121
+  title: Meter and load reports
+  text: The firmware shall report the levels of each subscribed graph buffer with the DSP's block load to the host
+    once per report period the host sets.
+  notes: Levels are peak and RMS, the load is average and peak with the overrun and timing counters. METER_SUB and LOAD_SUB set the periods, METERS and LOAD carry the reports (docs/dsp-protocol.md §4, §5).
+    The first LOAD after a subscription tells of its own period only, too (dsp-tests reports).
+    Spec gap found by the C trace links; approved 2026-12-06 by an AI agent, which the owner allowed in general.
+  status: approved
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods: *id001
+  verificationCriteria: dsp-tests of the meter and load reports; the LOAD counters that must stay 0 in the
+    simulator renders.
+- id: REQ-FW-122
+  title: Node memory arenas
+  text: The firmware shall hold the memory of each DSP graph node in that DSP's arenas until the next graph is
+    built.
+  notes: State and delay-line memory, internal and DDR2. dsp/engine/mem.c (bump arenas, the looper's own DDR2 arena, the two resource banks); a node whose
+    memory does not fit is refused at NODE_ADD. Spec gap found by the C trace links; approved 2026-12-06 by an AI agent, which the owner allowed in general.
+  status: approved
+  realizes:
+  - CAP-FW-LAYERING
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods: *id001
+  verificationCriteria: dsp-tests that build whole chains in the external arenas (mem_set_ext in harness/dsp-tests/c/shim.c) and rebuild graphs.
+- id: REQ-FW-123
+  title: Audio block exchange
+  text: The firmware shall exchange one audio block per audio period of each DSP's graph buffers with the audio
+    ports that docs/dsp-io.md assigns to that DSP.
+  notes: The converter TDM channels, the USB audio channels of DSP 1, the DSP 1 to DSP 2 link port. dsp/engine/hw_main.c (SPORT1 TDM with chained DMA, SPORT2/3 for USB audio, link port blocks DSP 1 to
+    DSP 2). Spec gap found by the C trace links; approved 2026-12-06 by an AI agent, which the owner allowed in general.
+  status: approved
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods: *id001
+  verificationCriteria: dsp-render boots the engine image on both simulated DSPs and checks the audio through the
+    converters and the link (LOAD counters of block hand-off at 0).
+- id: REQ-FW-124
+  title: DSP board start
+  text: When the unit starts, the firmware shall set each DSP's core clock with its pin routing before the DSP starts
+    its audio.
+  notes: The pin routing covers the converter, link port and host link signals. PLL sequence of HWR 23-4, SRU routing of docs/dsp-io.md (dsp/engine/hw_main.c, hw_spi_dma.c). Spec gap
+    found by the C trace links; approved 2026-12-06 by an AI agent, which the owner allowed in general.
+  status: approved
+  realizes:
+  - CAP-FW-GUITAR-BASS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FLOW-FW-DSP-START
+  verificationMethods: *id001
+  verificationCriteria: dsp-render boots the engine image in the simulator, which checks the PLL and SRU set-up.
+# ---- sound modules (open-helixlt-sounds docs/sound-modules.md): one per capability ----
+- id: REQ-FW-130
+  title: No sound in the base
+  text: The firmware shall play every effect and every instrument from a sound module of the library.
+  notes: 'AI approved: claude-opus-5-6 2026-12-22'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: A test lists the classes of the engine image and finds only mixer, tuner, looper, metronome and guard; a simulator
+    scenario plays a preset of modules.
+- id: REQ-FW-131
+  title: Library changed without an update
+  text: When the user changes the library, the firmware shall add or remove the sound module without a write to the
+    firmware partitions.
+  notes: 'AI approved: claude-opus-5-6 2026-12-22'
+  status: approved
+  realizes:
+  - CAP-FW-LIBRARY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: A simulator scenario uploads, plays and deletes a module and compares the firmware partitions before and after.
+- id: REQ-FW-132
+  title: A bad module does not stop the unit
+  text: If a sound module fails, then the firmware shall continue to play without that sound module.
+  notes: 'AI approved: claude-opus-5-6 2026-12-22'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: Simulator scenarios load a damaged image, a module that overruns its time and a module that stops the DSP;
+    after each, the unit plays the rest of the preset and reports the module.
+- id: REQ-FW-133
+  title: Screens from the module
+  text: The firmware shall draw the controls of a sound module from the UI tree in its module file.
+  notes: 'AI approved: claude-opus-5-6 2026-12-22'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-UI
+  - IF-FW-MODULE-SCREEN
+  - FU-FW-HOST-M4
+  - FLOW-FW-MODULE
+  verificationMethods:
+  - test
+  verificationCriteria: Image tests of every widget; a module unknown to the firmware shows its pages without a code change.
+- id: REQ-FW-134
+  title: One set of limits
+  text: The firmware shall take the room for sound modules on each DSP from the limits.toml of open-helixlt-sounds.
+  notes: 'ADR-FW-BUDGET. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: constraint
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: A host test compares the room of the planner with the file; a dsp-test measures the engine under stress and
+    finds the room of the file free on each DSP.
+- id: REQ-FW-135
+  title: Tools counted while in use
+  text: If a tool lacks room, then the firmware shall refuse the tool with a message.
+  notes: 'The tools are looper and metronome; they count only while they are in use. For the tuner the sounds rest (REQ-FW-282). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: Host tests switch the looper and the metronome on beside a preset that leaves room for it and beside one that does not.

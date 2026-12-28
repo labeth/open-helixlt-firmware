@@ -1,0 +1,6 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "hslider", "label": "Drive", "varname": "drive", "init": 1, "min": 0, "max": 10, "step": 0.01},
+  {"type": "nentry", "label": "Curve", "varname": "curve", "init": 0, "min": 0, "max": 1, "step": 1, "meta": [{"style": "menu{'Soft':0;'Hard':1}"}]},
+  {"type": "hbargraph", "label": "Out", "varname": "out", "min": 0, "max": 2},
+  {"type": "hbargraph", "label": "Drive now", "varname": "now", "min": -10, "max": 0}
+]}]

@@ -1,0 +1,236 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-452
+  title: The shown pattern plays without an order
+  text: 'While a preset has no order of patterns, the firmware shall play the pattern that the sequencer page shows.'
+  notes: 'A new preset has no order. The rule is in the engine side of the host alone, so that it holds after a load, a restart of a DSP and a change of a note too: a DSP that gets an empty order plays nothing. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PLAY
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests that choose a preset, start the drums with the footswitch and read the notes of the first step from the messages to a DSP, also after another pattern, another note, a new sound and an order that is forgotten.'
+- id: REQ-FW-453
+  title: A preset changes nothing before it plays
+  text: 'While a chosen preset waits for its graph, the firmware shall leave the sound of the preset that plays as it is.'
+  notes: 'Snapshot, tempo, pattern, mixer, controls and what is on begin with the preset, also when they come from a step of a song or a snapshot controller right behind the program change. A preset that is refused (REQ-FW-263, REQ-FW-277), or whose data does not come, leaves no trace: the screen shows the preset that plays again with its snapshot and tempo. The keys that are down end when a preset is chosen (REQ-FW-001). The place in a song is that of the musician and stays, so that the next step can be reached. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with program change and snapshot controller in one go, a tapped tempo, a step of a song and a shown pattern before a preset that is refused, and with one that is taken: nothing but the end of notes goes out before its graph.'
+- id: REQ-FW-454
+  title: Pedals keep their place
+  text: 'When the firmware changes what a pedal moves, the firmware shall set the target of the pedal from the position of the pedal.'
+  notes: 'After a load, a refused load, the end of the tuner, a turn at the mixer, another snapshot and at power-on: a pedal at the heel stays at the heel without being moved. Until a pedal has been read it moves nothing. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests that move a volume pedal by its controller and then load a preset, use the tuner, turn a pan, change the snapshot and choose a refused preset; a first reading at the heel.'
+- id: REQ-FW-455
+  title: A held button is not in the preset
+  text: 'While the musician holds a button of a sound, the firmware shall leave the preset with its snapshots unchanged.'
+  notes: 'The page shows the button as on. When the snapshot or the preset changes meanwhile, the button is off again in what plays. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests that hold a button over a change of the snapshot, of the page and of the preset.'
+- id: REQ-FW-456
+  title: A preset that is too large is told at the change
+  text: 'When a change makes the preset larger than a place of the store, the firmware shall tell the musician what to remove.'
+  notes: 'A place holds 4076 bytes. 22 sounds with 12 controls each, all 96 snapshot values and 8 full patterns are more. SAVE and the editor say the same, and store nothing. Sounds that take all of both DSPs with some patterns fit. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests that build the largest preset from the limits in the code, add steps until it is told, and save; what fits comes back whole.'
+- id: REQ-FW-457
+  title: A preset stored from the computer in the place in use
+  text: 'When the editor stores a preset in the place of the preset in use, the firmware shall play the stored preset unless the preset in use has unsaved changes.'
+  notes: 'Otherwise SAVE on the unit would replace it with the old one without a word. When the musician has changed the preset on the unit and not saved, his version goes on as edited, and a message says that SAVE replaces the other one. When the place is freed, the preset in use counts as edited. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests over the editor protocol with an unchanged preset, one with unsaved changes on the unit (they stay, and the message comes), one that plays already, and a place that is freed.'
+- id: REQ-FW-458
+  title: The preset saved last comes up
+  text: 'When the musician saves the preset to another place, the firmware shall start with that place after power-off.'
+  notes: 'The place that is shown and the place that is kept for the start are the same. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test that saves to another place and reads the store again.'
+- id: REQ-FW-459
+  title: Looper controllers by their value
+  text: 'When a controller of the looper arrives, the firmware shall give the looper the command of the value of the controller.'
+  notes: 'Spec 10 section 2.2: 60 overdub or record, 61 stop or play, 65 forwards or backwards, 66 full or half speed, the second from 64 on. The state of the loop does not matter, so that the same message twice does the same. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - IF-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests of both halves of the values in two states of the loop, each twice.'
+- id: REQ-FW-460
+  title: A cleared loop starts afresh
+  text: 'When the musician clears the loop, the firmware shall set the looper to forwards at full speed.'
+  notes: 'Otherwise the next loop would play backwards or at half speed. The footswitches of the looper mode are lit while the loop runs backwards or at half speed. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with both, a clear, and the lights before and after.'
+- id: REQ-FW-461
+  title: Every step of a song by foot
+  text: 'While a song runs, the firmware shall offer the step before and the step after the current step on the footswitches.'
+  notes: 'A song has up to 64 steps and there are ten footswitches: they show the steps around the one that plays. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test that goes through a song of 23 steps and back by the labels of the footswitches.'
+- id: REQ-FW-462
+  title: The sustain pedal over a change
+  text: 'While the sustain pedal is down, the firmware shall hold the notes that are played, also after a change of the preset or the octave.'
+  notes: 'The notes that sounded before the change end with it. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with the pedal down over both changes.'
+- id: REQ-FW-463
+  title: The loop ends with its preset
+  text: 'When another graph goes to DSP 2, the firmware shall show an empty looper.'
+  notes: 'The loop is in the graph (docs/dsp-protocol.md). A late report of the loop before does not count, or the first push of Record would do nothing. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with a report of the old graph after the new one was chosen, and the first push of Record.'
+- id: REQ-FW-464
+  title: Other content of the store ends the song
+  text: 'When the store has other content, the firmware shall end the song that runs.'
+  notes: 'After a reset or a backup that was put back the song may be another one or none; the footswitches would do nothing. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-STORE
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test of a reset while a song runs.'
+- id: REQ-FW-465
+  title: A cancelled choice of a sound
+  text: 'If the musician leaves the list of sounds without a choice, then the firmware shall select the sound that was selected before.'
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests with both ways out of the list.'
+- id: REQ-FW-467
+  title: The nodes of a DSP counted
+  text: 'The firmware shall place the sounds of a preset so that no DSP gets more than 32 nodes.'
+  notes: 'The engine refuses the 33rd (ENGINE_MAX_NODES). 14 nodes are the engine''s own; a sound that runs for each side takes two, and one more mixes an input. 22 cheap mono sounds behind stereo ones need 41. When no split fits, the preset is refused in words like one with too much time (REQ-FW-263). AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-PRESET-LOAD
+  verificationMethods:
+  - test
+  verificationCriteria: 'Host tests that compare the count with the nodes of the graphs that are built, with 22 sounds of which most run twice, and with a preset that has too many for any split.'
+- id: REQ-FW-468
+  title: MIDI messages leave whole
+  text: 'The firmware shall send every MIDI message whole or not at all.'
+  notes: 'A SysEx message of up to 4096 bytes is longer than the ring of the MIDI socket and than the queue of the M0: it waits and goes out in parts. Messages of the clock go between them. A computer that does not listen loses what is sent meanwhile. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  - FLOW-FW-MIDI
+  - IF-FW-MIDI
+  verificationMethods:
+  - test
+  verificationCriteria: 'Unit tests of the queue with a SysEx message of 4000 bytes between two notes through a ring of 512 bytes; review of the way over the mailbox.'
+- id: REQ-FW-474
+  title: Files that the library has no room for
+  text: 'If the drive holds more files than the library takes, then the firmware shall show the files that are left out with the reason.'
+  notes: 'The index holds 256 files, the sounds before the responses and the models. Before, the rest was missing without a word. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-CONTROLS
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: 'A host test with three files too many.'

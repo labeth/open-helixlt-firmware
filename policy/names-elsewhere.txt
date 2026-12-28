@@ -1,0 +1,41 @@
+# Files that the records and the documentation name and that are not in this repository (tests/names.rs).
+# name | in REPOSITORY              a neighbour has it; compared where the neighbour stands beside this checkout
+# name | made: by what and where    a run or a build writes it
+# name | example: of what           a name for the reader to fill in
+# name | others: whose it is        a file of a project that is not ours
+# name | past: why it is named      a decision or a note tells what was then; no test and no requirement may rest on it
+abi/limits.toml | in open-helixlt-sounds
+block.h | in open-helixlt-sounds
+crates/soundc/c/bench_rt.c | in open-helixlt-sounds
+crates/soundpack/abi/limits.toml | in open-helixlt-sounds
+docs/editor-protocol.md | in open-helixlt-sounds
+docs/formats.md | in open-helixlt-sounds
+docs/sound-modules.md | in open-helixlt-sounds
+docs/usb-drive.md | in open-helixlt-sounds
+docs/safety.md | in open-helixlt
+fuzz/fuzz_targets/module.rs | in open-helixlt-sounds
+library/test/loudest.py | in open-helixlt-sounds
+limits.toml | in open-helixlt-sounds
+rt.c | in open-sharc-toolchain
+scripts/miri.sh | in open-helixlt-sdk
+scripts/registers.sh | in open-helixlt-sdk
+sound-modules.md | in open-helixlt-sounds
+usb-drive.md | in open-helixlt-sounds
+docs/link-protocol.md | in open-helixlt-sdk
+docs/unknown-on-a-unit.md | in open-helixlt-sdk
+link-protocol.md | in open-helixlt-sdk
+formal/update/update.qnt | in open-helixlt-sdk
+TRACE-MATRIX.json | made: by model/generate.sh, not committed
+host/target/ohfw/sim/report.txt | made: by a run of the scenarios
+sdk-pin.txt | made: by a build of the images, beside them
+host/tests/sim/NAME.txt | example: a scenario of the reader
+name.presets.json | example: the presets beside a sound
+link_dma.c | past: the SDK's file that ours was written after
+engine/hw_spi_isr.s | past: the word by word interrupt before the chained DMA
+hw_spi_isr.s | past: the word by word interrupt before the chained DMA
+dspwire.rs | past: a decision names where the code then stood
+dsp/lib/rv_kern.c | past: a decision names files from before sounds were modules
+rv_kern.h | past: a decision names files from before sounds were modules
+dsp/blocks/reverb.c | past: a decision names files from before sounds were modules
+dsp/lib/snd_lightamp.c | past: a decision names files from before sounds were modules
+snd_la_data.c | past: a decision names files from before sounds were modules

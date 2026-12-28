@@ -1,0 +1,6 @@
+# Whatever the RAM holds at power-on is no sign.
+#! time 1500ms
+#! args --ram-at-power-on random:7
+#! expect start service usb !loaded !fault !start2
+1s     usb enumerate dev
++0     usb config 1

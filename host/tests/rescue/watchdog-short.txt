@@ -1,0 +1,7 @@
+# The loader's watchdog has a protected time of 1 s, shorter than an access to the card may take: nothing is written.
+#! time 60s
+#! args --chip-restarts 3
+#! loader reg=0x40080004:0x2DC6C0,reg=0x40080000:0x13,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! client copies
+#! expect start service usb !start2 !fault
+#! expect-text client "record 0: valid, refused: the addressing of the card is not proven"

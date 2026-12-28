@@ -1,0 +1,39 @@
+# A backup of the presets is written and put back while a note rings and the drive has 2 MB left (with --dsp
+# and OHFW_SOUNDS, a directory with the module `ping`): the note rings on, other notes sound at once, and no
+# pass of the main loop is long. The preset that plays is the one that is put back, so it is not loaded again.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! drive-left 2048
+#! time 7.2s
+#! args --dai-out dsp2:P18=out.wav
+#! expect console "preset 'ping' plays after"
+#! expect console "message Backup written"
+#! expect console "message Backup restored"
+#! expect file changed 4f4801041080
+#! expect text list "ping"
+#! expect !text list "tame"
+#! expect wav-gap out.wav 6 2.4 6.1 5
+#! expect wav-from out.wav 6 6.2 20
+#! expect passes 2.2 6.65 10000
+#! expect !console "Storage error"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "missed blocks"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 ping put1
+2.0s   midi cf 0a
+2.3s   midi 90 3c 64
+2.5s   midi bf 71 01
+# the message that the library has been read; a read holds up what follows it until there is something
+3.9s   usb bulk-in 0x85 20480 read
+4.1s   editor put 11 tame put2
+4.3s   midi bf 71 00
+# the message that the presets have changed
+5.9s   usb bulk-in 0x85 20480 changed
+6.0s   editor presets list
+6.15s  midi 80 3c 00
+6.2s   midi 90 3c 64

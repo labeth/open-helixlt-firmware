@@ -1,0 +1,7 @@
+# Footswitches 6 and 12 after 5 s lead to the maker's firmware through a watchdog reset. It runs on
+# beyond the time of our watchdog.
+#! time 11s
+#! args --chip-restarts 3
+#! expect start service start2 loaded vendor !service2 !start3 !fault
+5500ms fs 6 press
++0     fs 12 press

@@ -1,0 +1,36 @@
+# A sound comes over USB while a tone plays (with --dsp and OHFW_SOUNDS, a directory with the module
+# `middle` and, in its folder `upload`, the module `late` of 64 KB): the tone never stops, the main loop
+# has time for the controls, and the new sound plays in a preset afterwards.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 6s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect file up-begin 4f4801012000
+#! expect file up-data 4f4801012100
+#! expect file up 4f4801012200
+#! expect file joined 4f4801041080
+#! expect file allowed 4f4801011400
+#! expect console "library 20 items"
+#! expect console "preset 'middle' plays after"
+#! expect console "preset 'late' plays after"
+#! expect wav-gap out.wav 6 2.2 5.9 20
+# (the changes of the preset before and after the upload are not in these half seconds)
+#! expect passes 2.9 4.2 2000
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 middle put1
+2.0s   midi cf 0a
+# the event of a changed library: all sounds have been read
+2.4s   usb bulk-in 0x85 20480 read
+2.5s   editor upload late 1 up
+# the same event again: the new sound is in the library. It comes before the answer to the next request
++0     usb bulk-in 0x85 20480 joined
++0     editor allow late 0 allowed
+4.5s   editor put 11 late put2
+5.0s   midi cf 0b

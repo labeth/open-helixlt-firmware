@@ -1,0 +1,15 @@
+# Update mode by footswitches 6 + 12 held at power-on (spec 08 §7.1): decided before anything
+# writes the eMMC (no store, no drive claim), the unit enumerates with the update interface
+# (interface 0, vendor class FF/00/00, two bulk endpoints) and the normal functions are not
+# started.
+#! time 3s
+#! args --no-dsp
+#! expect console "update mode (Forced)"
+#! expect !console "store open"
+#! expect !console "drive region"
+#! expect !console "PANIC"
+#! expect text usb-dev.txt "vid 1209 pid 0001"
+#! expect text usb-dev.txt "0904000002ff0000"
+0s     fs 6 press
+0s     fs 12 press
+2.0s   usb enumerate usb-dev.txt

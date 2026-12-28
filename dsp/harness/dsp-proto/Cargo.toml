@@ -1,0 +1,9 @@
+[package]
+name = "dsp-proto"
+description = "Host <-> DSP protocol messages of the open Helix LT DSP engine"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "ohfw-screen"
+description = "Draws a sound module's controls (UIJS + PARM) as the unit shows them: widgets, pages, colours; no_std, no hardware access, also built to WebAssembly by Sound Studio"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+ohfw-gfx = { path = "../ohfw-gfx" }
+# JSON and the limits of the module format (open-helixlt-sounds, no_std + alloc).
+soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack", default-features = false }
+
+[lints]
+workspace = true

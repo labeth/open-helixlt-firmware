@@ -1,0 +1,16 @@
+[package]
+name = "ohfw-diag"
+description = "Reads the diagnostics of the rescue image over USB or USB/IP (docs/rescue-diagnostics.md)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+ohfw-rescue = { path = "../../crates/ohfw-rescue", default-features = false }
+hxpkg = { path = "../../../../open-helixlt-sdk/crates/hxpkg" }
+hxupdate = { path = "../../../../open-helixlt-sdk/crates/hxupdate" }
+nusb = "0.2"
+
+[lints]
+workspace = true

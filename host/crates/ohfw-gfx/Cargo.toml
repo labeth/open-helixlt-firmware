@@ -1,0 +1,11 @@
+[package]
+name = "ohfw-gfx"
+description = "Frame-buffer graphics for the host LCD (800x480, x1555 per spec 07 §1.3): primitives, our own fonts, widgets"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

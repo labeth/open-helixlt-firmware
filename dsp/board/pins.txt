@@ -1,0 +1,35 @@
+# Every pin of the FLAG, DAI and DPI groups that the engine drives, on either DSP. dsp/renders/pins_check.sh
+# compares this list with what the simulated DSPs drove, from power-on, in its starts and in every link scenario.
+#
+# A pin is driven only if a source says that it is an output of that chip on this board. The source starts
+# with: manual, maker's firmware (how it was seen follows), measured (on a unit),
+# or not recorded (a specification names the pin as an output, its origin is unknown; to be confirmed before
+# the first load on a unit). Guesses are in pins-guess.txt. `never`: the board drives the pin, by the place named.
+#
+# Not in these groups, and not compared: the link port from DSP 1 to DSP 2 (LP1 transmits, LP0 acknowledges:
+# spec 03 §5, not recorded) and the DDR2 bus of each DSP (manual).
+#
+# chip | pin | signal | source
+dsp1 | FLAG2 | stays high; its use on the board is not known | maker's firmware, seen in the simulator, not measured
+dsp1 | FLAG3 | ready line to the host, low = ready | maker's firmware, seen in the simulator, not measured
+dsp1 | DPI2 | host link, data to the host (SPIB MISO) | not recorded, spec 03 §2
+dsp2 | FLAG2 | stays high; its use on the board is not known | maker's firmware, seen in the simulator, not measured
+dsp2 | FLAG3 | ready line to the host, low = ready | maker's firmware, seen in the simulator, not measured
+dsp2 | DPI2 | host link, data to the host (SPIB MISO) | not recorded, spec 03 §2
+dsp2 | DAI18 | converter data, outputs 0 to 7 | not recorded, spec 05 §1.1
+dsp1 | DAI1 | frame clock | never, spec 05 §1.1
+dsp1 | DAI4 | frame sync of I2S port 2 | never, spec 05 §1.1
+dsp1 | DAI7 | master clock | never, spec 05 §1.1
+dsp1 | DAI9 | bit clock of I2S port 2 | never, spec 05 §1.1
+dsp1 | DAI10 | frame sync of I2S port 1 | never, spec 05 §1.1
+dsp1 | DAI11 | bit clock of I2S port 1 | never, spec 05 §1.1
+dsp1 | DAI16 | frame sync of the TDM port | never, spec 05 §1.1
+dsp1 | DAI17 | bit clock of the TDM port | never, spec 05 §1.1
+dsp2 | DAI1 | frame clock | never, spec 05 §1.1
+dsp2 | DAI4 | frame sync of I2S port 2 | never, spec 05 §1.1
+dsp2 | DAI7 | master clock | never, spec 05 §1.1
+dsp2 | DAI9 | bit clock of I2S port 2 | never, spec 05 §1.1
+dsp2 | DAI10 | frame sync of I2S port 1 | never, spec 05 §1.1
+dsp2 | DAI11 | bit clock of I2S port 1 | never, spec 05 §1.1
+dsp2 | DAI16 | frame sync of the TDM port | never, spec 05 §1.1
+dsp2 | DAI17 | bit clock of the TDM port | never, spec 05 §1.1

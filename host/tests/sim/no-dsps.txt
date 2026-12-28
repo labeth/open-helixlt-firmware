@@ -1,0 +1,13 @@
+# The DSPs never get ready: after three attempts the unit runs without sound and says so. That takes longer than
+# the watchdog allows, which must not reset it, and it is played on afterwards.
+#! time 12s
+#! args --no-dsp
+#! needs dsp
+#! expect console "dsp boot failed (attempt 3 of 3)"
+#! expect console "running without audio"
+#! expect console "message The sound processors did not start: no audio"
+#! expect console " preset=5 "
+#! expect console "watchdog_reset=0"
+#! expect !console "watchdog_reset=1"
+#! expect !console "PANIC"
+9.5s   midi cf 04

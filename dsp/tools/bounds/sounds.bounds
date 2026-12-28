@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sir-bounds description of the sounds kernels' C (open-helixlt-sounds crates/sound-dsp/c),
+# with the toolchain's FIR accelerator driver they call (libsharc-rt accel.c). Each kernel is
+# checked against its header's contract: la_state = 81 words (lightamp.h), tables of LA_TABLE =
+# 2002 words, n samples in and out.
+root ../../../../open-helixlt-sounds
+
+flags -Icrates/sound-dsp/c -I../open-sharc-toolchain/crates/libsharc-rt/src -I../open-helixlt-sdk/crates/adsp2146x-defs/include
+source crates/sound-dsp/c/*.c
+source ../open-sharc-toolchain/crates/libsharc-rt/src/accel.c
+
+owned dm 0x0 0x3ffff IOP registers
+
+entry-with la_init a0=81 a1=2002
+entry-with la_set a0=81 a1=8
+entry-with la_process max=4096 a0=81 a1=a3 a2=a3
+entry-with la_tonestack a5=7
+entry-any la_exp2
+# struct-held pointers (coefficients, state, IR, work) have no size in the C types: the
+# report states the sizes these kernels need behind them
+entry-with biquad_process max=4096 a1=a3 a2=a3
+entry-with cab_accel_process max=4096 a1=a3 a2=a3
+
+# assembly kernels (sound-dsp asm/blocks, A-ASMC): state words, then n samples in and out
+extern-data la_tube_init 19
+extern-data la_gate_init 8
+extern-data la_12ax7 2002
+asm gate_process writes 0 0 7 reads 1 0 a3-1 writes 2 0 a3-1
+asm tube_process writes 0 0 20 reads 1 0 a3-1 writes 2 0 a3-1
+asm iir3_process writes 0 0 9 reads 1 0 a3-1 writes 2 0 a3-1
+
+assume A-SND 2026-11-27 callers of the sounds kernels pass objects of the sizes in their headers (la_state, LA_TABLE tables, n samples in and out)

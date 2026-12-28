@@ -1,0 +1,5 @@
+# cargo-machete findings that are accepted: "crate dependency  # reason, date" (scripts/lint.sh).
+ohfw-m4 lpc43xx-pac  # selects the PAC features m4/rt/critical-section, 2026-11-27
+ohfw-m0 lpc43xx-pac  # selects the PAC features m0/rt/critical-section, 2026-11-27
+ohfw-panel-stand-in lpc40xx-pac  # selects the PAC features lpc178x/rt/critical-section, 2026-12-26
+dsp-tests sharc  # no use found: owner to remove or use (2026-11-27)

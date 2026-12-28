@@ -1,0 +1,9 @@
+# DSPs whose link lives but that send no report, some seconds after each start (with
+# --dsp $(dsp/harness/misbehave/build.sh no-reports)): the firmware starts them again by itself.
+#! needs dsp no-reports
+#! time 7s
+#! expect console "message A processor stopped and starts again"
+#! expect console "dsp 1 link Up { epoch: 2 }"
+#! expect console "dsp 2 link Up { epoch: 2 }"
+#! expect !console "PANIC"
+6.9s   screenshot end.png

@@ -1,0 +1,36 @@
+# Lint ratchet (scripts/lint-ratchet.py, docs/static-analysis.md): lints wanted on main but not yet
+# clean, with the number of findings per crate on the date added. CI fails if a count rises or a
+# crate without a baseline gets a finding. Lower the counts with `--update`; a lint at zero moves
+# to [workspace.lints] in Cargo.toml. Owners fix their crates; new code does not add findings.
+
+[[workspace]]
+path = "dsp"
+
+[[workspace.lint]]
+name = "missing_debug_implementations"
+added = "2026-11-27"
+reason = "every public type is Debug, so test failures and logs can show it"
+crates = ["*"]
+[workspace.lint.baseline]
+"dsp-tests" = 2
+
+[[workspace]]
+path = "host"
+
+[[workspace.lint]]
+name = "clippy::indexing_slicing"
+added = "2026-11-27"
+reason = "USB, update-service and storage decoders read outside data: no input may panic the firmware"
+crates = ["ohfw-proto", "ohfw-store"]
+[workspace.lint.baseline]
+"ohfw-proto" = 84
+"ohfw-store" = 33
+
+[[workspace.lint]]
+name = "clippy::arithmetic_side_effects"
+added = "2026-11-27"
+reason = "USB, update-service and storage decoders read outside data: lengths and offsets must not overflow"
+crates = ["ohfw-proto", "ohfw-store"]
+[workspace.lint.baseline]
+"ohfw-proto" = 55
+"ohfw-store" = 74

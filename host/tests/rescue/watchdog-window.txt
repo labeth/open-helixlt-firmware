@@ -1,0 +1,9 @@
+# The loader's protected watchdog may be fed only 3 s after the last time, and its flag is cleared by a feed alone: the flag stays until the
+# service has widened the window. So the service runs, without the limit of 60 s, and can be used.
+#! time 200s
+#! args --chip-restarts 3
+#! loader wdtof=set,reg=0x40080004:0xB71B00,reg=0x40080018:0x200000,reg=0x40080000:0x13,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! writes 0
+#! client hxupdate update rescue.hxf --rescue-unit --no-reset
+#! expect start service usb !loaded !vendor !start2 !fault
+#! expect-text client "written: records [0]"

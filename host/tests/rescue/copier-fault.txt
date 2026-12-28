@@ -1,0 +1,9 @@
+# A fault while the maker's image is copied, with the watchdog's flag set again by a watchdog that does not reset: the next start is the service.
+# The first start is the service; the reset leads to the copy. The loader writes the time-out flag as it is (bit 2).
+#! time 3s
+#! args --chip-restarts 4
+#! loader reg=0x40080004:0x3A98,reg=0x40080000:0x5,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! injected 2
+#! expect start service start2 loaded start3 service2 !vendor !start4
+1s     reset watchdog
++592ms core m4 hardfault

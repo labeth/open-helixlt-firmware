@@ -1,0 +1,17 @@
+[package]
+name = "ohfw-m0"
+description = "Host firmware, Cortex-M0APP: USB device (UAC2 8x8, USB-MIDI, editor protocol, drive mode)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+ohfw-proto = { path = "../../crates/ohfw-proto" }
+lpc43xx-hal = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-hal", default-features = false, features = ["m0", "rt"] }
+lpc43xx-pac = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-pac", default-features = false, features = ["m0", "rt", "critical-section"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "0.7.5", features = ["set-sp"] }
+
+[lints]
+workspace = true

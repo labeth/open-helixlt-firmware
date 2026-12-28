@@ -1,0 +1,9 @@
+[package]
+name = "dsp-native"
+description = "The DSP engine built for the PC as two engine instances joined like the two DSPs (for real-time UX front ends, not cycle-exact)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true

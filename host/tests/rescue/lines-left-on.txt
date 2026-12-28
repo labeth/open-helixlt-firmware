@@ -1,0 +1,9 @@
+# The loader leaves an interrupt line enabled and pending, and SysTick running: the service comes all the same.
+#! time 60s
+#! args --chip-restarts 3
+#! loader primask=1,reg=0xE000E100:0x40000000,reg=0xE000E200:0x40000000,reg=0xE000E014:0x1000,reg=0xE000E018:0,reg=0xE000E010:7
+#! client entry
+#! expect start service usb !start2 !fault
+#! expect-text client "nvic_iser0            40000000"
+#! expect-text client "nvic_ispr0            40000000"
+#! expect-text client "protected             00000001"

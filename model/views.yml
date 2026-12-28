@@ -1,0 +1,48 @@
+schemaVersion: 3
+views:
+- id: VIEW-SYSTEM
+  kind: architecture-intent
+  roots:
+  - FG-FW-HOST
+  - FG-FW-DSP
+  - FG-FW-PROTOCOLS
+- id: VIEW-COMMUNICATION
+  kind: communication
+  roots:
+  - IF-FW-DSP-LINK
+  - IF-FW-PRESET-FORMAT
+  - IF-FW-EDITOR-PROTOCOL
+  - IF-FW-USB-AUDIO
+  - IF-FW-MODULE-LOADER
+  excludeKinds:
+  - referenced_element
+- id: VIEW-DEPLOYMENT
+  kind: deployment
+  roots:
+  - DEP-SIMULATOR
+  - DEP-UNIT
+- id: VIEW-SAFETY
+  kind: security
+  roots:
+  - CTRL-FW-SIM-TESTS
+  - CTRL-FW-OWNER-GATE
+  - CTRL-FW-POLICY
+design:
+  id: DESIGN-HELIXLT-FIRMWARE
+  title: open-helixlt-firmware Architecture
+  functionalGroups:
+  - id: FG-FW-HOST
+    views:
+      architecture_intent:
+        title: Host firmware
+        narrative: 'LPC4350 M4 and M0 firmware: UI, panel link, presets, MIDI, DSP boot and link, USB.'
+  - id: FG-FW-DSP
+    views:
+      architecture_intent:
+        title: DSP firmware
+        narrative: 'The audio engine on both ADSP-21469: graph, mixer, I/O and the loader of sound modules.'
+  - id: FG-FW-PROTOCOLS
+    views:
+      architecture_intent:
+        title: Protocols and formats
+        narrative: Our own host-DSP protocol, preset format and editor protocol, and the repository policy checks.

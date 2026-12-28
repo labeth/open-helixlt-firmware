@@ -1,0 +1,49 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-PEDAL-TARGET-CHANGES
+    name: the firmware changes what a pedal moves
+    definition: 'A new graph, a strip that is sent, another snapshot, or another target of the pedal.'
+  - id: EVT-PRESET-TOO-LARGE
+    name: a change makes the preset larger than a place of the store
+    definition: 'Its encoding is longer than the data of a slot (docs/preset-format.md).'
+  - id: EVT-EDITOR-STORES-IN-USE
+    name: the editor stores a preset in the place of the preset in use
+    definition: 'PRESET_PUT with the number of the preset in use.'
+  - id: EVT-SAVE-ELSEWHERE
+    name: the musician saves the preset to another place
+    definition: 'SAVE with another number than that of the preset in use.'
+  - id: EVT-LOOPER-CONTROLLER
+    name: a controller of the looper arrives
+    definition: 'Controller 60, 61, 65 or 66 on the control channel.'
+  - id: EVT-MUSICIAN-CLEARS-LOOP
+    name: the musician clears the loop
+    definition: 'The function Clear of the looper.'
+  - id: EVT-GRAPH-TO-DSP-2
+    name: another graph goes to DSP 2
+    definition: 'GRAPH_BEGIN of a new load.'
+  - id: EVT-STORE-REPLACED
+    name: the store has other content
+    definition: 'A reset, or a backup that was put back.'
+  - id: EVT-PICKER-LEFT
+    name: the musician leaves the list of sounds without a choice
+    definition: 'HOME or back on the picker.'
+  - id: EVT-LIBRARY-FULL
+    name: the drive holds more files than the library takes
+    definition: 'More than 256 files in the folders of the drive.'
+  states:
+  - id: STATE-PRESET-WITHOUT-ORDER
+    name: a preset has no order of patterns
+    definition: 'The player has added no pattern to the order, or has forgotten the order.'
+  - id: STATE-PRESET-CHOSEN
+    name: a chosen preset waits for its graph
+    definition: 'From the choice until its graph goes to the DSPs, or until it is refused.'
+  - id: STATE-BUTTON-HELD
+    name: the musician holds a button of a sound
+    definition: 'The knob of a control of the kind button is pushed and not let go.'
+  - id: STATE-SONG-RUNS
+    name: a song runs
+    definition: 'The musician has started a song and not left it.'
+  - id: STATE-SUSTAIN-DOWN
+    name: the sustain pedal is down
+    definition: 'The last controller 64 on the channel of the keys was 64 or more.'

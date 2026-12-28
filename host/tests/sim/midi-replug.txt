@@ -1,0 +1,13 @@
+# The unit sends MIDI clock to the computer, where no program reads it. The cable is pulled and plugged
+# again: the clock goes on (05: the packet carries one byte; F8: the clock).
+#! time 4s
+#! args --no-dsp
+#! expect file midi.bin 05f80000
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+2.5s   usb unplug
++0     usb plug
++0     usb enumerate usb-dev2.txt
++0     usb config 1
+3.0s   usb bulk-in 0x84 64 midi.bin

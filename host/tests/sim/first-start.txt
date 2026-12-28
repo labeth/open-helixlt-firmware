@@ -1,0 +1,30 @@
+# The first start of a unit: the volume is that of a first start, and it comes in slowly. A tone stands at
+# the input from the first moment on. The engine holds the outputs low until the player asks for full level;
+# one that does not say so gets -30 dB from the host instead. Then full level is switched on in the menu:
+# first the volume goes to -30 dB, then the DSPs start again and the tone comes in slowly once more.
+#! needs dsp
+#! time 9s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect console "test: the player pushes switch 6"
+# the tone comes in slowly at both starts; it is heard at full level and -30 dB, and is far from the 0.045
+# (-27 dBFS) that it has with a volume of 0 dB
+#! expect wav-rise out.wav 6 start 3.5 300
+#! expect wav-rise out.wav 6 4.95 8.5 300
+#! expect wav-window out.wav 6 8 8.9 0.0009
+#! expect wav-most out.wav 6 8 8.9 0.003
+# full level is locked in the firmware; this opens the lock, and only a build for the simulator has it
+1.5s   midi bf 70 01
+2s     screenshot home.png
+# the menu, down to the settings, down to the output level; then the question, and yes
+4.0s   midi bf 72 0d
++50ms  midi bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09
++50ms  midi bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09
++50ms  midi bf 72 06
++50ms  midi bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09 bf 72 09
++50ms  midi bf 72 06
++50ms  midi bf 72 09
++50ms  screenshot question.png
++50ms  midi bf 72 06
+8.5s   screenshot full.png

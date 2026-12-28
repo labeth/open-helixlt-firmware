@@ -1,0 +1,222 @@
+# Node types of the DSP engine itself and their parameters (parameter index = order within its
+# block); sound modules bring their own tables. Checked against the C class tables by
+# harness/dsp-tests/tests/table.rs. Format: README.md.
+
+[[block]]
+type = 1
+name = "gain"
+inputs = 1
+outputs = 1
+[[block.param]]
+name = "gain"
+min = -60.0
+max = 24.0
+default = 0.0
+unit = "dB"
+smooth = true
+int = false
+
+[[block]]
+type = 2
+name = "gain2"
+inputs = 2
+outputs = 2
+[[block.param]]
+name = "gain"
+min = -60.0
+max = 24.0
+default = 0.0
+unit = "dB"
+smooth = true
+int = false
+
+[[block]]
+type = 3
+name = "pan"
+inputs = 1
+outputs = 2
+[[block.param]]
+name = "level"
+min = -60.0
+max = 12.0
+default = 0.0
+unit = "dB"
+smooth = true
+int = false
+[[block.param]]
+name = "pan"
+min = -1.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = true
+int = false
+[[block.param]]
+name = "mute"
+min = 0.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+
+[[block]]
+type = 4
+name = "strip"
+inputs = 2
+outputs = 2
+[[block.param]]
+name = "level"
+min = -60.0
+max = 12.0
+default = 0.0
+unit = "dB"
+smooth = true
+int = false
+[[block.param]]
+name = "pan"
+min = -1.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = true
+int = false
+[[block.param]]
+name = "mute"
+min = 0.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+
+[[block]]
+type = 5
+name = "mono"
+inputs = 2
+outputs = 1
+
+[[block]]
+type = 7
+name = "tuner"
+inputs = 1
+outputs = 0
+events = ["command"]
+[[block.param]]
+name = "reference"
+min = 400.0
+max = 480.0
+default = 440.0
+unit = "Hz"
+smooth = false
+int = false
+[[block.param]]
+name = "enabled"
+min = 0.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+[[block.param]]
+name = "period"
+min = 20.0
+max = 1000.0
+default = 50.0
+unit = "ms"
+smooth = false
+int = false
+[[block.param]]
+name = "mute"
+min = 0.0
+max = 1.0
+default = 0.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+
+[[block]]
+type = 8
+name = "looper"
+inputs = 2
+outputs = 2
+events = ["command"]
+[[block.param]]
+name = "level"
+min = -60.0
+max = 6.0
+default = 0.0
+unit = "dB"
+smooth = true
+int = false
+[[block.param]]
+name = "dry"
+min = 0.0
+max = 1.0
+default = 1.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+[[block.param]]
+name = "channels"
+min = 1.0
+max = 2.0
+default = 2.0
+unit = ""
+smooth = false
+int = true
+values = ["mono", "stereo"]
+
+# Guitar/bass core blocks (blocks/gate.c drive.c amp.c cab.c bassamp.c comp.c nam.c lightamp.c).
+
+[[block]]
+type = 9
+name = "metronome"
+inputs = 0
+outputs = 2
+events = ["transport"]
+[[block.param]]
+name = "on"
+min = 0.0
+max = 1.0
+default = 1.0
+unit = ""
+smooth = false
+int = true
+values = ["off", "on"]
+[[block.param]]
+name = "level"
+min = -60.0
+max = 6.0
+default = -6.0
+unit = "dB"
+smooth = true
+int = false
+[[block.param]]
+name = "beats_per_bar"
+min = 1.0
+max = 16.0
+default = 4.0
+unit = ""
+smooth = false
+int = true
+[[block.param]]
+name = "accent"
+min = 0.0
+max = 12.0
+default = 6.0
+unit = "dB"
+smooth = false
+int = false
+
+[[block]]
+type = 10
+name = "guard"
+inputs = 2
+outputs = 2
+events = ["command"]

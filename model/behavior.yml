@@ -1,0 +1,2312 @@
+schemaVersion: 3
+behavior:
+  events:
+  - id: EVT-FOOTSWITCH
+    name: the musician presses a footswitch
+    description: A footswitch, knob, switch or expression input changes; the catalog event EVT-FOOTSWITCH.
+    requirements:
+    - REQ-FW-060
+  - id: EVT-LOAD-REQUEST
+    name: a unit load is requested
+    description: Someone asks to build or write the firmware for a unit; the catalog event EVT-LOAD-REQUEST.
+    requirements:
+    - REQ-FW-020
+  - id: EVT-MIDI-NOTE
+    name: a MIDI note arrives
+    description: A note-on or note-off from DIN or USB; the catalog event EVT-MIDI-NOTE.
+    requirements:
+    - REQ-FW-002
+  - id: EVT-BUILD
+    name: the firmware is built
+    description: The catalog event EVT-BUILD (ohfw-xtask build and package, dsp/build.sh).
+    requirements:
+    - REQ-FW-013
+    - REQ-FW-021
+  - id: EVT-BACKUP-REQUEST
+    name: the musician asks for a backup
+    description: The catalog event EVT-BACKUP-REQUEST.
+    requirements:
+    - REQ-FW-081
+  - id: EVT-SETTING-CHANGE
+    name: the musician changes a setting
+    description: The catalog event EVT-SETTING-CHANGE.
+    requirements:
+    - REQ-FW-093
+  # start-up and update (ohfw-update, fw/m4 update.rs)
+  - id: EVT-POWER-ON
+    name: the unit starts
+    description: The host starts after power-on or a reset without footswitches 6 and 12 held; the catalog event
+      EVT-POWER-ON.
+    requirements:
+    - REQ-FW-040
+    - REQ-FW-050
+  - id: EVT-FORCED-START
+    name: the unit starts with update mode forced
+    description: Footswitches 6 and 12 are held at power-on (ohfw_update::startup::Reason::Forced).
+    requirements:
+    - REQ-FW-040
+  - id: EVT-FAILED-STARTS
+    name: the unit starts after failed starts
+    description: Three starts in a row did not finish, or the watchdog has reset the unit and no record is left
+      (ohfw_update::starts::Kept::begin gives Rescue).
+    requirements:
+    - REQ-FW-382
+    - REQ-FW-386
+  - id: EVT-NO-SESSION
+    name: update mode after a failed start has had no session for 60 s
+    description: ohfw_update::starts::Watch gives Restart; never after footswitches 6 and 12.
+    requirements:
+    - REQ-FW-383
+  - id: EVT-NO-USB-CORE
+    name: the unit starts without a USB core
+    description: The start-up rule chose update mode but the M0 image is missing, so no mailbox exists.
+    requirements:
+    - REQ-FW-040
+    - REQ-FW-046
+  - id: EVT-NO-STORAGE
+    name: the unit starts with an unreadable eMMC
+    description: The eMMC does not initialise, so the start-up rule cannot read the partition headers.
+    requirements:
+    - REQ-FW-046
+  - id: EVT-POWER-CUT
+    name: power fails or the unit resets
+    description: The unit loses power or resets; volatile state is lost, the eMMC keeps what was written.
+    requirements:
+    - REQ-FW-045
+  - id: EVT-UPD-BEGIN
+    name: the update client begins
+    description: Update request cmd begin (spec 08 §7.4) makes the service active.
+    requirements:
+    - REQ-FW-041
+  - id: EVT-UPD-OPEN
+    name: the update client opens a partition
+    description: A select of a partition descriptor followed by open (cmd 6); open zeroes the header.
+    requirements:
+    - REQ-FW-042
+    - REQ-FW-043
+  - id: EVT-UPD-SELECT
+    name: the update client selects a partition
+    description: A select (descriptor) without the open that usually follows it.
+    requirements:
+    - REQ-FW-041
+  - id: EVT-UPD-CHUNK
+    name: an update chunk arrives
+    description: A chunk request (number, Fletcher pair, words) of the open partition.
+    requirements:
+    - REQ-FW-041
+    - REQ-FW-044
+  - id: EVT-UPD-FINISH
+    name: the update client finishes a partition
+    description: Finish (cmd 9) whose read-back Fletcher pair matches the descriptor; the header is written last.
+    requirements:
+    - REQ-FW-042
+  - id: EVT-UPD-FINISH-LAST
+    name: the update client finishes the package's last partition
+    description: A matching finish after which records 2 to 15 are all valid with the package's version.
+    requirements:
+    - REQ-FW-042
+    - REQ-FW-040
+  - id: EVT-UPD-FINISH-BAD
+    name: a partition finish fails its read-back
+    description: Finish whose read-back Fletcher pair differs; the header stays zero.
+    requirements:
+    - REQ-FW-042
+  - id: EVT-UPD-ABORT
+    name: the update client aborts
+    description: Abort makes the service inactive; an open partition keeps its zero header.
+    requirements:
+    - REQ-FW-041
+  - id: EVT-UPD-END
+    name: the update client ends the update
+    description: End (cmd 10) answers and resets the chip.
+    requirements:
+    - REQ-FW-041
+  # DSP link (fw/m4 dsp.rs)
+  - id: EVT-NO-ENGINE-IMAGE
+    name: record 2 holds no engine image
+    description: The start-up finds no DSP engine image in record 2; the DSPs stay in reset.
+    requirements:
+    - REQ-FW-050
+  - id: EVT-DSP-BOOTED
+    name: a DSP boot succeeds
+    description: dsp::boot / boot_one returns Ok (the ready line was seen); the host starts the link with a new
+      epoch and queues HELLO first.
+    requirements:
+    - REQ-FW-051
+    - REQ-FW-052
+  - id: EVT-DSP-BOOT-FAILED
+    name: a DSP boot fails
+    description: dsp::boot / boot_one returns an error (no ready line, a timeout).
+    requirements:
+    - REQ-FW-050
+    - REQ-FW-052
+  - id: EVT-DSP-WATCHDOG
+    name: a DSP link watchdog fires
+    description: The OHL count-progress watchdog reports NeedsBoot; the catalog event EVT-DSP-WATCHDOG.
+    requirements:
+    - REQ-FW-052
+  - id: EVT-DSP-COMMAND
+    name: the main loop queues a DSP command
+    description: The graph compiler appends a message to a DSP's transmit queue.
+    requirements:
+    - REQ-FW-051
+  # DSP graph (dsp/engine proto.c, graph.c, hw_main.c)
+  - id: EVT-DSP-HELLO
+    name: HELLO reaches a DSP
+    description: The DSP learns its number and starts its audio I/O.
+    requirements:
+    - REQ-FW-051
+  - id: EVT-GRAPH-BEGIN
+    name: GRAPH_BEGIN reaches its due block
+    description: The DSP starts the 4 ms fade-out and holds the following messages.
+    requirements:
+    - REQ-FW-053
+  - id: EVT-FADE-DONE
+    name: the fade-out of GRAPH_BEGIN ends
+    description: Two silent blocks after the fade the graph and its arena are cleared.
+    requirements:
+    - REQ-FW-053
+  - id: EVT-NODE-ADD
+    name: NODE_ADD arrives during a build
+    description: A node is appended to the graph being built; its slow set-up runs in idle passes.
+    requirements:
+    - REQ-FW-054
+  - id: EVT-IDLE-PASS
+    name: an idle pass finishes set-up work
+    description: graph_idle runs the nodes' set-up hooks between audio blocks until no work is left.
+    requirements:
+    - REQ-FW-054
+  - id: EVT-GRAPH-END
+    name: GRAPH_END arrives
+    description: The build is complete; the graph is due at the arrival block plus K_GRAPH.
+    requirements:
+    - REQ-FW-055
+  - id: EVT-GRAPH-DUE
+    name: the graph's due block starts
+    description: The activation block of GRAPH_END (or the next block boundary when late) starts; the catalog
+      event EVT-HOST-MESSAGE for GRAPH_END.
+    requirements:
+    - REQ-FW-054
+    - REQ-FW-055
+  # looper (dsp/blocks/looper.c, commands of docs/dsp-protocol.md §6)
+  - id: EVT-LOOP-RECORD
+    name: the looper gets RECORD
+    description: COMMAND 1 (record, or overdub on a loop).
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-OVERDUB
+    name: the looper gets OVERDUB
+    description: COMMAND 2.
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-PLAY
+    name: the looper gets PLAY or PLAY ONCE
+    description: COMMAND 3 or 9.
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-STOP
+    name: the looper gets STOP
+    description: COMMAND 4.
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-UNDO
+    name: the looper gets UNDO
+    description: COMMAND 5; starts the background sweep that clears the last overdub.
+    requirements:
+    - REQ-FW-074
+    - REQ-FW-075
+  - id: EVT-LOOP-CLEAR
+    name: the looper gets CLEAR
+    description: COMMAND 6.
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-BLOCK
+    name: an audio block is recorded
+    description: The looper's block function records at least one frame of the first take.
+    requirements:
+    - REQ-FW-074
+  - id: EVT-LOOP-SWEEP-END
+    name: the undo sweep ends
+    description: The block in which undo_sweep clears the last frames of the undone layer.
+    requirements:
+    - REQ-FW-075
+  - id: EVT-LOOP-DUB-END
+    name: the end of an overdub is written
+    description: The block in which run_dub_end writes the last frame of an overdub, 192 frames after the command
+      that ended it.
+    requirements:
+    - REQ-FW-441
+  # tuner (ohfw-app app/nav.rs)
+  - id: EVT-TUNER-TOGGLE
+    name: the musician toggles the tuner
+    description: FS12 held, the toe switch without a wah block, a press on the tuner page, a footswitch with the
+      tuner function or MIDI CC 68 (App::toggle_tuner).
+    requirements:
+    - REQ-FW-070
+  - id: EVT-PAGE-LEAVE
+    name: a page button leaves the tuner page
+    description: HOME, MENU, PRESET or a stomp touch opens another page while the tuner page is shown
+      (App::open, App::leave_tuner).
+    requirements:
+    - REQ-FW-062
+    - REQ-FW-071
+  # USB drive and uploads (fw/m4 usbside.rs, ohfw-app editor.rs, upload.rs)
+  - id: EVT-DRIVE-REQUEST
+    name: the musician asks for the USB drive
+    description: The catalog event EVT-DRIVE-REQUEST (USB drive page or OHEP DRIVE_MODE).
+    requirements:
+    - REQ-FW-083
+  - id: EVT-DRIVE-EJECT
+    name: the computer releases the USB drive
+    description: The catalog event EVT-DRIVE-EJECT; the M4 re-enumerates normal USB and scans the volume.
+    requirements:
+    - REQ-FW-085
+  - id: EVT-COMPUTER-WRITE
+    name: the computer writes a file to the drive
+    description: SCSI WRITE(10) commands of the computer's file system allocate clusters that are free in the FAT.
+    requirements:
+    - REQ-FW-084
+  - id: EVT-UPLOAD-BEGIN
+    name: an upload begins
+    description: UPLOAD_BEGIN reserves a run of free clusters without allocating it.
+    requirements:
+    - REQ-FW-087
+  - id: EVT-UPLOAD-RESUME
+    name: an open upload is resumed
+    description: UPLOAD_BEGIN with the kind, size and SHA-256 of the open transfer (docs/editor-protocol-impl.md §6
+      Resume).
+    requirements:
+    - REQ-FW-087
+  - id: EVT-UPLOAD-DATA
+    name: upload data arrives
+    description: UPLOAD_DATA writes a chunk into the reserved run.
+    requirements:
+    - REQ-FW-087
+  - id: EVT-UPLOAD-END
+    name: an upload ends
+    description: UPLOAD_END verifies the file and writes its FAT chain and directory entry.
+    requirements:
+    - REQ-FW-087
+  - id: EVT-UPLOAD-ABORT
+    name: an upload is aborted
+    description: UPLOAD_ABORT drops the open upload; the run stays free.
+    requirements:
+    - REQ-FW-087
+  # preset (ohfw-app app/mod.rs, app/store.rs)
+  - id: EVT-PARAM-CHANGE
+    name: the musician changes a parameter
+    description: The catalog event EVT-PARAM-CHANGE (App::edited).
+    requirements:
+    - REQ-FW-090
+  - id: EVT-PRESET-SAVE
+    name: the musician saves a preset
+    description: The catalog event EVT-PRESET-SAVE.
+    requirements:
+    - REQ-FW-091
+  - id: EVT-PRESET-SELECT
+    name: the musician selects a preset
+    description: The catalog event EVT-PRESET-SELECT.
+    requirements:
+    - REQ-FW-001
+    - REQ-FW-090
+  - id: EVT-PRESET-SAVE-FAILED
+    name: a preset save fails
+    description: The store refuses the write of a save (App::save_preset, Persist::save returns false; the catalog
+      condition CND-STORE-WRITE-FAILS).
+    requirements:
+    - REQ-FW-094
+  # songs (ohfw-app app/tools.rs)
+  - id: EVT-SONG-START
+    name: the musician starts a song
+    description: A push on a song of the songs page while no song runs (App::start_song).
+    requirements:
+    - REQ-FW-092
+  - id: EVT-SONG-STEP
+    name: the musician selects a song step
+    description: A push on a step of the songs page or a preset footswitch while a song runs (App::song_step).
+    requirements:
+    - REQ-FW-092
+  - id: EVT-SONG-LEAVE
+    name: the musician ends the song
+    description: The catalog event EVT-SONG-LEAVE (App::leave_song).
+    requirements:
+    - REQ-FW-099
+    - REQ-FW-062
+  flows:
+  - id: FLOW-FW-MODULE
+    title: A sound module from USB to sound
+    kind: data
+    direction: inbound
+    frequency: on-demand
+    sourceRef: ACT-COMPUTER
+    destinationRef: FU-FW-DSP-ENGINE
+    description: Sound Studio uploads a module to the library; a preset that names it draws its screen and loads it into a
+      DSP, which checks it before it runs.
+    entry:
+    - upload-module
+    exits:
+    - run-module
+    - refuse-module
+    steps:
+    - id: upload-module
+      kind: integration_call
+      ref: FU-FW-HOST-M4
+      sourceRef: ACT-COMPUTER
+      destinationRef: FU-FW-HOST-M4
+      interfaceRef: IF-FW-EDITOR-PROTOCOL
+      action: Receive the module, verify it and add it to the library.
+      dataIn:
+      - DO-FW-EDITOR-MESSAGE
+      dataOut:
+      - DO-FW-LIBRARY-ITEM
+      next:
+      - draw-module
+      onError:
+      - refuse-module
+    - id: draw-module
+      kind: system_action
+      ref: FU-FW-UI
+      interfaceRef: IF-FW-MODULE-SCREEN
+      action: Draw the pages of the module from its UI tree.
+      dataIn:
+      - DO-FW-MODULE-UI
+      next:
+      - send-module
+    - id: send-module
+      kind: system_action
+      ref: FU-FW-HOST-M4
+      interfaceRef: IF-FW-MODULE-LOADER
+      action: Send the DSP image of each module the preset names, when their cycles fit.
+      dataOut:
+      - DO-FW-MODULE-IMAGE
+      next:
+      - run-module
+      onError:
+      - refuse-module
+    - id: run-module
+      kind: system_action
+      ref: FU-FW-DSP-ENGINE
+      interfaceRef: IF-FW-MODULE-LOADER
+      action: Check and relocate the image and run it as a node of the graph.
+      dataIn:
+      - DO-FW-MODULE-IMAGE
+    - id: refuse-module
+      kind: system_action
+      ref: FU-FW-HOST-M4
+      action: Leave the module out, keep its parameters and tell the musician why.
+  - id: FLOW-FW-PLAY
+    title: The musician changes the sound from the controls
+    kind: control
+    direction: inbound
+    frequency: realtime
+    sourceRef: ACT-MUSICIAN
+    destinationRef: FU-FW-DSP-ENGINE
+    description: A footswitch, knob or expression change becomes link messages to the DSPs, which run the graph
+      block by block; the screen shows the change.
+    entry:
+    - control
+    exits:
+    - run-graph
+    steps:
+    - id: control
+      kind: user_action
+      flowType: interaction
+      direction: inbound
+      sourceRef: ACT-MUSICIAN
+      destinationRef: FU-FW-HOST-M4
+      ref: EVT-FOOTSWITCH
+      action: The musician presses a footswitch or turns a knob; knobs and panel switches arrive over the panel
+        link
+      interfaceRef: IF-FW-CONTROLS
+      dataRefs:
+      - DO-FW-CONTROL-EVENT
+      next:
+      - panel
+    - id: panel
+      kind: system_action
+      flowType: data
+      direction: inbound
+      sourceRef: REF-UNIT-PANEL-FIRMWARE
+      destinationRef: FU-FW-HOST-M4
+      ref: FU-FW-HOST-M4
+      action: The host reads panel messages and lights the LEDs
+      interfaceRef: IF-FW-PANEL-LINK
+      dataRefs:
+      - DO-FW-PANEL-MESSAGE
+      next:
+      - send-to-dsp
+    - id: send-to-dsp
+      kind: system_action
+      flowType: data
+      direction: outbound
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: FU-FW-HOST-M4
+      action: The host sends the parameter, bypass or graph change to the DSP that runs the block
+      interfaceRef: IF-FW-DSP-LINK
+      dataRefs:
+      - DO-FW-LINK-MESSAGE
+      next:
+      - run-graph
+    - id: run-graph
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-DSP-ENGINE
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: FU-FW-DSP-ENGINE
+      action: The engine runs each node of the graph on its input and output buffers once per block
+      interfaceRef: IF-FW-BLOCK-API
+      dataRefs:
+      - DO-FW-AUDIO-BLOCK
+  - id: FLOW-FW-PRESET-LOAD
+    title: A preset is loaded from storage
+    kind: data
+    direction: internal
+    frequency: on-demand
+    sourceRef: FU-FW-HOST-M4
+    destinationRef: FU-FW-DSP-ENGINE
+    description: The host reads a preset in our own format from its eMMC area and builds the graph on the DSPs.
+    entry:
+    - read-preset
+    exits:
+    - build-graph
+    steps:
+    - id: read-preset
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: DO-FW-PRESET
+      ref: FU-FW-HOST-M4
+      action: The host reads and checks the preset or song
+      interfaceRef: IF-FW-PRESET-FORMAT
+      dataRefs:
+      - DO-FW-PRESET
+      next:
+      - build-graph
+    - id: build-graph
+      kind: system_action
+      flowType: data
+      direction: outbound
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: FU-FW-HOST-M4
+      action: The host sends the new graph; the DSPs fade out, replace the graph and fade in
+      interfaceRef: IF-FW-DSP-LINK
+      dataRefs:
+      - DO-FW-LINK-MESSAGE
+  - id: FLOW-FW-USB
+    title: USB audio, MIDI and the editor
+    kind: data
+    direction: bidirectional
+    frequency: realtime
+    sourceRef: FU-FW-HOST-M0
+    destinationRef: FU-FW-HOST-M4
+    description: The M0 serves the USB device; audio and MIDI stream to and from the host, editor requests are
+      answered through our own editor protocol.
+    entry:
+    - usb-audio
+    exits:
+    - editor
+    steps:
+    - id: usb-audio
+      kind: system_action
+      flowType: data
+      direction: bidirectional
+      sourceRef: FU-FW-HOST-M0
+      destinationRef: FU-FW-HOST-M4
+      ref: FU-FW-HOST-M0
+      action: 8x8 channels of audio at 48 kHz and USB-MIDI events cross the USB device
+      interfaceRef: IF-FW-USB-AUDIO
+      dataRefs:
+      - DO-FW-USB-STREAM
+      next:
+      - editor
+    - id: editor
+      kind: system_action
+      flowType: data
+      direction: bidirectional
+      sourceRef: FU-FW-HOST-M0
+      destinationRef: FU-FW-HOST-M4
+      ref: FU-FW-HOST-M0
+      action: The browser editor's requests and the answers cross the editor pipe
+      interfaceRef: IF-FW-EDITOR-PROTOCOL
+      dataRefs:
+      - DO-FW-EDITOR-MESSAGE
+  - id: FLOW-FW-UNIT-LOAD
+    title: A unit load is requested
+    kind: control
+    direction: internal
+    frequency: on-demand
+    sourceRef: ACT-MAINTAINER
+    destinationRef: FU-FW-HOST-M4
+    description: Building a unit-write target is refused while no owner decision to load a unit is recorded
+      (CTRL-FW-OWNER-GATE).
+    entry:
+    - request
+    exits:
+    - gate
+    steps:
+    - id: request
+      kind: user_action
+      flowType: interaction
+      direction: inbound
+      sourceRef: ACT-MAINTAINER
+      destinationRef: FU-FW-HOST-M4
+      ref: EVT-LOAD-REQUEST
+      action: Someone asks to build or write the firmware for a unit
+      next:
+      - gate
+    - id: gate
+      kind: system_action
+      flowType: control
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-HOST-M4
+      ref: CTRL-FW-OWNER-GATE
+      action: The build refuses a unit-write target without the recorded owner decision
+  - id: FLOW-FW-UPDATE
+    title: A firmware update over USB
+    kind: data
+    direction: inbound
+    frequency: on-demand
+    sourceRef: ACT-COMPUTER
+    destinationRef: FU-FW-HOST-M4
+    description: In update mode the computer's update client (hxupdate) sends spec 08 §7 requests through the M0's
+      message pipe; the M4's update service writes each partition header-last.
+    entry:
+    - pipe
+    exits:
+    - write
+    steps:
+    - id: pipe
+      kind: system_action
+      flowType: data
+      direction: inbound
+      sourceRef: ACT-COMPUTER
+      destinationRef: FU-FW-HOST-M0
+      ref: FU-FW-HOST-M0
+      action: The M0 relays the pipe's bulk transfers on interface 0 to the M4 (mailbox PIPE_RX/PIPE_TX)
+      interfaceRef: IF-FW-MAILBOX
+      dataRefs:
+      - DO-FW-MAILBOX-MESSAGE
+      next:
+      - service
+    - id: service
+      kind: system_action
+      flowType: data
+      direction: inbound
+      sourceRef: FU-FW-HOST-M0
+      destinationRef: FU-FW-HOST-M4
+      ref: SM-FW-UPDATE
+      action: The update service parses each request and answers it by spec 08 §7.4
+      interfaceRef: IF-FW-UPDATE-PROTOCOL
+      dataRefs:
+      - DO-FW-UPDATE-REQUEST
+      next:
+      - write
+    - id: write
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: DO-FW-PARTITION
+      ref: SM-FW-UPDATE
+      action: The service writes the partition's data, reads it back and writes the header last
+      interfaceRef: IF-FW-UPDATE-PROTOCOL
+      dataRefs:
+      - DO-FW-PARTITION
+  - id: FLOW-FW-DSP-START
+    title: The DSPs are booted and linked
+    kind: control
+    direction: outbound
+    frequency: on-demand
+    sourceRef: FU-FW-HOST-M4
+    destinationRef: FU-FW-DSP-ENGINE
+    description: At start, and again after a link watchdog, the host boots a DSP from record 2, restarts its link
+      and sends HELLO first.
+    entry:
+    - boot
+    exits:
+    - hello
+    steps:
+    - id: boot
+      kind: system_action
+      flowType: data
+      direction: outbound
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: SM-FW-DSP-LINK
+      action: The host streams the engine image of record 2 to the DSP's boot port (spec 03 §3.3)
+      interfaceRef: IF-FW-DSP-LINK
+      dataRefs:
+      - DO-FW-ENGINE-IMAGE
+      next:
+      - hello
+    - id: hello
+      kind: system_action
+      flowType: data
+      direction: outbound
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: SM-FW-DSP-GRAPH
+      action: The host sends HELLO with the DSP's number; the DSP starts its audio I/O for that role
+      interfaceRef: IF-FW-DSP-LINK
+      dataRefs:
+      - DO-FW-LINK-MESSAGE
+  - id: FLOW-FW-DRIVE
+    title: The computer uses the USB drive
+    kind: data
+    direction: bidirectional
+    frequency: on-demand
+    sourceRef: ACT-COMPUTER
+    destinationRef: FU-FW-HOST-M4
+    description: In drive mode the computer reads and writes the USB-drive volume as mass storage; on eject the M4
+      verifies every library file and builds the library.
+    entry:
+    - scsi
+    exits:
+    - import
+    steps:
+    - id: scsi
+      kind: system_action
+      flowType: data
+      direction: bidirectional
+      sourceRef: ACT-COMPUTER
+      destinationRef: FU-FW-HOST-M0
+      ref: SM-FW-USB
+      action: The M0 answers SCSI commands and checks every READ/WRITE against the volume's sectors
+      interfaceRef: IF-FW-USB-DRIVE
+      dataRefs:
+      - DO-FW-DRIVE-SECTOR
+      next:
+      - sectors
+    - id: sectors
+      kind: system_action
+      flowType: data
+      direction: bidirectional
+      sourceRef: FU-FW-HOST-M0
+      destinationRef: FU-FW-HOST-M4
+      ref: FU-FW-HOST-M4
+      action: The M4 does the eMMC access of up to 64 sectors per request through the USB_DRIVE window
+      interfaceRef: IF-FW-MAILBOX
+      dataRefs:
+      - DO-FW-DRIVE-SECTOR
+      next:
+      - import
+    - id: import
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-HOST-M4
+      ref: EVT-DRIVE-EJECT
+      action: On eject the M4 mounts the volume read-only and verifies each library file
+      interfaceRef: IF-FW-USB-DRIVE
+      dataRefs:
+      - DO-FW-LIBRARY-ITEM
+  - id: FLOW-FW-UPLOAD
+    title: The editor uploads a library file
+    kind: data
+    direction: inbound
+    frequency: on-demand
+    sourceRef: ACT-COMPUTER
+    destinationRef: FU-FW-HOST-M4
+    description: UPLOAD_BEGIN reserves free clusters, UPLOAD_DATA fills them, UPLOAD_END verifies the file and
+      commits its FAT chain; the item joins the library.
+    entry:
+    - upload
+    exits:
+    - upload
+    steps:
+    - id: upload
+      kind: system_action
+      flowType: data
+      direction: inbound
+      sourceRef: ACT-COMPUTER
+      destinationRef: FU-FW-HOST-M4
+      ref: SM-FW-USB
+      action: The editor sends the file in chunks; the device verifies it before the commit
+      interfaceRef: IF-FW-EDITOR-PROTOCOL
+      dataRefs:
+      - DO-FW-EDITOR-MESSAGE
+      - DO-FW-LIBRARY-ITEM
+  - id: FLOW-FW-MIDI
+    title: MIDI in and out
+    kind: data
+    direction: bidirectional
+    frequency: realtime
+    sourceRef: ACT-MUSICIAN
+    destinationRef: FU-FW-HOST-M4
+    description: MIDI from DIN and USB goes through one parser and router to the synth, the drums, the control map
+      and the clock follower; the router forwards it, and clock out leaves on DIN and USB.
+    entry:
+    - midi-in
+    exits:
+    - to-dsp
+    steps:
+    - id: midi-in
+      kind: user_action
+      flowType: data
+      direction: inbound
+      sourceRef: ACT-MUSICIAN
+      destinationRef: FU-FW-HOST-M4
+      ref: EVT-MIDI-NOTE
+      action: A keyboard or controller sends MIDI on DIN or USB
+      interfaceRef: IF-FW-MIDI
+      dataRefs:
+      - DO-FW-MIDI-MESSAGE
+      next:
+      - to-dsp
+    - id: to-dsp
+      kind: system_action
+      flowType: data
+      direction: outbound
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: FU-FW-HOST-M4
+      action: Notes and controllers become NOTE_ON, NOTE_OFF, PITCHBEND and CONTROL messages for the part's DSP
+      interfaceRef: IF-FW-DSP-LINK
+      dataRefs:
+      - DO-FW-LINK-MESSAGE
+  - id: FLOW-FW-BUILD
+    title: The firmware is built and packaged
+    kind: control
+    direction: internal
+    frequency: on-demand
+    sourceRef: ACT-MAINTAINER
+    destinationRef: FU-FW-HOST-M4
+    description: dsp/build.sh builds the engine image with the hardware-loop check; ohfw-xtask builds the host
+      images and packages them with the panel firmware read from the owner's update package.
+    entry:
+    - build
+    exits:
+    - package
+    steps:
+    - id: build
+      kind: user_action
+      flowType: control
+      direction: internal
+      sourceRef: ACT-MAINTAINER
+      destinationRef: FU-FW-DSP-ENGINE
+      ref: EVT-BUILD
+      action: The maintainer builds the DSP engine image (sharc-build, loop check on) and the host images
+      dataRefs:
+      - DO-FW-ENGINE-IMAGE
+      next:
+      - package
+    - id: package
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: FU-FW-HOST-M4
+      ref: CTRL-FW-OWNER-GATE
+      action: The package takes record 3 from the owner's update package and refuses a unit-ready package
+      dataRefs:
+      - DO-FW-PARTITION
+  - id: FLOW-FW-STORE
+    title: Presets, songs and settings are stored
+    kind: data
+    direction: internal
+    frequency: on-demand
+    sourceRef: ACT-MUSICIAN
+    destinationRef: FU-FW-HOST-M4
+    description: Saves, settings changes and backups write slots of the store (torn-write safe) in our own format.
+    entry:
+    - save
+    exits:
+    - backup
+    steps:
+    - id: save
+      kind: user_action
+      flowType: data
+      direction: internal
+      sourceRef: ACT-MUSICIAN
+      destinationRef: FU-FW-HOST-M4
+      ref: EVT-PRESET-SAVE
+      action: The musician saves a preset or changes a setting; the host writes the slot's other copy
+      interfaceRef: IF-FW-PRESET-FORMAT
+      dataRefs:
+      - DO-FW-PRESET
+      next:
+      - settings
+    - id: settings
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: DO-FW-PRESET
+      ref: EVT-SETTING-CHANGE
+      action: A changed setting is written into slot 0
+      interfaceRef: IF-FW-PRESET-FORMAT
+      dataRefs:
+      - DO-FW-PRESET
+      next:
+      - backup
+    - id: backup
+      kind: system_action
+      flowType: data
+      direction: internal
+      sourceRef: FU-FW-HOST-M4
+      destinationRef: DO-FW-PRESET
+      ref: EVT-BACKUP-REQUEST
+      action: On request every non-empty slot of store A is copied into store B
+      interfaceRef: IF-FW-PRESET-FORMAT
+      dataRefs:
+      - DO-FW-PRESET
+  relationships:
+  - type: contains
+    from: FG-FW-HOST
+    to: FU-FW-UI
+  - type: deployed_to
+    from: FU-FW-UI
+    to: DEP-SIMULATOR
+  - type: implements
+    from: FU-FW-UI
+    to: IF-FW-MODULE-SCREEN
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-MODULE-SCREEN
+  - type: depends_on
+    from: FU-FW-UI
+    to: snd::IF-SND-MODULE-UI
+    description: draws the UI tree of a module
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: snd::IF-SND-MODULE-FILE
+    description: stores and reads module files in the library
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: snd::IF-SND-MODULE-ABI
+    description: exports the import table and runs the block class of a module
+  - type: implements
+    from: FU-FW-DSP-ENGINE
+    to: IF-FW-MODULE-LOADER
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-MODULE-LOADER
+  - type: contains
+    from: FG-FW-HOST
+    to: FU-FW-HOST-M4
+  - type: contains
+    from: FG-FW-HOST
+    to: FU-FW-HOST-M0
+  - type: contains
+    from: FG-FW-DSP
+    to: FU-FW-DSP-ENGINE
+  - type: contains
+    from: FG-FW-PROTOCOLS
+    to: FU-FW-PROTOCOLS
+  - type: contains
+    from: FG-FW-PROTOCOLS
+    to: FU-FW-POLICY
+  - type: deployed_to
+    from: FU-FW-HOST-M4
+    to: DEP-SIMULATOR
+  - type: deployed_to
+    from: FU-FW-HOST-M0
+    to: DEP-SIMULATOR
+  - type: deployed_to
+    from: FU-FW-DSP-ENGINE
+    to: DEP-SIMULATOR
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-DSP-LINK
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: IF-FW-DSP-LINK
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-PRESET-FORMAT
+  - type: depends_on
+    from: FU-FW-HOST-M0
+    to: IF-FW-EDITOR-PROTOCOL
+  - type: implements
+    from: FU-FW-PROTOCOLS
+    to: IF-FW-DSP-LINK
+  - type: implements
+    from: FU-FW-PROTOCOLS
+    to: IF-FW-PRESET-FORMAT
+  - type: implements
+    from: FU-FW-PROTOCOLS
+    to: IF-FW-EDITOR-PROTOCOL
+  - type: implements
+    from: FU-FW-HOST-M0
+    to: IF-FW-USB-AUDIO
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: IF-FW-BLOCK-API
+  - type: satisfies
+    from: FU-FW-HOST-M4
+    to: REF-OPEN-HELIXLT-SPECS
+    description: the host drives the hardware as the specifications document it
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-PANEL-LINK
+    description: the panel controller runs the unit's own firmware, supplied at build time, never stored
+  - type: writes
+    from: FU-FW-HOST-M4
+    to: DO-FW-PRESET
+  - type: interacts_with
+    from: ACT-MUSICIAN
+    to: IF-FW-CONTROLS
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: sdk::IF-SDK-HAL
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: sdk::IF-SDK-BSP
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: tc::IF-TC-CLI
+    description: the engine is built with sharc-cc and the binutils
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: snd::IF-SND-BLOCK-API
+  - type: depends_on
+    from: FU-FW-DSP-ENGINE
+    to: sim::IF-FIRMWARE-LOAD
+    description: every build runs in the simulator first
+  - type: satisfies
+    from: FU-FW-HOST-M4
+    to: CTRL-FW-SIM-TESTS
+  - type: satisfies
+    from: FU-FW-HOST-M0
+    to: CTRL-FW-SIM-TESTS
+  - type: satisfies
+    from: FU-FW-DSP-ENGINE
+    to: CTRL-FW-SIM-TESTS
+  - type: satisfies
+    from: FU-FW-HOST-M4
+    to: CTRL-FW-OWNER-GATE
+  - type: satisfies
+    from: FU-FW-POLICY
+    to: CTRL-FW-POLICY
+  - type: implements
+    from: FU-FW-HOST-M4
+    to: IF-FW-UPDATE-PROTOCOL
+  - type: implements
+    from: FU-FW-PROTOCOLS
+    to: IF-FW-MAILBOX
+  - type: depends_on
+    from: FU-FW-HOST-M0
+    to: IF-FW-MAILBOX
+  - type: depends_on
+    from: FU-FW-HOST-M4
+    to: IF-FW-MAILBOX
+  - type: implements
+    from: FU-FW-HOST-M0
+    to: IF-FW-USB-DRIVE
+  - type: implements
+    from: FU-FW-HOST-M4
+    to: IF-FW-MIDI
+  - type: implements
+    from: FU-FW-HOST-M4
+    to: IF-FW-CONTROLS
+  - type: interacts_with
+    from: ACT-COMPUTER
+    to: IF-FW-UPDATE-PROTOCOL
+  - type: interacts_with
+    from: ACT-COMPUTER
+    to: IF-FW-USB-DRIVE
+  - type: interacts_with
+    from: ACT-COMPUTER
+    to: IF-FW-EDITOR-PROTOCOL
+  - type: interacts_with
+    from: ACT-COMPUTER
+    to: IF-FW-USB-AUDIO
+  - type: interacts_with
+    from: ACT-MUSICIAN
+    to: IF-FW-MIDI
+  - type: implements
+    from: FU-FW-DSP-ENGINE
+    to: IF-FW-BLOCK-API
+  machines:
+  - id: SM-FW-UPDATE
+    name: Start-up mode and update service
+    owner: FU-FW-HOST-M4
+    description: 'The start-up rule (ohfw_update::startup::mode, fw/m4 main.rs update_mode_check) and the update
+      service (ohfw_update::service::Service::handle, spec 08 §7.3-7.6) over the unit''s partitions. Abstraction:
+      h0 and h1 are the headers of the host copies (records 0 and 1); rest is "records 2 to 15 all valid with one
+      version"; open_rec is the open record (0, 1, 2 = one of 2 to 15, 3 = none). Select and open are one step;
+      chunks change no header. The full protocol is open-helixlt-sdk formal/update/update.qnt, replayed against
+      the service by host/crates/ohfw-update/tests/quint_replay.rs.'
+    initial: STATE-UPD-OFF
+    variables:
+    - name: h0
+      type: Boolean
+      initial: true
+    - name: h1
+      type: Boolean
+      initial: true
+    - name: rest
+      type: Boolean
+      initial: true
+    - name: open_rec
+      type: Integer
+      initial: 3
+    states:
+    - id: STATE-UPD-OFF
+      name: Starting
+      description: The host is about to apply the start-up rule (after power-on, a reset or a power cut).
+      requirements:
+      - REQ-FW-040
+    - id: STATE-UPD-NORMAL
+      name: Normal mode
+      requirements:
+      - REQ-FW-040
+      - REQ-FW-045
+    - id: STATE-UPD-IDLE
+      name: Update mode, service inactive
+      requirements:
+      - REQ-FW-041
+    - id: STATE-UPD-ACTIVE
+      name: Update mode, service active
+      requirements:
+      - REQ-FW-041
+      - REQ-FW-043
+    - id: STATE-UPD-OPEN
+      name: Update mode, partition open
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-044
+    - id: STATE-UPD-FAILED
+      name: Update mode failed
+      description: Update mode cannot serve updates; the display shows why and the host halts until a power
+        cycle (fw/m4 update.rs failed).
+      requirements:
+      - REQ-FW-046
+    transitions:
+    - id: TR-UPD-START-NORMAL
+      from: STATE-UPD-OFF
+      to: STATE-UPD-NORMAL
+      on: EVT-POWER-ON
+      guard: h0 and h1 and rest
+      requirements:
+      - REQ-FW-040
+    - id: TR-UPD-START-UPDATE
+      from: STATE-UPD-OFF
+      to: STATE-UPD-IDLE
+      on: EVT-POWER-ON
+      guard: not (h0 and h1 and rest)
+      requirements:
+      - REQ-FW-040
+      - REQ-FW-045
+    - id: TR-UPD-START-FORCED
+      from: STATE-UPD-OFF
+      to: STATE-UPD-IDLE
+      on: EVT-FORCED-START
+      requirements:
+      - REQ-FW-040
+    - id: TR-UPD-START-RESCUE
+      from: STATE-UPD-OFF
+      to: STATE-UPD-IDLE
+      on: EVT-FAILED-STARTS
+      description: On the short way of fw/m4 rescue.rs, whatever the partitions hold.
+      requirements:
+      - REQ-FW-382
+      - REQ-FW-386
+    - id: TR-UPD-RESCUE-BACK
+      from: STATE-UPD-IDLE
+      to: STATE-UPD-OFF
+      on: EVT-NO-SESSION
+      requirements:
+      - REQ-FW-383
+    - id: TR-UPD-START-NO-USB
+      from: STATE-UPD-OFF
+      to: STATE-UPD-FAILED
+      on: EVT-NO-USB-CORE
+      guard: not (h0 and h1 and rest)
+      description: The start-up rule chose update mode but there is no USB core for the pipe
+        (ohfw_update::startup::start gives Failed(NoUsb)); never a normal start.
+      requirements:
+      - REQ-FW-040
+      - REQ-FW-046
+    - id: TR-UPD-START-NO-STORAGE
+      from: STATE-UPD-OFF
+      to: STATE-UPD-FAILED
+      on: EVT-NO-STORAGE
+      description: The eMMC cannot be read, so the start-up rule cannot show every partition valid
+        (Failed(NoStorage)).
+      requirements:
+      - REQ-FW-046
+    - id: TR-UPD-CUT-FAILED
+      from: STATE-UPD-FAILED
+      to: STATE-UPD-OFF
+      on: EVT-POWER-CUT
+      requirements:
+      - REQ-FW-046
+    - id: TR-UPD-NORMAL-RESET
+      from: STATE-UPD-NORMAL
+      to: STATE-UPD-OFF
+      on: EVT-POWER-CUT
+      requirements:
+      - REQ-FW-045
+    - id: TR-UPD-BEGIN
+      from: STATE-UPD-IDLE
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-BEGIN
+      requirements:
+      - REQ-FW-041
+    - id: TR-UPD-BEGIN-AGAIN
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-BEGIN
+      description: Begin while the service is active changes nothing (Service::query).
+      requirements:
+      - REQ-FW-041
+    - id: TR-UPD-BEGIN-OPEN
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-BEGIN
+      requirements:
+      - REQ-FW-041
+    - id: TR-UPD-SELECT-OPEN
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-SELECT
+      effect: open_rec := 3
+      description: A select while a partition is open closes it (Service::select clears opened); the partition
+        keeps its zero header until it is written again.
+      requirements:
+      - REQ-FW-041
+      - REQ-FW-042
+    - id: TR-UPD-OPEN-HOST0
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      guard: h1 or not h0
+      effect: h0 := false; open_rec := 0
+      description: A host copy is opened only while the other one is valid, or when it is itself invalid
+        (Service::open, refusal). Valid includes the data and image checks, which the machine does not split
+        from the header.
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-043
+    - id: TR-UPD-OPEN-HOST1
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      guard: h0 or not h1
+      effect: h1 := false; open_rec := 1
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-043
+    - id: TR-UPD-OPEN-OTHER
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      effect: rest := false; open_rec := 2
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-REOPEN-HOST0
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      guard: h1 or not h0
+      effect: h0 := false; open_rec := 0
+      description: A new select and open while a partition is open; the first one keeps its zero header.
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-043
+    - id: TR-UPD-REOPEN-HOST1
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      guard: h0 or not h1
+      effect: h1 := false; open_rec := 1
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-043
+    - id: TR-UPD-REOPEN-OTHER
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-OPEN
+      effect: rest := false; open_rec := 2
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-CHUNK
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OPEN
+      on: EVT-UPD-CHUNK
+      requirements:
+      - REQ-FW-041
+      - REQ-FW-044
+    - id: TR-UPD-FINISH-HOST0
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-FINISH
+      guard: open_rec == 0
+      effect: h0 := true; open_rec := 3
+      description: The header is written last, when the read-back matches the descriptor and the storage header
+        and the host-image check passes (stricter than spec 08 §7.4, which writes it before that check).
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-FINISH-HOST1
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-FINISH
+      guard: open_rec == 1
+      effect: h1 := true; open_rec := 3
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-FINISH-OTHER
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-FINISH
+      guard: open_rec == 2
+      effect: open_rec := 3
+      description: A record of 2 to 15 is valid again, but the package is not complete (versions differ).
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-FINISH-LAST
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-FINISH-LAST
+      guard: open_rec == 2
+      effect: rest := true; open_rec := 3
+      requirements:
+      - REQ-FW-042
+      - REQ-FW-040
+    - id: TR-UPD-FINISH-BAD
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-ACTIVE
+      on: EVT-UPD-FINISH-BAD
+      effect: open_rec := 3
+      requirements:
+      - REQ-FW-042
+    - id: TR-UPD-ABORT
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-IDLE
+      on: EVT-UPD-ABORT
+      requirements:
+      - REQ-FW-041
+    - id: TR-UPD-ABORT-OPEN
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-IDLE
+      on: EVT-UPD-ABORT
+      effect: open_rec := 3
+      requirements:
+      - REQ-FW-041
+      - REQ-FW-042
+    - id: TR-UPD-END
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-OFF
+      on: EVT-UPD-END
+      requirements:
+      - REQ-FW-041
+    - id: TR-UPD-END-OPEN
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OFF
+      on: EVT-UPD-END
+      effect: open_rec := 3
+      requirements:
+      - REQ-FW-041
+      - REQ-FW-042
+    - id: TR-UPD-CUT-IDLE
+      from: STATE-UPD-IDLE
+      to: STATE-UPD-OFF
+      on: EVT-POWER-CUT
+      requirements:
+      - REQ-FW-045
+    - id: TR-UPD-CUT-ACTIVE
+      from: STATE-UPD-ACTIVE
+      to: STATE-UPD-OFF
+      on: EVT-POWER-CUT
+      requirements:
+      - REQ-FW-045
+    - id: TR-UPD-CUT-OPEN
+      from: STATE-UPD-OPEN
+      to: STATE-UPD-OFF
+      on: EVT-POWER-CUT
+      effect: open_rec := 3
+      requirements:
+      - REQ-FW-045
+    invariants:
+    - id: INV-UPD-HEADER-LAST
+      requirements:
+      - REQ-FW-042
+      expr: in_state(STATE-UPD-OPEN) implies ((open_rec == 0 implies not h0) and (open_rec == 1 implies not h1)
+        and (open_rec == 2 implies not rest))
+      description: I1, the open partition's header is invalid until its finish.
+    - id: INV-UPD-TWIN
+      requirements:
+      - REQ-FW-043
+      expr: h0 or h1
+      description: I2, one host copy has a valid header at every instant.
+    - id: INV-UPD-NORMAL-VALID
+      requirements:
+      - REQ-FW-040
+      - REQ-FW-045
+      expr: in_state(STATE-UPD-NORMAL) implies (h0 and h1 and rest)
+      description: I4, a normal start only with every partition valid, also after a cut at any step.
+    - id: INV-UPD-OPEN-ONLY
+      requirements:
+      - REQ-FW-044
+      expr: (open_rec != 3) == in_state(STATE-UPD-OPEN)
+      description: Data is written only to the one open partition, and only while it is open.
+  - id: SM-FW-DSP-LINK
+    name: DSP link (one per DSP)
+    owner: FU-FW-HOST-M4
+    description: 'The host''s side of one DSP: boot, link start with HELLO first, watchdog and reboot (fw/m4
+      boot.rs: Main::start_dsps, restart; dsp.rs: Dsps::on_event, is_down, restarted). The main loop goes on while a
+      DSP starts. stale means a command queued while the link was down.'
+    initial: STATE-LINK-HELD
+    variables:
+    - name: stale
+      type: Boolean
+      initial: false
+    - name: needs_boot
+      type: Boolean
+      initial: false
+    - name: hello_first
+      type: Boolean
+      initial: false
+    - name: first
+      type: Boolean
+      initial: true
+    - name: tries
+      type: Integer
+      initial: 0
+    - name: reported
+      type: Boolean
+      initial: false
+    states:
+    - id: STATE-LINK-HELD
+      name: Held in reset
+      description: In the BSP's safe state at start the DSP is held in reset.
+      requirements:
+      - REQ-FW-050
+    - id: STATE-LINK-NO-IMAGE
+      name: No engine running
+      final: true
+      description: Record 2 holds no engine image, or every attempt of the first boot failed (ohfw_app::engine::boot
+        first_boot); the DSPs are not booted again and the unit runs without audio.
+      requirements:
+      - REQ-FW-050
+    - id: STATE-LINK-BOOTING
+      name: Booting
+      requirements:
+      - REQ-FW-050
+      - REQ-FW-052
+    - id: STATE-LINK-UP
+      name: Link running
+      requirements:
+      - REQ-FW-051
+    - id: STATE-LINK-DEAD
+      name: Watchdog fired, boot pending
+      requirements:
+      - REQ-FW-052
+    transitions:
+    - id: TR-LINK-BOOT
+      from: STATE-LINK-HELD
+      to: STATE-LINK-BOOTING
+      on: EVT-POWER-ON
+      effect: tries := 1
+      requirements:
+      - REQ-FW-050
+    - id: TR-LINK-NO-IMAGE
+      from: STATE-LINK-HELD
+      to: STATE-LINK-NO-IMAGE
+      on: EVT-NO-ENGINE-IMAGE
+      requirements:
+      - REQ-FW-050
+    - id: TR-LINK-START
+      from: STATE-LINK-BOOTING
+      to: STATE-LINK-UP
+      on: EVT-DSP-BOOTED
+      effect: stale := false; needs_boot := false; hello_first := true; first := false
+      description: Dsps::restarted clears the transmit queue and queues HELLO first (new epoch).
+      requirements:
+      - REQ-FW-051
+      - REQ-FW-052
+    - id: TR-LINK-RESTART-FAILED
+      from: STATE-LINK-BOOTING
+      to: STATE-LINK-DEAD
+      on: EVT-DSP-BOOT-FAILED
+      guard: not first
+      effect: needs_boot := true
+      description: The DSP stays down and the display says so. The next attempt comes after a pause of 5 s, longer after
+        each failure in a row, up to 30 s.
+      requirements:
+      - REQ-FW-052
+    - id: TR-LINK-FIRST-BOOT-RETRY
+      from: STATE-LINK-BOOTING
+      to: STATE-LINK-BOOTING
+      on: EVT-DSP-BOOT-FAILED
+      guard: first and tries < 3
+      effect: tries := tries + 1
+      description: A failed attempt of the first boot is logged and the boot runs again (fw/m4 boot.rs Main::start_dsps,
+        ohfw_app::engine::boot::first_boot, FIRST_BOOT_TRIES = 3).
+      requirements:
+      - REQ-FW-050
+      - REQ-FW-058
+    - id: TR-LINK-FIRST-BOOT-FAILED
+      from: STATE-LINK-BOOTING
+      to: STATE-LINK-NO-IMAGE
+      on: EVT-DSP-BOOT-FAILED
+      guard: first and tries >= 3
+      effect: reported := true
+      description: The last attempt of the first boot failed too; the display reports it and the DSPs stay off.
+      requirements:
+      - REQ-FW-050
+      - REQ-FW-058
+    - id: TR-LINK-QUEUE
+      from: STATE-LINK-UP
+      to: STATE-LINK-UP
+      on: EVT-DSP-COMMAND
+      requirements:
+      - REQ-FW-051
+    - id: TR-LINK-QUEUE-BOOTING
+      from: STATE-LINK-BOOTING
+      to: STATE-LINK-BOOTING
+      on: EVT-DSP-COMMAND
+      effect: stale := true
+      requirements:
+      - REQ-FW-051
+    - id: TR-LINK-QUEUE-DEAD
+      from: STATE-LINK-DEAD
+      to: STATE-LINK-DEAD
+      on: EVT-DSP-COMMAND
+      effect: stale := true
+      requirements:
+      - REQ-FW-051
+    - id: TR-LINK-WATCHDOG
+      from: STATE-LINK-UP
+      to: STATE-LINK-DEAD
+      on: EVT-DSP-WATCHDOG
+      effect: needs_boot := true
+      requirements:
+      - REQ-FW-052
+    - id: TR-LINK-REBOOT
+      from: STATE-LINK-DEAD
+      to: STATE-LINK-BOOTING
+      guard: needs_boot
+      description: The main loop sees that the DSP is down and its pause is over, and boots it (Main::restart). One that was given up stays here until the player does something.
+      requirements:
+      - REQ-FW-052
+    invariants:
+    - id: INV-LINK-HELLO-FIRST
+      requirements:
+      - REQ-FW-051
+      expr: in_state(STATE-LINK-UP) implies (hello_first and not stale)
+      description: A running link starts with HELLO; nothing queued before the restart goes out ahead of it.
+    - id: INV-LINK-DEAD-REBOOTS
+      requirements:
+      - REQ-FW-052
+      expr: in_state(STATE-LINK-DEAD) implies needs_boot
+    - id: INV-LINK-FIRST-BOOT-RETRIED
+      requirements:
+      - REQ-FW-058
+      expr: in_state(STATE-LINK-NO-IMAGE) implies (tries == 0 or (tries == 3 and reported))
+      description: The unit runs without DSPs only with no engine image, or after every attempt of the first boot
+        failed and was reported.
+  - id: SM-FW-DSP-GRAPH
+    name: DSP graph rebuild
+    owner: FU-FW-DSP-ENGINE
+    description: 'One DSP''s graph (dsp/engine proto.c dispatcher, graph.c, hw_main.c; C, not read by the code
+      scanner; the host side is ohfw-app dspwire, which sends GRAPH_BEGIN ... GRAPH_END). audible: the graph''s
+      outputs reach the converters; held: messages after GRAPH_BEGIN wait for the fade; setup_done: every node''s
+      idle set-up is finished.'
+    initial: STATE-GRAPH-WAIT-HELLO
+    variables:
+    - name: audible
+      type: Boolean
+      initial: false
+    - name: held
+      type: Boolean
+      initial: false
+    - name: setup_done
+      type: Boolean
+      initial: true
+    states:
+    - id: STATE-GRAPH-WAIT-HELLO
+      name: Waiting for HELLO
+      description: Only the host link runs.
+      requirements:
+      - REQ-FW-051
+    - id: STATE-GRAPH-LIVE
+      name: Graph live
+      requirements:
+      - REQ-FW-055
+    - id: STATE-GRAPH-FADE-OUT
+      name: Fading out
+      requirements:
+      - REQ-FW-053
+    - id: STATE-GRAPH-BUILDING
+      name: Building
+      requirements:
+      - REQ-FW-053
+      - REQ-FW-054
+    - id: STATE-GRAPH-PENDING
+      name: Built, waiting for the due block
+      requirements:
+      - REQ-FW-054
+      - REQ-FW-055
+    transitions:
+    - id: TR-GRAPH-HELLO
+      from: STATE-GRAPH-WAIT-HELLO
+      to: STATE-GRAPH-LIVE
+      on: EVT-DSP-HELLO
+      effect: audible := true
+      requirements:
+      - REQ-FW-051
+    - id: TR-GRAPH-BEGIN
+      from: STATE-GRAPH-LIVE
+      to: STATE-GRAPH-FADE-OUT
+      on: EVT-GRAPH-BEGIN
+      effect: held := true
+      requirements:
+      - REQ-FW-053
+    - id: TR-GRAPH-CLEAR
+      from: STATE-GRAPH-FADE-OUT
+      to: STATE-GRAPH-BUILDING
+      on: EVT-FADE-DONE
+      effect: audible := false; held := false
+      requirements:
+      - REQ-FW-053
+    - id: TR-GRAPH-NODE
+      from: STATE-GRAPH-BUILDING
+      to: STATE-GRAPH-BUILDING
+      on: EVT-NODE-ADD
+      effect: setup_done := false
+      requirements:
+      - REQ-FW-054
+    - id: TR-GRAPH-SETUP
+      from: STATE-GRAPH-BUILDING
+      to: STATE-GRAPH-BUILDING
+      on: EVT-IDLE-PASS
+      effect: setup_done := true
+      requirements:
+      - REQ-FW-054
+    - id: TR-GRAPH-END
+      from: STATE-GRAPH-BUILDING
+      to: STATE-GRAPH-PENDING
+      on: EVT-GRAPH-END
+      requirements:
+      - REQ-FW-055
+    - id: TR-GRAPH-SETUP-PENDING
+      from: STATE-GRAPH-PENDING
+      to: STATE-GRAPH-PENDING
+      on: EVT-IDLE-PASS
+      effect: setup_done := true
+      requirements:
+      - REQ-FW-054
+    - id: TR-GRAPH-ACTIVATE
+      from: STATE-GRAPH-PENDING
+      to: STATE-GRAPH-LIVE
+      on: EVT-GRAPH-DUE
+      guard: setup_done
+      effect: audible := true
+      description: GRAPH_LIVE reports the block; the new graph fades in over 4 ms.
+      requirements:
+      - REQ-FW-054
+      - REQ-FW-055
+    - id: TR-GRAPH-LATE
+      from: STATE-GRAPH-PENDING
+      to: STATE-GRAPH-PENDING
+      on: EVT-GRAPH-DUE
+      guard: not setup_done
+      description: The build is late; the graph goes live at the next block boundary after its set-up (LOAD word 9).
+      requirements:
+      - REQ-FW-054
+    invariants:
+    - id: INV-GRAPH-SILENT
+      requirements:
+      - REQ-FW-053
+      expr: (in_state(STATE-GRAPH-BUILDING) or in_state(STATE-GRAPH-PENDING)) implies not audible
+    - id: INV-GRAPH-SETUP-DONE
+      requirements:
+      - REQ-FW-054
+      expr: in_state(STATE-GRAPH-LIVE) implies setup_done
+    - id: INV-GRAPH-HELD
+      requirements:
+      - REQ-FW-055
+      expr: held implies in_state(STATE-GRAPH-FADE-OUT)
+      description: Messages are held only during the fade-out of GRAPH_BEGIN.
+  - id: SM-FW-LOOPER
+    name: Looper
+    owner: FU-FW-DSP-ENGINE
+    description: 'dsp/blocks/looper.c looper_event and undo_sweep (C, not read by the code scanner; the host
+      mirrors the states in ohfw-app dsp.rs LooperState from LOOPER reports). has_loop: len > 0; took: the first
+      take has a frame; layer: has_layer; undo: z_on (the background undo sweep, run every block in every state);
+      ending: end_left > 0 (the end of an overdub is still written, while its input fades out); pending: od_pending
+      (an overdub asked for during the sweep or that end). The fades of what plays change no state here. Reverse, half speed and play once change no state
+      here. formal/engine/looper.qnt has which
+      takes each frame holds, without the fades and without what is written after the end of a take; sample by sample,
+      with all of that, dsp/harness/dsp-tests/tests/looper_model.py says what plays.'
+    initial: STATE-LOOP-EMPTY
+    variables:
+    - name: has_loop
+      type: Boolean
+      initial: false
+    - name: took
+      type: Boolean
+      initial: false
+    - name: layer
+      type: Boolean
+      initial: false
+    - name: undo
+      type: Boolean
+      initial: false
+    - name: ending
+      type: Boolean
+      initial: false
+    - name: pending
+      type: Boolean
+      initial: false
+    states:
+    - id: STATE-LOOP-EMPTY
+      name: Empty
+      requirements:
+      - REQ-FW-074
+    - id: STATE-LOOP-RECORDING
+      name: Recording the first take
+      requirements:
+      - REQ-FW-074
+    - id: STATE-LOOP-PLAYING
+      name: Playing
+      requirements:
+      - REQ-FW-074
+    - id: STATE-LOOP-OVERDUBBING
+      name: Overdubbing
+      requirements:
+      - REQ-FW-074
+      - REQ-FW-075
+    - id: STATE-LOOP-STOPPED
+      name: Stopped
+      requirements:
+      - REQ-FW-074
+    transitions:
+    - id: TR-LOOP-RECORD
+      from: STATE-LOOP-EMPTY
+      to: STATE-LOOP-RECORDING
+      on: EVT-LOOP-RECORD
+      effect: took := false; layer := false; undo := false; ending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-TAKE
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-RECORDING
+      on: EVT-LOOP-BLOCK
+      effect: took := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-RECORD-END
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-RECORD
+      guard: took
+      effect: has_loop := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-RECORD-EMPTY
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-RECORD
+      guard: not took
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-OVERDUB-END-TAKE
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-OVERDUB
+      guard: took
+      effect: has_loop := true; layer := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-OVERDUB-EMPTY
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-OVERDUB
+      guard: not took
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-DUB-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-RECORD
+      guard: not undo and not ending
+      effect: layer := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-DUB-PLAYING-WAIT
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-RECORD
+      guard: undo or ending
+      effect: pending := true
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-DUB-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-RECORD
+      guard: not undo and not ending
+      effect: layer := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-DUB-STOPPED-WAIT
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-RECORD
+      guard: undo or ending
+      effect: pending := true
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-OD-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-OVERDUB
+      guard: not undo and not ending
+      effect: layer := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-OD-PLAYING-WAIT
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-OVERDUB
+      guard: undo or ending
+      effect: pending := true
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-OD-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-OVERDUB
+      guard: not undo and not ending
+      effect: layer := true
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-OD-STOPPED-WAIT
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-OVERDUB
+      guard: undo or ending
+      effect: pending := true
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-PLAY-TAKE
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-PLAY
+      guard: took
+      effect: has_loop := true; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-PLAY-EMPTY
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-PLAY
+      guard: not took
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-PLAY
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-PLAY
+      effect: pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-PLAY-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-PLAY
+      effect: pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-PLAY-OVERDUB
+      from: STATE-LOOP-OVERDUBBING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-PLAY
+      effect: ending := true; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-STOP-TAKE
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-STOP
+      guard: took
+      effect: has_loop := true; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-STOP-EMPTY
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-STOP
+      guard: not took
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-STOP
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-STOP
+      effect: pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-STOP-OVERDUB
+      from: STATE-LOOP-OVERDUBBING
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-STOP
+      effect: ending := true; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-UNDO-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-UNDO
+      guard: layer and not undo
+      effect: undo := true; layer := false; ending := false
+      requirements:
+      - REQ-FW-074
+      - REQ-FW-075
+    - id: TR-LOOP-UNDO-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-UNDO
+      guard: layer and not undo
+      effect: undo := true; layer := false; ending := false
+      requirements:
+      - REQ-FW-074
+      - REQ-FW-075
+    - id: TR-LOOP-UNDO-OVERDUB
+      from: STATE-LOOP-OVERDUBBING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-UNDO
+      guard: layer and not undo
+      effect: undo := true; layer := false; ending := false
+      requirements:
+      - REQ-FW-074
+      - REQ-FW-075
+    - id: TR-LOOP-SWEEP-DUB
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-SWEEP-END
+      guard: undo and pending
+      effect: undo := false; pending := false; layer := true
+      description: The overdub asked for during the sweep starts when the sweep ends.
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-SWEEP-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-SWEEP-END
+      guard: undo and not pending
+      effect: undo := false
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-SWEEP-DUB-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-SWEEP-END
+      guard: undo and pending
+      effect: undo := false; pending := false; layer := true
+      description: The overdub asked for during the sweep while stopped starts when the sweep ends, as an overdub
+        asked for while stopped without a sweep.
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-SWEEP-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-SWEEP-END
+      guard: undo and not pending
+      effect: undo := false
+      requirements:
+      - REQ-FW-075
+    - id: TR-LOOP-END-DUB-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-DUB-END
+      guard: ending and pending
+      effect: ending := false; pending := false; layer := true
+      requirements:
+      - REQ-FW-441
+    - id: TR-LOOP-END-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-PLAYING
+      on: EVT-LOOP-DUB-END
+      guard: ending and not pending
+      effect: ending := false
+      requirements:
+      - REQ-FW-441
+    - id: TR-LOOP-END-DUB-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-OVERDUBBING
+      on: EVT-LOOP-DUB-END
+      guard: ending and pending
+      effect: ending := false; pending := false; layer := true
+      requirements:
+      - REQ-FW-441
+    - id: TR-LOOP-END-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-STOPPED
+      on: EVT-LOOP-DUB-END
+      guard: ending and not pending
+      effect: ending := false
+      requirements:
+      - REQ-FW-441
+    - id: TR-LOOP-CLEAR-RECORDING
+      from: STATE-LOOP-RECORDING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-CLEAR
+      effect: has_loop := false; layer := false; undo := false; ending := false; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-CLEAR-PLAYING
+      from: STATE-LOOP-PLAYING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-CLEAR
+      effect: has_loop := false; layer := false; undo := false; ending := false; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-CLEAR-OVERDUB
+      from: STATE-LOOP-OVERDUBBING
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-CLEAR
+      effect: has_loop := false; layer := false; undo := false; ending := false; pending := false
+      requirements:
+      - REQ-FW-074
+    - id: TR-LOOP-CLEAR-STOPPED
+      from: STATE-LOOP-STOPPED
+      to: STATE-LOOP-EMPTY
+      on: EVT-LOOP-CLEAR
+      effect: has_loop := false; layer := false; undo := false; ending := false; pending := false
+      requirements:
+      - REQ-FW-074
+    invariants:
+    - id: INV-LOOP-EMPTY
+      requirements:
+      - REQ-FW-074
+      expr: in_state(STATE-LOOP-EMPTY) implies not has_loop
+    - id: INV-LOOP-HAS-LOOP
+      requirements:
+      - REQ-FW-074
+      expr: (in_state(STATE-LOOP-PLAYING) or in_state(STATE-LOOP-OVERDUBBING) or in_state(STATE-LOOP-STOPPED))
+        implies has_loop
+    - id: INV-LOOP-NO-OVERDUB-DURING-UNDO
+      requirements:
+      - REQ-FW-075
+      expr: in_state(STATE-LOOP-OVERDUBBING) implies not undo and not ending
+    - id: INV-LOOP-PENDING-DURING-UNDO
+      requirements:
+      - REQ-FW-074
+      - REQ-FW-075
+      expr: pending implies undo or ending
+      description: An overdub waits only for the undo sweep or the end of an overdub it was asked for during
+        (docs/dsp-protocol.md §6).
+  - id: SM-FW-TUNER
+    name: Tuner page
+    owner: FU-FW-HOST-M4
+    description: 'ohfw-app App::toggle_tuner and page_button; dsp_on: the host has sent COMMAND 1 enable to the DSP
+      tuner (dspwire tuner_on, re-sent on every rebuild); muted: that COMMAND asks the DSP to mute its outputs
+      (word 4, dspwire tuner_enable). The tuner is on while its page is shown.'
+    initial: STATE-TUNER-OFF
+    variables:
+    - name: dsp_on
+      type: Boolean
+      initial: false
+    - name: muted
+      type: Boolean
+      initial: false
+    states:
+    - id: STATE-TUNER-OFF
+      name: Tuner off
+      requirements:
+      - REQ-FW-070
+    - id: STATE-TUNER-ON
+      name: Tuner on
+      requirements:
+      - REQ-FW-070
+    transitions:
+    - id: TR-TUNER-ON
+      from: STATE-TUNER-OFF
+      to: STATE-TUNER-ON
+      on: EVT-TUNER-TOGGLE
+      effect: dsp_on := true; muted := true
+      requirements:
+      - REQ-FW-070
+      - REQ-FW-071
+    - id: TR-TUNER-OFF
+      from: STATE-TUNER-ON
+      to: STATE-TUNER-OFF
+      on: EVT-TUNER-TOGGLE
+      effect: dsp_on := false; muted := false
+      requirements:
+      - REQ-FW-070
+      - REQ-FW-071
+    - id: TR-TUNER-LEAVE
+      from: STATE-TUNER-ON
+      to: STATE-TUNER-OFF
+      on: EVT-PAGE-LEAVE
+      effect: dsp_on := false; muted := false
+      description: Leaving the tuner page turns the tuner off first (App::leave_tuner), so its mute ends.
+      requirements:
+      - REQ-FW-062
+      - REQ-FW-071
+    invariants:
+    - id: INV-TUNER-REPORTS
+      requirements:
+      - REQ-FW-070
+      expr: in_state(STATE-TUNER-ON) implies dsp_on
+    - id: INV-TUNER-MUTED
+      requirements:
+      - REQ-FW-071
+      expr: muted == in_state(STATE-TUNER-ON)
+      description: The outputs are muted exactly while the tuner is on (docs/host-ui.md §8).
+  - id: SM-FW-USB
+    name: USB drive ownership and uploads
+    owner: FU-FW-HOST-M4
+    description: 'fw/m4 usbside.rs (drive, ejected, DriveStore), ohfw-app editor.rs (upload_*) and upload.rs.
+      m4_volume: the M4 may use the USB-drive volume; upload: an editor upload is open; run_free: the clusters the
+      open upload reserved are still free on the volume.'
+    initial: STATE-USB-NORMAL
+    variables:
+    - name: m4_volume
+      type: Boolean
+      initial: true
+    - name: upload
+      type: Boolean
+      initial: false
+    - name: run_free
+      type: Boolean
+      initial: true
+    states:
+    - id: STATE-USB-NORMAL
+      name: Normal USB (audio, MIDI, editor)
+      requirements:
+      - REQ-FW-006
+      - REQ-FW-087
+    - id: STATE-USB-DRIVE
+      name: Drive mode
+      requirements:
+      - REQ-FW-083
+      - REQ-FW-084
+    transitions:
+    - id: TR-USB-DRIVE
+      from: STATE-USB-NORMAL
+      to: STATE-USB-DRIVE
+      on: EVT-DRIVE-REQUEST
+      effect: m4_volume := false; upload := false
+      description: Drive mode ends the open editor upload (Editor::drive_taken); the computer may use its
+        reserved clusters.
+      requirements:
+      - REQ-FW-083
+      - REQ-FW-087
+    - id: TR-USB-COMPUTER-WRITE
+      from: STATE-USB-DRIVE
+      to: STATE-USB-DRIVE
+      on: EVT-COMPUTER-WRITE
+      effect: run_free := false
+      requirements:
+      - REQ-FW-084
+    - id: TR-USB-EJECT
+      from: STATE-USB-DRIVE
+      to: STATE-USB-NORMAL
+      on: EVT-DRIVE-EJECT
+      effect: m4_volume := true
+      requirements:
+      - REQ-FW-085
+    - id: TR-USB-UPLOAD-BEGIN
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-BEGIN
+      guard: not upload
+      effect: upload := true; run_free := true
+      requirements:
+      - REQ-FW-087
+    - id: TR-USB-UPLOAD-REPLACE
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-BEGIN
+      guard: upload
+      effect: run_free := true
+      description: An UPLOAD_BEGIN for another file while one is open replaces it (editor.rs upload_begin); the
+        new run is reserved free, the old run is not released.
+      requirements:
+      - REQ-FW-087
+    - id: TR-USB-UPLOAD-RESUME
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-RESUME
+      guard: upload
+      description: UPLOAD_BEGIN with the open transfer's kind, size and SHA-256 resumes it on the same run.
+      requirements:
+      - REQ-FW-087
+    - id: TR-USB-UPLOAD-DATA
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-DATA
+      guard: upload
+      requirements:
+      - REQ-FW-087
+    - id: TR-USB-UPLOAD-END
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-END
+      guard: upload
+      effect: upload := false
+      requirements:
+      - REQ-FW-087
+    - id: TR-USB-UPLOAD-ABORT
+      from: STATE-USB-NORMAL
+      to: STATE-USB-NORMAL
+      on: EVT-UPLOAD-ABORT
+      guard: upload
+      effect: upload := false
+      requirements:
+      - REQ-FW-087
+    invariants:
+    - id: INV-USB-DRIVE-EXCLUSIVE
+      requirements:
+      - REQ-FW-084
+      expr: in_state(STATE-USB-DRIVE) implies not m4_volume
+    - id: INV-USB-UPLOAD-RUN-FREE
+      requirements:
+      - REQ-FW-087
+      expr: upload implies run_free
+      description: UPLOAD_DATA writes only into clusters no file uses (nothing on the volume changes until
+        UPLOAD_END).
+  - id: SM-FW-PRESET
+    name: Current preset edited or stored
+    owner: FU-FW-HOST-M4
+    description: 'ohfw-app App::edited, save and load (the dirty flag, shown as * in the header). stored: the
+      current preset equals its slot in the store; reported: a failed save showed "Save failed".'
+    initial: STATE-PRESET-CLEAN
+    variables:
+    - name: stored
+      type: Boolean
+      initial: true
+    - name: reported
+      type: Boolean
+      initial: false
+    states:
+    - id: STATE-PRESET-CLEAN
+      name: As stored
+      requirements:
+      - REQ-FW-090
+    - id: STATE-PRESET-EDITED
+      name: Edited
+      requirements:
+      - REQ-FW-090
+    transitions:
+    - id: TR-PRESET-EDIT
+      from: STATE-PRESET-CLEAN
+      to: STATE-PRESET-EDITED
+      on: EVT-PARAM-CHANGE
+      effect: stored := false
+      requirements:
+      - REQ-FW-090
+    - id: TR-PRESET-EDIT-MORE
+      from: STATE-PRESET-EDITED
+      to: STATE-PRESET-EDITED
+      on: EVT-PARAM-CHANGE
+      requirements:
+      - REQ-FW-090
+    - id: TR-PRESET-SAVE
+      from: STATE-PRESET-EDITED
+      to: STATE-PRESET-CLEAN
+      on: EVT-PRESET-SAVE
+      effect: stored := true
+      requirements:
+      - REQ-FW-091
+    - id: TR-PRESET-SAVE-CLEAN
+      from: STATE-PRESET-CLEAN
+      to: STATE-PRESET-CLEAN
+      on: EVT-PRESET-SAVE
+      requirements:
+      - REQ-FW-091
+    - id: TR-PRESET-LOAD
+      from: STATE-PRESET-CLEAN
+      to: STATE-PRESET-CLEAN
+      on: EVT-PRESET-SELECT
+      requirements:
+      - REQ-FW-001
+      - REQ-FW-090
+    - id: TR-PRESET-LOAD-EDITED
+      from: STATE-PRESET-EDITED
+      to: STATE-PRESET-CLEAN
+      on: EVT-PRESET-SELECT
+      effect: stored := true
+      description: Loading another preset discards the edits.
+      requirements:
+      - REQ-FW-001
+      - REQ-FW-090
+    - id: TR-PRESET-SAVE-FAILED
+      from: STATE-PRESET-EDITED
+      to: STATE-PRESET-EDITED
+      on: EVT-PRESET-SAVE-FAILED
+      effect: reported := true
+      description: The store refused the write; "Save failed" is shown and the preset stays edited in memory.
+      requirements:
+      - REQ-FW-094
+      - REQ-FW-090
+    - id: TR-PRESET-SAVE-FAILED-CLEAN
+      from: STATE-PRESET-CLEAN
+      to: STATE-PRESET-CLEAN
+      on: EVT-PRESET-SAVE-FAILED
+      effect: reported := true
+      description: A failed save of an unedited preset reports the failure; its slot keeps the stored copy.
+      requirements:
+      - REQ-FW-094
+    invariants:
+    - id: INV-PRESET-CLEAN-STORED
+      requirements:
+      - REQ-FW-090
+      expr: in_state(STATE-PRESET-CLEAN) implies stored
+    - id: INV-PRESET-EDITS-KEPT
+      requirements:
+      - REQ-FW-090
+      - REQ-FW-094
+      expr: in_state(STATE-PRESET-EDITED) implies not stored
+      description: An edited preset is never taken for stored, also after a failed save.
+  - id: SM-FW-SONG
+    name: Song mode
+    owner: FU-FW-HOST-M4
+    description: 'ohfw-app App::start_song, song_step and leave_song. steps: the preset footswitches select the
+      song''s steps (App::fs_slot) instead of the bank''s presets.'
+    initial: STATE-SONG-OFF
+    variables:
+    - name: steps
+      type: Boolean
+      initial: false
+    states:
+    - id: STATE-SONG-OFF
+      name: No song
+      requirements:
+      - REQ-FW-099
+    - id: STATE-SONG-ON
+      name: A song runs
+      requirements:
+      - REQ-FW-092
+    transitions:
+    - id: TR-SONG-START
+      from: STATE-SONG-OFF
+      to: STATE-SONG-ON
+      on: EVT-SONG-START
+      effect: steps := true
+      description: The song's first step loads and the footswitch mode becomes preset mode.
+      requirements:
+      - REQ-FW-092
+    - id: TR-SONG-STEP
+      from: STATE-SONG-ON
+      to: STATE-SONG-ON
+      on: EVT-SONG-STEP
+      requirements:
+      - REQ-FW-092
+    - id: TR-SONG-LEAVE
+      from: STATE-SONG-ON
+      to: STATE-SONG-OFF
+      on: EVT-SONG-LEAVE
+      effect: steps := false
+      description: ACTION on the songs page ends the song; the preset footswitches load the bank's presets again.
+      requirements:
+      - REQ-FW-099
+    invariants:
+    - id: INV-SONG-STEPS
+      requirements:
+      - REQ-FW-092
+      - REQ-FW-099
+      expr: steps == in_state(STATE-SONG-ON)
+      description: The preset footswitches select song steps exactly while a song runs.

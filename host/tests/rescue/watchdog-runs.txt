@@ -1,0 +1,5 @@
+# The loader's watchdog runs with 60 ms, protected: it is fed until the first instruction of the vendor firmware, which then has the rest of the time.
+#! time 1s
+#! args --chip-restarts 3
+#! loader wdtof=set,reg=0x40080004:0x2BF20,reg=0x40080000:0x13,reg=0x40080008:0xAA,reg=0x40080008:0x55
+#! expect start loaded vendor !service !fault

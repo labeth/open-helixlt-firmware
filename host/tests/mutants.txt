@@ -1,0 +1,436 @@
+# The safety rules of the rescue image (docs/rescue-image.md §3, §4, §7), each taken away once: the test
+# named with it has to fail. `cargo run -p ohfw-xtask -- mutants [--units | NAME...]`; form: src/mutants.rs.
+
+# ---- §4, writes ----
+[addressing-not-proven]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if self.policy.prove_addressing && !store.addressing_proven() {
++ if false {
+test -p ohfw-rescue --lib
+
+[addressing-any-header]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- pub const PROOF_HEADERS: usize = 3;
++ pub const PROOF_HEADERS: usize = 2;
+test -p ohfw-rescue --lib
+
+[no-twin-rule]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if may_open_host(target, other) {
++ if may_open_host(target, other) || rec < 2 {
+test -p ohfw-rescue --lib
+
+[record-1-not-kept]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- keep_twin: true,
++ keep_twin: false,
+test -p ohfw-rescue --lib
+
+[unlock-for-ever]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if self.unlock == Unlock::InSession {
++ if false {
+test -p ohfw-rescue --lib
+
+[unlock-both-copies]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if self.unlock == Unlock::InSession && rec == 0 =>
++ if self.unlock == Unlock::InSession =>
+test -p ohfw-rescue --lib
+
+[open-without-select]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if *q == Request::Open && !armed {
++ if false && !armed {
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+[open-not-checked-again]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- let rec = desc_index(&d);
+- if self.refusal(store, rec) != refusal::NONE {
++ let rec = desc_index(&d);
++ if false {
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+[header-not-read-back]
+file open-helixlt-sdk/crates/helixlt-bsp/src/host/emmc.rs
+- if back != *sec {
++ if false {
+test -p helixlt-bsp --features host --lib
+
+[no-host-image-check]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- && (!p.is_host() || data.is_host_image())
++ && (!p.is_host() || data.is_host_image() || true)
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+[header-before-the-checks]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- let held = self.st.held;
+- let (sum, data) = read_back(store, rec, &held, total.saturating_sub(16))?;
++ let held = self.st.held;
++ store.commit_header(rec, &held)?;
++ let (sum, data) = read_back(store, rec, &held, total.saturating_sub(16))?;
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+[late-error-ignored]
+file open-helixlt-sdk/crates/lpc43xx-hal/src/sdmmc.rs
+- Err(e) if !stop => return Err(e),
++ Err(_) if !stop => return Ok(()),
+test -p lpc43xx-hal --lib
+
+[unreadable-is-valid]
+file open-helixlt-sdk/crates/helixlt-bsp/src/host/emmc.rs
+- }
+- CopyState::Unreadable
+- });
++ }
++ CopyState::Valid
++ });
+test -p helixlt-bsp --features host --lib
+
+[words-not-bounded]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if total > p.max_image_bytes() + SECTOR {
++ if false {
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+[cmd-4-ends-the-session]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- let (mut status, version) = store.header(i).map_or((ST_PART_INVALID, 0), |h| {
++ if store.header(i).is_err() {
++ return Outcome::end();
++ }
++ let (mut status, version) = store.header(i).map_or((ST_PART_INVALID, 0), |h| {
+test -p ohfw-update --lib --test rules --test pipe --test quint_replay
+
+# ---- §3, start and exits ----
+[signs-not-read]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/start.rs
+- if !hw.signs().any() {
++ if hw.signs().any() || true {
+test -p ohfw-rescue --lib
+
+[signs-not-read-back]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/start.rs
+- if hw.clear_signs().any() {
++ if hw.clear_signs().any() && false {
+test -p ohfw-rescue --lib
+
+[start-fault-as-service-fault]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/start.rs
+- Phase::Start => OnFault::ClearSignsCoreReset,
++ Phase::Start => OnFault::MarkerWatchdogReset,
+test -p ohfw-rescue --lib
+
+[watchdog-not-started]
+file open-helixlt-firmware/host/fw/rescue-m4/src/main.rs
+- wdt::start();
+scenario hang
+
+[fed-by-the-tick]
+file open-helixlt-firmware/host/fw/rescue-m4/src/main.rs
+- NOW.load(Ordering::Relaxed).wrapping_add(TICK_MS),
+- Ordering::Relaxed,
+- );
++ NOW.load(Ordering::Relaxed).wrapping_add(TICK_MS),
++ Ordering::Relaxed,
++ );
++ wdt::feed();
+scenario hang
+
+[no-marker]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- write_marker(MARKER);
+scenario marker-alone
+
+[signs-not-cleared]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- write_marker([0; 4]);
+scenario marker-alone
+
+[fault-does-not-reset]
+file open-helixlt-firmware/host/fw/rescue-m4/src/main.rs
+- wdt::set_marker();
+- reset::chip_reset()
++ wdt::set_marker();
++ loop {
++ wdt::feed();
++ }
+scenario flag-alone
+
+[vendor-image-not-checked]
+file open-helixlt-firmware/host/fw/rescue-m4/src/main.rs
+- self.loaded = Some(vendor::load()?);
+- Ok(())
++ self.loaded = vendor::load().ok();
++ Ok(())
+scenario vendor-damaged
+
+[switches-at-once]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- let counts = t.now >= SWITCHES_FROM_MS && s & FS6_FS12 == FS6_FS12;
++ let counts = s & FS6_FS12 == FS6_FS12;
+test -p ohfw-rescue --lib
+
+[switches-with-a-client]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- if t.accepted {
++ if t.accepted && self.held < SWITCH_SCANS {
+test -p ohfw-rescue --lib
+
+[no-limit]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- (self.limited && t.now >= NO_CLIENT_MS).then_some(Reason::NoClient)
++ (self.limited && t.now >= u32::MAX).then_some(Reason::NoClient)
+test -p ohfw-rescue --lib
+
+[idle-for-ever]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- return (t.now.wrapping_sub(self.traffic_at) >= IDLE_MS).then_some(Reason::Idle);
++ return None;
+test -p ohfw-rescue --lib
+
+[leaves-while-record-0-is-open]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- match self.leave(t).filter(|_| !t.stay) {
++ match self.leave(t) {
+test -p ohfw-rescue --lib
+
+[cmd-10-resets-while-record-0-is-open]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if self.policy.stay && self.must_stay() {
++ if false {
+test -p ohfw-update --test rules
+
+# ---- §5, §7 ----
+[m0-not-supervised]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/exit.rs
+- if t.now.wrapping_sub(self.beat_at) >= M0_SILENT_MS {
++ if false {
+test -p ohfw-rescue --lib
+
+[usb-reset-not-seen]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/server.rs
+- if generation != self.generation {
++ if false {
+test -p ohfw-rescue --lib
+
+[diagnostics-while-open]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/diag.rs
+- if open || stay && matches!(op, Op::BootPins | Op::Loader(_)) {
++ if stay && matches!(op, Op::BootPins | Op::Loader(_)) {
+test -p ohfw-rescue --lib
+
+[watchdog-left-running]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- if marker {
+- wdt::set_marker();
+- }
+- reset::chip_reset()
++ if marker {
++ wdt::set_marker();
++ }
++ cortex_m::peripheral::SCB::sys_reset()
+scenario switches
+
+[flash-clock-not-checked]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- Clock::Spifi => on(rd(r.clk_m4_spifi_stat())) && on(rd(r.clk_spifi_stat())),
++ Clock::Spifi => true,
+scenario clocks-off-stall
+
+# ---- after the first code reviews ----
+[unlock-at-once]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- if self.unlock == Unlock::InSession && rec == 0 =>
++ if self.unlock != Unlock::No && rec == 0 =>
+test -p ohfw-rescue --lib
+
+[loader-read-while-record-0-is-bad]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/diag.rs
+- if open || stay && matches!(op, Op::BootPins | Op::Loader(_)) {
++ if open {
+test -p ohfw-rescue --lib
+
+[interrupts-of-the-loader]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- quiet();
+scenario lines-left-on
+
+[clock-not-measured]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- time::set_core_hz(hz);
+scenario slow-clock
+
+[proof-outlives-the-card]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- card.is_some() && self.0.as_ref() == card
++ card.is_none() || self.0.as_ref() == card
+test -p ohfw-rescue --lib
+
+[transfer-without-a-card]
+file open-helixlt-sdk/crates/lpc43xx-hal/src/sdmmc.rs
+- let i = self.info.ok_or(Error::NotReady)?;
+- Ok(i.addressing.arg(lba))
++ Ok(self.info.map_or(lba, |i| i.addressing.arg(lba)))
+test -p lpc43xx-hal --lib
+
+[second-twin-check]
+file open-helixlt-sdk/crates/helixlt-bsp/src/host/emmc.rs
+- self.forget_readable();
+test -p helixlt-bsp --features host --lib
+
+[bad-sector-blocks-the-others]
+file open-helixlt-firmware/host/fw/rescue-m4/src/card.rs
+- let is_proven = policy::addressing_proven(sectors, |r| self.look_at_header(r));
++ let is_proven = self.look_at_header(0).is_some() && policy::addressing_proven(sectors, |r| self.look_at_header(r));
+scenario repair-unreadable
+
+[header-of-record-1-not-repaired]
+file open-helixlt-sdk/crates/helixlt-bsp/src/emmc_map.rs
+- matches!(other, CopyState::Valid) || matches!(target, CopyState::Invalid)
++ matches!(other, CopyState::Valid)
+scenario repair-both
+
+[unlock-not-taken]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- self.unlock = Unlock::InSession;
+scenario repair-locked
+
+[watchdog-without-reset]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- wr(w.mod_(), keep | WDEN | WDRESET);
++ wr(w.mod_(), keep | WDEN);
+scenario watchdog-no-reset
+
+[fed-outside-the-window]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- count <= window
++ count <= window || true
+scenario watchdog-window
+
+[window-not-widened]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- wr(w.window(), WINDOW_MAX);
+scenario watchdog-window-service
+
+[short-watchdog-accepted]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- time.min(window) >= WATCHDOG_COUNTS
++ time.min(window) > 0
+scenario watchdog-short
+
+[protected-time-written]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- if mode() & WDPROTECT == 0 {
++ if true {
+scenario watchdog-short
+
+[marker-for-another-image]
+file open-helixlt-firmware/host/fw/rescue-m4/src/card.rs
+- self.keeps_twin(0);
+scenario other-image
+
+[marker-always]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- ours != Some(false)
++ true
+test -p ohfw-rescue --lib
+
+[registers-not-protected]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- mpu.ctrl.write(CTRL);
+scenario lines-left-on
+
+[unreadable-record-0-may-leave]
+file open-helixlt-firmware/host/crates/ohfw-update/src/service.rs
+- self.st.record0.is_some_and(|s| s != CopyState::Valid)
++ self.st.record0 == Some(CopyState::Invalid)
+test -p ohfw-update --test rules
+
+[own-image-started]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/vendor.rs
+- if own.found() {
++ if false {
+test -p ohfw-rescue --lib
+
+[hand-over-area-as-target]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/vendor.rs
+- HAND_OVER.end..0x1009_2000,
++ HAND_OVER.start..0x1009_2000,
+test -p ohfw-rescue --lib
+
+[hand-over-area-not-restored]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/vendor.rs
+- .chain([[saved, HAND_OVER.start, len]])
++ .chain([[saved, HAND_OVER.start, 0 * len]])
+test -p ohfw-rescue --lib
+
+[unreadable-copy-loses-the-slow-bus]
+file open-helixlt-sdk/crates/helixlt-bsp/src/host/emmc.rs
+- if self.emmc.info.is_none() {
++ if true {
+test -p helixlt-bsp --features host --lib
+
+[bus-taken-without-a-look]
+file open-helixlt-firmware/host/fw/rescue-m4/src/card.rs
+- if reads(&mut card) {
++ if true {
+scenario slow-headers
+
+[header-held-against-another-partition]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- let h = header(u32::from(p.record)).filter(|h| h.is_valid(p));
++ let h = header(u32::from(p.record ^ 1)).filter(|h| h.is_valid(p));
+test -p ohfw-rescue --lib
+
+[one-slow-sector-ends-the-proof]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/policy.rs
+- const PROOF_MS: u32 = 6_000;
++ const PROOF_MS: u32 = 4_000;
+test -p ohfw-rescue --lib
+
+[any-clock-believed]
+file open-helixlt-firmware/host/crates/ohfw-rescue/src/clock.rs
+- u32::try_from(hz).ok().filter(|_| POSSIBLE_HZ.contains(&hz))
++ u32::try_from(hz).ok()
+test -p ohfw-rescue --lib
+
+[crystal-left-off]
+file open-helixlt-sdk/crates/lpc43xx-hal/src/usb.rs
+- if crate::clocks::start_crystal(cgu) {
++ if false {
+scenario clocks-rom
+
+[sleep-bits-left-on]
+file open-helixlt-firmware/host/fw/rescue-m4/src/hw.rs
+- scb.scr.write(SEVONPEND);
+scenario loader-m0
+
+[vendor-start-without-feeds]
+file open-helixlt-firmware/host/fw/rescue-m4/src/vendor.rs
+- if addr.is_multiple_of(CHECKED as u32) {
++ if false {
+scenario watchdog-runs
+
+[feed-at-once]
+file open-helixlt-firmware/host/fw/rescue-m4/src/wdt.rs
+- settle();
+scenario watchdog-window-service
+
+[unused-direction-left-as-control]
+file open-helixlt-sdk/crates/lpc43xx-hal/src/usb.rs
+- let (clear, set) = if self.is_enabled(Ep::new(ep, other)) {
++ let (clear, set) = if true {
+scenario clocks-rom
+
+[no-pull-down-in-device-mode]
+file open-helixlt-sdk/crates/lpc43xx-hal/src/usb.rs
+- rmw(rb.otgsc(), OTGSC_FLAGS, 1 << 3);
+scenario clocks-rom
+
+[copier-fault-without-a-feed]
+file open-helixlt-firmware/host/fw/rescue-m4/src/vendor.rs
+- "str r2, [r1, #8]",
+scenario copier-fault

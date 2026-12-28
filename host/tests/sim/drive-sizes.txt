@@ -1,0 +1,32 @@
+# The computer writes and reads files of 1 byte, 20,480 and 20,481 bytes, 32 KiB and 1 MiB on the drive, each
+# in one command: what comes back is what was sent, also after all of them were written.
+#! time 9s
+#! args --no-dsp
+#! expect same byte byte-back
+#! expect same pages pages-back
+#! expect same over over-back
+#! expect same half half-back
+#! expect same whole whole-back
+#! expect file byte.csw 55534253010000000000000000
+#! expect file pages.csw 55534253010000000000000000
+#! expect file over.csw 55534253010000000000000000
+#! expect file half.csw 55534253010000000000000000
+#! expect file whole.csw 55534253010000000000000000
+#! expect file whole-back.csw 55534253010000000000000000
+#! expect !console "emmc access failed"
+#! expect !console "PANIC"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor drive drive
+3.0s   usb enumerate usb-msc.txt
++0     usb config 1
++0     drive write 0x40000 1 byte
++0     drive write 0x40100 20480 pages
++0     drive write 0x40200 20481 over
++0     drive write 0x40300 32768 half
++0     drive write 0x40400 1048576 whole
++0     drive read 0x40000 1 byte-back
++0     drive read 0x40100 20480 pages-back
++0     drive read 0x40200 20481 over-back
++0     drive read 0x40300 32768 half-back
++0     drive read 0x40400 1048576 whole-back

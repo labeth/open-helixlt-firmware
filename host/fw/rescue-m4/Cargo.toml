@@ -1,0 +1,20 @@
+[package]
+name = "ohfw-rescue-m4"
+description = "Rescue image, Cortex-M4: start decision, update service, diagnostics, start of the vendor image"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+ohfw-rescue = { path = "../../crates/ohfw-rescue" }
+ohfw-update = { path = "../../crates/ohfw-update" }
+embedded-alloc = "0.6"
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", default-features = false, features = ["host"] }
+lpc43xx-hal = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-hal", default-features = false, features = ["m4", "rt"] }
+lpc43xx-pac = { path = "../../../../open-helixlt-sdk/crates/lpc43xx-pac", default-features = false, features = ["m4", "rt", "critical-section"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "0.7.5", features = ["set-sp", "set-vtor"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+# A card that works on one data line only: its headers are read, each shown with its own record.
+#! time 60s
+#! args --chip-restarts 3 --emmc-fails-in 8bit,hs
+#! client headers
+#! expect start service usb !start2 !fault
+#! expect-text client "     2         1  "
+#! expect-text client "    15         1  "

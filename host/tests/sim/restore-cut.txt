@@ -1,0 +1,17 @@
+# Power cut while the backup of the presets is put back over others. `restore-cut-reboot` boots from what
+# survived.
+#! time 4.5s
+#! args --no-dsp
+#! save-emmc
+#! expect file put4 4f4801013200
+#! expect console "message Backup written"
+#! expect !console "message Backup restored"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 0 green put1
++0     editor put 1 hall put2
+2.6s   midi bf 71 01
+3.6s   editor put 0 tape put3
++0     editor put 1 tape put4
+3.9s   emmc cut-after-writes 280
+4.0s   midi bf 71 00

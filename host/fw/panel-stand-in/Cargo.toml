@@ -1,0 +1,18 @@
+[package]
+name = "ohfw-panel-stand-in"
+description = "Stand-in for the program of the front panel's processor, for the simulator only"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+# The simulator's panel is an LPC1774 (Cortex-M3).
+[dependencies]
+helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", default-features = false }
+lpc40xx-hal = { path = "../../../../open-helixlt-sdk/crates/lpc40xx-hal", default-features = false, features = ["lpc178x", "rt"] }
+lpc40xx-pac = { path = "../../../../open-helixlt-sdk/crates/lpc40xx-pac", default-features = false, features = ["lpc178x", "rt", "critical-section"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.5"
+
+[lints]
+workspace = true

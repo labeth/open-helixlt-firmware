@@ -1,0 +1,857 @@
+schemaVersion: 3
+requirements:
+- id: REQ-FW-200
+  title: Module loading
+  text: "When a node of a sound module is added, the firmware shall place the code, the data and the addresses of that sound module in internal memory."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "A module with calls, constants, a table of functions and zeroed data gives the output of its formula (tests/modules.rs a_module_plays); two library sounds give the output of the same programs on a computer (tools/module_check.py)."
+- id: REQ-FW-201
+  title: Image check
+  text: "If a module image breaks a rule of its format, then the firmware shall refuse the image with the status 'bad module'."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Every header word out of range, a wrong checksum, a short image, and every kind of wrong relocation, import and class, and a parameter table with a value that is no number or a default outside its range are refused on the simulated DSP and in the host build."
+- id: REQ-FW-202
+  title: Modules as nodes
+  text: "When a graph names a module resource as a node type, the firmware shall create the node from the class of that sound module."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Nodes of one module share its code and have their own state; an unknown, unfinished or other resource is refused as a type."
+- id: REQ-FW-203
+  title: Module memory
+  text: "When a graph is cleared, the firmware shall free the code memory and the data memory of its sound modules."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Graphs with different modules follow each other and the memory in use is that of the present graph."
+- id: REQ-FW-204
+  title: Overrun of a module
+  text: "If eight audio blocks within one second take longer than a block period, then the firmware shall bypass the slowest sound module."
+  notes: 'AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Of two modules that take too long together the slower one is bypassed at once and named in a report; a few overruns further apart change nothing. Eight late blocks bypass a sound when the last begins one second after the first, and not one block later; late blocks across the end of a second count together, and seven in every second for a long time bypass nothing; after a bypass the count begins anew; a block that takes just a period is not late (dsp-tests modules)."
+- id: REQ-FW-205
+  title: Cycles of a node
+  text: "While a graph runs, the firmware shall measure the processor cycles of each node in each audio block."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "The report of an overrun gives a figure above the block period for the module that caused it."
+- id: REQ-FW-206
+  title: FIR service
+  text: "The firmware shall offer sound modules a convolution with an impulse response."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "A library cabinet that uses the service gives the response of its impulse response."
+- id: REQ-FW-207
+  title: Neural amp service
+  text: "The firmware shall offer sound modules one neural amp model on each DSP."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Three model architectures match the reference model within 1e-4 in a module, also one that is chosen while its graph plays (another_model_replaces_one_that_settles); damaged models are refused."
+- id: REQ-FW-208
+  title: Tempo of a module
+  text: "When the tempo changes, the firmware shall write the tempo to each tempo parameter."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "A module gives out the tempo it was told, at its start and after a change."
+- id: REQ-FW-209
+  title: Resource banks
+  text: "The firmware shall keep downloaded resources in two banks of 512 Ki words with 32 resources in each bank."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Banks filled in turn never run out; a freed bank takes its whole size again; an id outside 1 to 64 and a resource of 0 words are refused."
+- id: REQ-FW-210
+  title: Event routing
+  text: "When a node sends a note event, the firmware shall give the event to each later node of the routed part in the same audio block."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Later nodes have the event in the same block, earlier nodes in the next, the sender never; sixteen events a block are taken."
+- id: REQ-FW-211
+  title: Event reports
+  text: "Where event reports are switched on, the firmware shall report each event of a node to the host."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "The reports name the slot, the kind, the number and the value; there are none when they are off."
+- id: REQ-FW-212
+  title: Meters of a module
+  text: "While a graph runs, the firmware shall report the largest value of each module meter every 50 ms."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "A peak in one block of the period is in the report with its sign, and gone in the next."
+- id: REQ-FW-213
+  title: Step sequencer
+  text: "While the transport plays, the firmware shall play the steps of the pattern chain as notes on the drum part."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "Steps stay on the grid for 60 s, patterns of different lengths follow each other, a step sends the note of each lane with its velocity; wrong patterns are refused."
+- id: REQ-FW-214
+  title: No hanging notes
+  text: "When a node that sent notes is bypassed, the firmware shall end the notes of that node."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "The instrument is silent after its source is bypassed, after it is removed and after its route has changed."
+- id: REQ-FW-215
+  title: Not a number
+  text: "If a sound module gives out a non-finite sample, then the firmware shall bypass that sound module after one silent audio block."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "NaN and infinity give one silent block, a report, and the input of the module from the next block on."
+- id: REQ-FW-216
+  title: Change of sounds
+  text: "When the host sends a new graph, the firmware shall be silent for at most 20 ms."
+  notes: 'AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "The tool dsp/tools/switch_check.py measures eight changes each with 1, 6 and 12 modules in memory and with a module of 240 KB that is sent first, at different moments within a block; the longest silence counts."
+- id: REQ-FW-217
+  title: Room for sound modules
+  text: "While the engine is under stress, the firmware shall leave the sound modules the time that the limits of the sound layer promise."
+  notes: 'ADR-FW-BUDGET; ADR-FW-BUDGET-WAIT: until 2026-12-24 the figure of the engine was the longest time seen in the run, with the wait that happened to be in it. That was one moment, not the worst. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "The tool dsp/tools/engine_cost.py measures the engine image on both simulated DSPs under the stress it describes and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-helixlt-sounds). It also fails when the longest step between blocks is longer than the time between a full DSP and a period, or the longest block of a full DSP, that step and the most that the block differs between twelve moments are together longer than a period."
+- id: REQ-FW-218
+  title: Crowded messages
+  text: "If the messages of a block exceed 40 words, then the firmware shall keep the remaining messages for the next block."
+  notes: 'After a change of graph the changes of parameters that waited would hold one block for tens of thousands of cycles. A single longer message is taken whole. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "The stress of dsp/tools/engine_cost.py has eight sounds with a change of a parameter in every millisecond across a change of graph; the longest block stays under the sum of the limits. dsp/tools/times_check.py: 40 words act in one block, and of 41 the last message one block later."
+- id: REQ-FW-219
+  title: Playing while a module arrives
+  text: "While a sound module arrives, the firmware shall apply each message for the playing sounds within 1.4 ms of its arrival at the DSP."
+  notes: 'Two block periods of 0.67 ms: a message acts at the second start of a block after its last word. It passes the resource messages before it; only a change of graph waits for those (docs/dsp-protocol.md section 7). A part of a module is copied between the blocks, never in one. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "With notes, a pedal, a parameter and a bypass acting every 5 ms while the largest module arrives, dsp/tools/arrive_check.py finds the same changes in the output as without it, at most two blocks later with the time on the link, and the DSP counts no late message. The tool dsp/tools/engine_cost.py does the same beside eight sounds under stress and fails when a message is late or a block is skipped."
+- id: REQ-FW-220
+  title: Incomplete resources
+  text: "If a part of a resource is missing at its RES_END, then the firmware shall refuse the resource."
+  notes: 'The host may ignore the refusal of a part: the answer to RES_END tells. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-MODULE-LOADER
+  verificationMethods:
+  - test
+  verificationCriteria: "An impulse response, a model and a module with a lost part are answered with an error, and the id is free afterwards."
+- id: REQ-FW-221
+  title: Cost of items
+  text: "While a sound module plays an item of the library, the firmware shall add at most the cycles that the limits of the sound layer list for the shape of the item to the cycles of the module without the item."
+  notes: 'ADR-FW-BUDGET. While the FIR accelerator works, the core waits for memory that both use. A measured block has only what happens to meet in it, so the item is measured without this wait and the limits add the most that it can be, two cycles for each word of the longest channel. AI approved: claude-opus-5-6 2026-12-27'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "The tool dsp/tools/item_cost.py measures a model of each shape, and responses of 64 to 144 000 samples in every module of the library that plays them, on the engine image and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-helixlt-sounds), or when the shapes listed there differ from the kernels of the engine. The tool measures without the wait for the FIR accelerator. With one response, two and as many as may play, it also measures what that wait adds to the longest block, and fails when that is nothing or more than `ir_wait` for each. The test accelerator (dsp-tests) times reads of the memory that the accelerator works in, and fails when the simulator shows no wait or more than two cycles a word, or when `ir_wait` of the limits is less than that for the longest channel."
+- id: REQ-FW-222
+  title: Impulse responses at once
+  text: "While as many sound modules as the limits of the sound layer allow on a DSP play an impulse response, the firmware shall finish the work of the FIR accelerator within each block."
+  notes: 'The accelerator works beside the core, so its time is in no count of cycles. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/tools/item_cost.py: the last of as many responses sounds the same, bit for bit, as one that plays alone."
+- id: REQ-FW-224
+  title: Neural amp ready with its graph
+  text: "When a new DSP graph goes live, the firmware shall play the output of the neural amp model of the graph within two audio blocks."
+  notes: 'The histories of a new model must hold its response to silence. Running a receptive field of silence through it, muted, made a gap of 85 ms at each change of sounds. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests nam_nano_matches_reference, nam_feather_matches_reference and nam_n4x7_2x3_matches_reference: the output matches the reference model that has heard silence, from the first blocks on."
+- id: REQ-FW-225
+  title: Sounds on both DSPs
+  text: "When a DSP receives its image of a sound for the whole unit, the firmware shall play this image in the graph of that DSP."
+  notes: 'Contract section 6. The outputs of the image on DSP 1 are the inputs of the one on DSP 2, over the link between them. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/tools/module_check.py: a sound whose parts have different channels, each with a gain, comes out of the converters with the product of both parts, to 2e-5 of the peak."
+- id: REQ-FW-226
+  title: Early acknowledgement
+  text: "When a frame of the host has come whole, the firmware shall acknowledge it in the first empty frame that the DSP starts at least one frame later."
+  notes: 'The host keeps few frames that wait for their acknowledgement, so the time to it limits how fast an impulse response of 3 s reaches the DSP. The empty frames in the transmit chain were filled up to three frames before they went out. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/tools/arrive_check.py: the mean time to an acknowledgement, which dsp-render measures, stays under its limit while a graph plays and a module arrives."
+- id: REQ-FW-227
+  title: Idle work in the time that is left
+  text: "When a block of a playing graph has gone out, the firmware shall call the idle work of one playing sound after every other block and of further ones as long as 20000 cycles are left before the next block."
+  notes: 'The work of a sound outside the audio path delayed the next block, and nobody had counted it. A DSP that is full by the sum of the unit uses 270 000 of 300 000 cycles, so one call fits after every block; the sounds take turns. A step of the host''s work can hold a block up; the turn that is due then still comes, and may reach 12 000 cycles into the next period (ADR-FW-BUDGET-WAIT). Before, it was left out, and a sound waited up to 20 blocks. A block that takes even longer, on a DSP that is overloaded, gets none. soundc refuses a sound whose call takes longer (REQ-SND-079 of open-helixlt-sounds). AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests modules, idle_work_takes_turns_in_the_time_that_is_left; dsp/tools/engine_cost.py: with both DSPs full to the limit under stress no block is late, and each of eight sounds gets a call in 16 blocks; dsp/tools/times_check.py: eight sounds that take more time in each block, up to a full DSP and beyond, tell when they were called."
+- id: REQ-FW-361
+  title: The ceiling holds when a sound writes over memory
+  text: "The firmware shall hold every sample that it writes for the converters at or below 95 percent of full scale."
+  notes: 'AI approved: claude-opus-5-6 2026-12-25. The state of the guard, and the gains after it, lay beside the states of the sounds: a sound that wrote past its own could make the guard amplify after its own limiter. The state of the guard is the engine''s now and is brought back into its range before each block; the routine that writes the converters'' words clips with a constant, after every node. A NaN becomes -1 of 2^31 there, which is silence. Not held by this: a sound that writes over the code of the engine or into the converters'' buffers. USB recording is not held either, see REQ-FW-235.'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests hwconv: every word of the converter routine against its rule, with NaN, infinities and values about the ceiling. dsp-tests guard: nonsense in each word of the guard's state, before each of 41 blocks, lets nothing pass, and the guard is as good as new afterwards; a graph takes one guard. dsp/tools/guard_check.py on the image: a sound writes for two seconds over the memory behind its own and over the guard's, and nothing passes at any output; and a graph without a guard, 42 dB over full scale, stays at the ceiling at all 16 outputs, in every place of both halves of the converters' buffers."
+- id: REQ-FW-360
+  title: A full DSP keeps reporting
+  text: "While a graph runs, the firmware shall report the load of each DSP at least every 40 ms."
+  notes: 'AI approved: claude-opus-5-6 2026-12-25. With both DSPs full and 40 controls of every sound moving, a DSP was silent for up to 314 ms, because the check of an arriving module came before the reports and took all the time between blocks. The host asks for a report every 20 ms, and one that has waited for 20 ms goes before the work of the host. With that, at most 36 ms were seen in twelve moments, without it 50 to 60.'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/tools/engine_cost.py, scenes full and snapshot: no DSP is without a report for more than 40 ms, the end of the scene included."
+- id: REQ-FW-228
+  title: Items only in new graphs
+  text: "If a message changes the library item of a sound that plays, then the firmware shall refuse the message with a status of its own."
+  notes: 'Contract section 5. The set-up of a model takes up to 498 000 cycles, more than a block, so it belongs in the silence of a new graph. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests modules, an_item_does_not_change_in_a_playing_graph."
+- id: REQ-FW-229
+  title: Silence from a stopped DSP
+  text: "If a DSP stops, then the firmware shall fade its part of the sound to silence within ten audio blocks."
+  notes: 'DSP 2 repeated the last block that came from DSP 1 for as long as none followed: a buzz at 1500 Hz. The converter does the same with the last two blocks of DSP 2. One missed block is still bridged by the block before it. A DSP whose interrupts have stopped too cannot do this: the host resets it. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "Scenarios dsp-stop and dsp-stop-stored of the unit in the simulator (docs/host-testing.md): after a DSP has stopped, no buzz. dsp/tools/times_check.py: silence within ten blocks at the outputs after a sound on either DSP does not come back; one missed block is bridged, of two the second is not."
+- id: REQ-FW-368
+  title: Words that come late for the converters
+  text: "The firmware shall repeat in the low 8 bits of each word to the converters the sign of the word that follows on the same data line."
+  notes: 'Nobody has measured the serial format of the converters (docs/dsp-io.md). If our words come a bit late for one, it begins each with the last bit of the word before. With a wrong sign there a quiet sound becomes noise of full scale; with this filling it is only quieter, up to 8 bits late. A converter of 24 bits in step does not see these bits. The word after a block is known because the sound goes out one sample later. Not covered: words that come too early for a converter, a wrong clock edge, and the border of a block that came too late. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests hwconv: the words of four blocks are read as one stream, 0 to 8 bits late, with small samples of both signs in every slot; each sample comes with its sign, quieter by the shift. Silence is all zeros."
+- id: REQ-FW-369
+  title: No rest of the old graph
+  text: "When a graph is cleared, the firmware shall clear all audio buffers of the DSP."
+  notes: 'A node that was refused left the last block of the old graph in its buffer, and the nodes after it played these 32 samples over and over: a buzz at 1500 Hz. The old graph has faded out before. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, a_refused_node_leaves_silence_behind: a loud preset, then a graph whose first node is refused, in several buffers and on both builds: every sample is 0."
+- id: REQ-FW-420
+  title: Number of a DSP
+  text: "If HELLO names neither DSP 1 nor DSP 2, then the firmware shall refuse HELLO without starting the converters."
+  notes: 'Every other number made the engine DSP 2, whose program drives the data line of the converters. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, hello_takes_the_numbers_of_the_two_dsps_only: none, 0, 3 and larger numbers get status 2 and no HELLO; the right number after it is taken."
+- id: REQ-FW-367
+  title: A graph that plays takes no node
+  text: "If the host adds a node while no DSP graph is being built, then the firmware shall refuse the node."
+  notes: 'The set-up of a node can last longer than the time between two blocks, so on a full DSP it could make a block late. The host always builds a graph anew. For the same reason there is no message that takes a node away. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, a_graph_that_plays_takes_no_node: status 9 while a graph plays, on both builds; the output and the graph stay as they were."
+- id: REQ-FW-421
+  title: Age of a unit
+  text: "The firmware shall play the same audio in every audio block after the start of a DSP, whatever number the block has."
+  notes: 'Counts of 32 bits: after 2^31 blocks, 16.6 days, no node ran any more, the guard among them, and the outputs repeated their last block. The count of words of the host link passes its limit every two hours. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/renders/age_check.sh: images whose counts begin 256 blocks below 2^31 and below 2^32 give the audio of the normal one bit for bit, with nothing missed or late."
+- id: REQ-FW-422
+  title: Outputs that no node writes
+  text: "The firmware shall send silence on each output of a DSP that no node writes in the audio block."
+  notes: 'Whatever keeps a node from running, the guard among them, its output must not repeat the block before: 32 samples over and over are a buzz at 1500 Hz. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, outputs_that_no_node_wrote_are_silent: the last node or all nodes stop after a loud tone, for outputs of each kind: every sample is 0."
+- id: REQ-FW-423
+  title: Set-up without an end
+  text: "If the set-up of a sound runs without end, then the firmware shall bypass the sound within three seconds after the end of its graph was due."
+  notes: 'The engine gives the set-up up after 0.5 s (REQ-FW-239), and the graph goes live with the other sounds. The host names the sound (REQ-FW-257). AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, a_set_up_that_does_not_end_is_given_up: only the sound with work left is bypassed and reported with reason 4, and the graph plays. The time is not tested on the board yet."
+- id: REQ-FW-424
+  title: Lost reports
+  text: "If a report finds no room in the queue of a DSP, then the firmware shall count the report as lost and tell the count in the load report."
+  notes: 'The answers to messages are among these reports. One that is tried again counts each time. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests reports, lost_reports_are_counted: ten long reports into room for seven: three are counted."
+- id: REQ-FW-425
+  title: Frame delay of the converters
+  text: "The firmware shall send and expect the first bit of a frame of the converters one bit clock after the frame sync."
+  notes: 'Chosen because no output comes out louder than meant under either common format, not because the format is known; under the other format the level and the guitar input are wrong. SPMCTL field MFD: 0 puts the first bit into the clock of the frame sync, 1 into the one after it (HWR rev. 1.1, page 11-23, read by an AI agent). A converter that expects 0 plays every sound 6 dB too soft, with the right signs through REQ-FW-368. With 0 sent, one that expects 1 would hear every sample doubled, and above half of full scale noise of full scale. Received, each choice is wrong under the other format: with 1 a converter that sends with the sync is heard doubled, and wrong above half of full scale; with 0 one that sends a clock later would turn every small negative sample into noise of full scale. AI approved: claude-opus-5-6 2026-12-27'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests hwconv, both_formats_of_a_converter_are_harmless (harmless for who listens to the outputs, not for the guitar input): loud and quiet samples of both signs over three blocks, read by a converter of each format, come with their sign and at most at their level; with a delay of 0 the same test finds the doubled ones."
+- id: REQ-FW-426
+  title: Outputs without a host
+  text: "If the program of the host stands still, then the firmware shall fade all outputs of the DSPs to silence."
+  notes: 'After 1 s, within 5.3 ms, and back with the next new frame. The hardware of the host repeats its last frames by itself, valid ones, so only their running number tells that the program lives. Its longest pass is 10 ms (REQ-FW-351), but a copy of all presets can take longer than 1 s: then the sound comes back with the next frame; it starts a DSP again that has said nothing for 0.6 s. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests outputs: a loud tone plays while the number of the last frame stays: full level until 1 s, silence 9 blocks later, on an output and towards the other DSP; back in 8 blocks with the next number, without a step; pauses just below 1 s change nothing, nor does the number when it begins anew. dsp/renders/link_check.sh, host_stands: the same on the simulated board, where the host sends its last frame again for 1.5 s."
+- id: REQ-FW-427
+  title: Constant level at the outputs
+  text: "The firmware shall take away from the main, XLR and phones outputs what a constant level has beyond 3 percent of full scale."
+  notes: 'A constant level heats a loudspeaker and is no sound. A slow mean (1 Hz) behind the limiter; what of it goes beyond 3 percent is subtracted, and the mix made as much smaller as this needs below the ceiling of REQ-FW-235. A constant 95 percent is below 4 percent after 0.75 s. Known loss: a lopsided wave gets quieter by the constant part that it had, 1.7 dB for a pulse that is up for a quarter of its time, 6 dB at most. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests steady: a level of 95 and 30 percent and one 120 dB over full scale, on either side and with either sign, is below 4 percent after 1 s and leaves no tail; tones from 64 Hz up pass bit for bit from their first sample on, 35 Hz after 1 s; a tone of 30 Hz keeps its level within 0.1 dB, kick drums within 0.2 dB, and a soft high tone over a bass line within 0.2 dB in every 100 ms."
+- id: REQ-FW-428
+  title: Low outputs until the converters are measured
+  text: "If the word for the full level is missing in HELLO, then the firmware shall send the outputs to the converters 42 dB lower."
+  notes: 'Nobody has measured the format of the converters. 42 dB down (a scale of 2^24 for 2^31), a sample that a converter doubles neither wraps nor gets loud. It is the last step with a level. The host asks for the full level at the start of the DSP and only when it has stored that the format was measured on this kind of unit. It does not help against a wrong clock edge or polarity, which give wrong bits at every place of a word. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests hwconv, until_the_format_is_known_the_outputs_are_low: only the one word gives the full level; with any other the loudest sample there is, read by a converter for which it comes 1 bit early to 8 bits late, has its sign and is more than 36 dB below full scale. dsp-tests outputs: the answer to HELLO says which level it is; a second HELLO with another number, other pins or another level is refused and changes nothing."
+- id: REQ-FW-429
+  title: A known state at the start
+  text: "The firmware shall set the interrupt routing, the interrupt masks, the pending interrupts, the peripheral clocks and the function of the flag pins of a DSP at its start."
+  notes: 'The boot program of the chip and our boot kernel run before the engine and may leave them other than a reset does. Values and pages by the manual, read by an AI agent: SYSCTL 4 (PGR A-45, HWR A-6), PMCTL1 0 (HWR A-11 to A-13), PICR0 to 3 as after a reset (HWR appendix B), IMASK, IRPTL and LIRPTL 0 (PGR 4-35, A-43). The chip has no watchdog (HWR 20-1), so its registers are left alone. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests start: the registers filled with five patterns before the start have the same values after it as after a reset, or stand on a list with the reason why they cannot matter."
+- id: REQ-FW-430
+  title: Levels of a new graph
+  text: "The firmware shall play each level of the mixer from the first sample of a graph at the value that the host set."
+  notes: 'A level that begins at full and ramps down within a block lets the start of a loud graph through, before the volume. While the graph is built a parameter takes its value at once, whatever ramp the message asks for. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, a_new_graph_begins_at_its_levels: gain and stereo gain at -60 dB, pan and strip muted: no sample of the first blocks is above that level."
+- id: REQ-FW-431
+  title: Graph of a bypassed sound
+  text: "The firmware shall name the graph of a sound in the report that the sound was bypassed."
+  notes: 'A report can arrive after a change of preset, when its slot belongs to another sound. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests graph, a_fault_names_its_graph: the report carries the tag of the GRAPH_BEGIN, for two graphs in a row."
+- id: REQ-FW-432
+  title: Volume behind the guard
+  text: "The firmware shall multiply each converter output of a DSP behind the output guard by a volume from 0 to 1 that only the message for the volume changes."
+  notes: 'Before the guard the volume is no upper limit: a sound 30 dB over full scale leaves at the limit whatever the volume is. As a value of the engine it stays through every graph and every load that fails. It is 0 after a start until the host sends it. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests volume: silence before the first message; a ramp from the value of the moment without a step; the same through a new graph and while one is built; more than 1, less than 0, infinity and NaN refused; the way to the other DSP and to USB keeps its level."
+- id: REQ-FW-433
+  title: Overwritten volume
+  text: "If the two copies of the volume differ, then the firmware shall silence the converter outputs and report the volume as lost."
+  notes: 'A sound that writes past its own memory can reach every word of the engine. The second copy is inverted, so the same word written over both is found. The host sends the volume again. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests volume: each word of the volume and of its copy written over, with a pattern that is a valid volume too: silence in the same block, one report, and sound again after the next message."
+- id: REQ-FW-434
+  title: Start of the converter port
+  text: "The firmware shall enable the channels of a serial port that transmits only after the buffers of the port are full."
+  notes: 'ADSP-214xx Hardware Reference rev. 1.1, 11-60 and 11-61 steps 7 and 8: the DMA fills the buffers first, the channels are enabled last. The manual does not say whether a port that began empty sends the late word afterwards; then every word would stay one slot behind. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests start, a_port_without_words_stays_off: the registers without a full buffer leave the channels off, with one they go on. renders/restarts.sh, the simulated board: after a reset of DSP 2, and after its port went off and on at 64 places of a frame, each word is in its slot."
+- id: REQ-FW-435
+  title: A converter port that lost its place
+  text: "If a converter port is out of its place in the frame, then the firmware shall set the data pins of the port low within one audio block and start the port anew with silence."
+  notes: 'A shifted word can be near full scale and arises behind the guard and the volume, so neither holds it. Up to one block of 0.7 ms can go out before it is found. The sound comes in again with the ramp of the volume; after the eighth start the port stays silent until the host resets the DSP. The way between the DSPs has its own check (REQ-FW-233); the USB audio has its marker in slot 0. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: safety
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests start, a_port_that_lost_its_place_goes_silent: an error of channel A or B, and a DMA that is 1 to 7 words off, set the pins low in the same call and start the port again; a_receiver_that_lost_its_place_gives_no_sound: DSP 1's watch says no in the same call; a DMA that is off only while a slot ends changes nothing; the ninth time the port is not started."
+- id: REQ-FW-233
+  title: The way between the DSPs after a restart
+  text: "When a DSP starts again while the other DSP runs, the firmware shall play the sound from DSP 1 at the outputs of DSP 2 within 20 audio blocks of the first block in which both DSPs play a graph."
+  notes: 'A reset in the middle of a block left the stream of the link port shifted, and DSP 2 stayed silent for good: its search for the header moved the shift instead of removing it. Both sides now start over at the head of a block, whatever is left on the line, single bits included. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "Scenarios dsp-stop and dsp-stop-stored of the unit in the simulator (docs/host-testing.md): after each restart the tone of DSP 1 is heard."
+- id: REQ-FW-234
+  title: Cost of a sound
+  text: "The firmware shall spend on each sound module in an audio block at most the cycles that the host counts for the sound module."
+  notes: 'The host counts what soundc measured, the figure for the work around a sound and that of an impulse response. soundc runs the sound without the engine. One sound took 25 000 cycles more on the engine, because the engine searched a table each time the sound asked for its response, and soundc counted nothing for that. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULES
+  category: performance
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "The tool library-cost of dsp-tests plays each sound block by block on the code of the engine and in soundc, with the same input, notes, settings and response, for longer than its longest period, and fails when a block of the engine takes more than the host counts. dsp-tests modules, soundc_counts_the_services_of_the_engine."
+- id: REQ-FW-235
+  title: Limit at the outputs
+  text: "The firmware shall turn both sides of the mix down together by the gain that keeps every sample of the main, XLR and phones outputs at or below 95 percent of full scale."
+  notes: 'The gain comes from the block that it is applied to, and goes back with a time constant of 100 ms. S/PDIF is not fed today; it would get the mix behind the guard. USB recording gets the signal as it is: a known limit (docs/dsp-protocol.md section 6). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests guard: a mix below the limit goes out bit for bit; a sine 12 dB over full scale, a single sample 40 dB over it after silence at each place of a block, a jump from quiet to 60 and 104.5 dB over it in the middle of a block, and a mix 104.5 dB over it for two seconds give no sample above the limit and are not cut; a low tone keeps its shape and the sides their relation; the gain comes back from a half to 73 and 95 percent after one and three time constants. ohfw-app: with every layout of a preset, the outputs of the unit get the guard's outputs and nothing else, and USB gets the guitar only."
+- id: REQ-FW-236
+  title: Mix out of control
+  text: "If the mix is out of control, then the firmware shall fade the main, XLR and phones outputs to silence within 5 ms."
+  notes: 'They stay silent until the host opens the guard or a new graph comes, whatever the host does or does not do. This is a last resort against numbers that grow without end or are none. What protects the ears is the limit of REQ-FW-235, at any level; a sound that grows slowly sounds at that limit until it is 221 dB up. 221 dB are the 206 of REQ-FW-238, 12 for the level of a part and 3 for a second part as loud: one sound out of control is bypassed before the whole mix falls silent, and nobody falls silent on stage for turning up too far. The page of the studio, where nobody is on stage, cuts at 18 dB, and after half a second of being held down by more than 6 dB (limits.toml [guard]). AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests guard: 0.5 dB above the limit shuts it after 2.2 time constants, 0.5 dB below never; NaN, both infinities and 1e25 on either side give a fade from the last good sample without a step, then silence for a second without a word from the host; another command leaves it shut, the right one fades in, a mix still too loud shuts it again without a sound."
+- id: REQ-FW-237
+  title: Report on a loud mix
+  text: "When the guard of the outputs changes its state, the firmware shall report the new state and the level of the mix to the host."
+  notes: 'The host finds the sound at fault with the levels of all sounds, now and one to two seconds ago, which each DSP reports when asked. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests guard: each change gives one report, also one that found the queue full, as soon as there is room; the levels of two sounds are right to 0.1 dB, now and before, and before is marked as missing until a sound has run that long."
+- id: REQ-FW-238
+  title: Sound far too loud
+  text: "If a sound module gives out a signal far over full scale, then the firmware shall bypass that sound module."
+  notes: 'The listener then hears what goes into the sound: silence for an instrument, the signal before it for an effect, still under the guard of the outputs. The limit is 206 dB: three equalisers, an amplifier and a cabinet of the library reach 185 dB with every control at full, and 20 dB of room are kept above that (library/test/loudest.py of open-helixlt-sounds). A longer chain can reach more: there is no natural end. It is a last resort against a sound that grows without end; what is only too loud is the matter of the guard. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  - IF-FW-DSP-LINK
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests guard: of two sounds in a row 0.5 dB above the limit the first is bypassed and named with its level, 0.5 dB below it neither; one sample of 1e25, whose square is infinite, counts as too loud and not as no number."
+- id: REQ-FW-223
+  title: Longest report
+  text: "If a report has more than 256 words, then the firmware shall refuse the report."
+  notes: 'The host link takes no longer message: such a report would stay at the head of the queue and hold up every later report and answer. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp-tests a_report_the_link_cannot_take_is_refused."
+- id: REQ-FW-320
+  title: Stack of a sound module
+  text: "If a sound module damages the mark at the end of the stack, then the firmware shall treat this as a stop of the DSP that the sound module has caused."
+  notes: 'Contract section 6 (docs/sound-modules.md of open-helixlt-sounds). soundc refuses such a module (REQ-SND-085); this holds also for a file that another program built. The state of the sounds lies directly under the stack. AI approved: claude-opus-5-6 2026-12-23'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "A test on the simulated DSP plays a module whose process, param, event and idle each use more stack than there is: the DSP stops and reports this module. The deepest stack of the engine with nested interrupts comes from its call graph; a measurement under load confirms it."
+- id: REQ-FW-340
+  title: FLAG2 stays high
+  text: "The firmware shall hold the pin FLAG2 of each DSP high from the start of the DSP program."
+  notes: 'Origin: an observation, open-helixlt-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. Nobody knows what FLAG2 does on the board; it is measured before our program first drives it (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/renders/pins_check.sh, in its starts and in every scenario of link_check.sh, on the engine image and both simulated DSPs, also when the frame stream slips and is found again: FLAG2 is driven high once and never low; FLAG3 is driven high once and then low once."
+- id: REQ-FW-341
+  title: Ready line of a DSP
+  text: "When the host link of a DSP can receive, the firmware shall drive the pin FLAG3 of this DSP low."
+  notes: 'Origin: an observation, open-helixlt-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. That the host reads FLAG3 is not verified on a unit. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-OPEN-PROTOCOLS
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/renders/pins_check.sh, in its starts and in every scenario of link_check.sh, on the engine image and both simulated DSPs, also when the frame stream slips and is found again: FLAG2 is driven high once and never low; FLAG3 is driven high once and then low once."
+- id: REQ-FW-342
+  title: Pins that a DSP drives
+  text: "The firmware shall drive only the FLAG, DAI and DPI pins of a DSP that a source names as outputs of this DSP."
+  notes: 'If the board drives the same pin, two outputs work against each other, and that can damage a part. dsp/board/pins.txt names each pin with its source; dsp/board/pins-guess.txt has the pins without one. After a reset the chip itself lets pins follow its serial ports; what its start-up program leaves is not known. AI approved: claude-opus-5-6 2026-12-25'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/renders/pins_check.sh compares the list with every pin that the two simulated DSPs drove from power-on, however short, in its starts and in every scenario of link_check.sh: slipped links, no traffic, builds of graphs. dsp-tests start: each function of the start that connects ports with pins runs with five values in every register of the routing, one with every bit set; its own fields get the values of the manual and all other bits stay."
+- id: REQ-FW-362
+  title: Pins that the host and the panel drive
+  text: "The firmware shall drive only the pins of the host and of the panel that host/pins.txt names with a source."
+  notes: 'The lists for the DSPs are those of REQ-FW-342. The simulator compares the pins that each chip drove at any time of a scenario. Most sources are "not recorded": a specification says that the pin is an output, and nobody knows any more where that came from (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-HOST-M4
+  verificationMethods:
+  - test
+  verificationCriteria: "ohfw-xtask simtest, every scenario: no chip drives a pin that is not in its list or that the board drives, and each chip that runs was compared."
+- id: REQ-FW-343
+  title: Pins of unknown use
+  text: "When HELLO reaches a DSP, the firmware shall start USB audio and the converter outputs 8 to 15 only if the word pins of HELLO names them."
+  notes: 'One image for the unit and for the tests: what nobody has measured is off until the host names it. A missing word is 0, and bits without a meaning are ignored. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/renders/pins_check.sh: with each bit alone the DSPs drive the pins of dsp/board/pins.txt and the guessed ones of that bit and no other; without the word, and with bits that mean nothing, only those of dsp/board/pins.txt."
+- id: REQ-FW-344
+  title: Mark of our programs
+  text: "The firmware shall carry the text open-helixlt: as constant data in the image of the DSP program."
+  notes: 'The update tool of the SDK recognises programs of this project by it, and refuses them for a real unit while the pins of the board are not confirmed. AI approved: claude-opus-5-6 2026-12-24'
+  status: approved
+  realizes:
+  - CAP-FW-MODULE-SAFETY
+  category: functional
+  appliesTo:
+  - FU-FW-DSP-ENGINE
+  verificationMethods:
+  - test
+  verificationCriteria: "dsp/build.sh fails when engine.ldr does not have the text (dsp/tools/own_mark.py)."

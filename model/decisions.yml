@@ -1,0 +1,609 @@
+schemaVersion: 3
+decisions:
+- id: ADR-FW-MODEL-TIER
+  title: The firmware's engineering model is held to the product life-cycle tier
+  status: accepted
+  date: '2026-11-27'
+  context: 'Owner decision: every open-source repository''s model is held to the product tier, like open-dso-core;
+    the firmware composes the simulator, toolchain, SDK and sounds models.'
+  decision: 'Tier product with the foundation and security bundles; every requirement realizes a CAP-FW-* capability
+    and is linked from code and tests or deferred with its reason.
+
+
+    Tier: Product
+
+
+    Bundles: Foundation, Security
+
+
+    AI decides: yes
+
+    AI decides risk: RISK-FW-AI-DECIDES
+
+    '
+  acceptedBy:
+    actor: '@labeth'
+    role: owner
+    date: '2026-12-13'
+    statement: 'ADR-FW-MODEL-TIER, with its lines AI decides: yes and AI decides risk: RISK-FW-AI-DECIDES, is accepted
+      by the owner on 2026-12-13, in conversation; an AI agent wrote it down. The owner allowed AI agents to take decisions, by a risk-based decision.'
+    independence: other-person
+  consequences:
+  - Unbuilt features are POA&M items until the code exists.
+  - 'The AI decides option of engineering-model-go (v0.18.0 and later) is on while RISK-FW-AI-DECIDES stays accepted
+    by the owner: an AI agent may accept a decision (acceptedBy role ai-decides, independence same-model) and
+    approve a requirement (a notes line AI approved: <agent> <YYYY-MM-DD>); each such record is an
+    acceptance.ai_decided warning the owner audits. Risks, threat scenarios, tier and information-class decisions
+    and this decision stay accepted by a person. AI decides: no, with the owner accepting this decision again,
+    turns the option off.'
+- id: ADR-FW-PANEL-KEEPS-UNIT-FIRMWARE
+  title: The panel keeps the unit's own panel firmware
+  status: accepted
+  date: '2026-11-27'
+  context: 'Replacing the panel controller''s firmware is the riskiest step: it is reprogrammed through its ROM
+    loader, and a mismatch causes a reflash loop (spec 06, the analysis of an interrupted update). Writing our own is possible
+    later.'
+  decision: The open firmware keeps the panel controller's own firmware. At build time the packaging takes record
+    3 from the owner's own update package; that image is never stored in the repository or in kept build outputs.
+    The host speaks the panel link as spec 06 documents it.
+  consequences:
+  - The panel's behaviour is the unit's, not ours, until an own panel firmware is decided.
+  - Building a package needs the owner's update package as input.
+- id: ADR-FW-OWN-PROTOCOLS
+  title: Our own host-DSP, preset and editor protocols
+  status: accepted
+  date: '2026-11-27'
+  context: The vendor's host-DSP messages, preset format and editor protocol are firmware-internal or vendor-defined;
+    copying them would import vendor behaviour, and our instrument model differs.
+  decision: The host-DSP link protocol, the preset and song format and the editor protocol are our own designs,
+    documented in docs/ and versioned.
+  consequences:
+  - The vendor's editor and presets do not work with the open firmware, by design.
+  - The browser editor of open-helixlt-sounds speaks our editor protocol.
+  - The host-DSP link framing is the SDK's open link protocol (ADR-FW-OPEN-LINK-PROTOCOL); this decision covers
+    the message layer above it, the preset format and the editor protocol.
+- id: ADR-FW-SIMULATOR-ONLY
+  title: Simulator only until the owner decides
+  status: accepted
+  date: '2026-11-27'
+  context: The owner said to wait with loading firmware on a unit. A bad load can brick the unit.
+  decision: The firmware is built, run and tested only in open-helixlt-sim. Loading it on a unit needs an explicit
+    owner decision, recorded as an ADR, and then goes through hxupdate's write gate (ADR-SDK-UNIT-WRITE-GATE).
+  consequences:
+  - No unit-write target exists in the build until that decision.
+  - Every feature is demonstrated in the simulator first.
+- id: ADR-FW-GPL
+  title: GPL-3.0-or-later
+  status: accepted
+  date: '2026-11-27'
+  context: The firmware includes open-helixlt-sounds, which is GPL-3.0-or-later, and may use other GPL audio code.
+  decision: The firmware is GPL-3.0-or-later; any GPL-3-compatible import may be used and is recorded in docs/third-party.md.
+    GPL-2.0-only and non-free code are excluded.
+  consequences:
+  - Distributed builds come with their source.
+- id: ADR-FW-MODEL-RENDERS
+  title: Rendered model documentation is a CI artifact, not committed
+  status: accepted
+  date: '2026-11-27'
+  context: model/generate.sh renders ARCHITECTURE.adoc, DECISIONS.adoc, the views and TRACE-MATRIX.json. Committed
+    renders churned about a megabyte per model pass and went stale between passes; the family repository open-helixlt
+    already uploads its renders as an artifact.
+  decision: The YAML model is the only committed source. model/generated/ is ignored; the CI model job validates
+    the model and uploads model/generated/ as the artifact model-docs. Locally, model/generate.sh renders the same
+    files.
+  consequences:
+  - Reviewers read the rendered documentation from the CI run of a commit (artifact model-docs).
+  - History holds only model changes.
+  - engdoc composes the sibling models and is the validation gate; engview and engtrace (engineering-model-go
+    v0.14.1) validate without composing dependencies, so they read a copy without cross-model references.
+- id: ADR-FW-OPEN-LINK-PROTOCOL
+  title: The firmware uses the SDK's open host-DSP link protocol
+  status: accepted
+  date: '2026-11-27'
+  context: 'The link between the host and the DSPs is our own program at both ends, so nothing requires the maker''s protocol there. An earlier state of the SDK''s template and of the firmware used the maker''s framing; it was replaced by our own protocol OHL, and none of it is left here. Spec 03 section 4 states only what an open protocol must do: detect lost or corrupted frames, flow control both ways, recover
+    a DSP without a power cycle, and not depend on the update package''s DSP protocol.'
+  decision: 'The firmware''s host-DSP link uses the open link protocol defined in open-helixlt-sdk (ADR-SDK-OPEN-LINK-PROTOCOL):
+    the host side through helixlt-bsp, the DSP side through the SDK''s DSP-side library. The firmware''s own message
+    layer (docs/dsp-protocol.md) runs above it.'
+  consequences:
+  - dsp/engine/link.{c,h} and hw_spi_isr.s use the SDK library.
+  - docs/dsp-protocol.md describes only the message layer and cites the SDK protocol document.
+- id: ADR-FW-STATIC-ANALYSIS
+  title: Curated lints with a ratchet, supply-chain and C static analysis
+  status: accepted
+  date: '2026-11-27'
+  context: Clippy defaults miss unsafe-code and outside-input hazards, blanket pedantic buries them in style findings,
+    and fixing every finding at once would stall other work. Supply-chain, embedded-target and C checks were not run
+    at all. Details in docs/static-analysis.md.
+  decision: Static analysis uses a curated lint set enforced in CI by one local entry point (scripts/lint.sh), with a
+    ratchet for findings main is not yet clean for, plus supply-chain, embedded-target, C and coverage checks as listed
+    below.
+  consequences:
+  - 'Lint set (D1): a curated [workspace.lints] (unsafe_op_in_unsafe_fn and missing_safety_doc deny, raw-pointer cast
+    lints, dbg/todo/mem_forget, unused_qualifications, a 14-lint pedantic subset) enforced by clippy -D warnings; not
+    blanket pedantic, which is mostly style and buries the useful lints. Generated register-access crates do not inherit
+    it.'
+  - 'Ratchet (D2): lints main is not yet clean for are listed in lint-ratchet.toml with per-crate counts, a date and
+    a reason, allowed in the gate, counted by scripts/lint-ratchet.py, and may only fall; a lint at 0 moves into [workspace.lints].
+    C code has the same in c-ratchet.txt.'
+  - 'Outside input (D3): indexing_slicing and arithmetic_side_effects apply in the crates that parse outside input (ohfw-proto
+    and ohfw-store). cast_possible_truncation and cast_sign_loss apply only to register and bus models and encoders.'
+  - 'Supply chain (D4): full cargo deny check (advisories included; unmaintained crates only with dated ignores) for
+    every workspace, including dsp/ and host/fw; cargo-machete with machete-allow.txt (crate, dependency, reason, date);
+    typos with the shared typos.toml.'
+  - 'Embedded targets (D5): clippy for thumbv7em-none-eabihf, thumbv7em-none-eabi, thumbv7m-none-eabi and thumbv6m-none-eabi
+    on the no_std crates, images and templates (NOSTD in scripts/lint.sh), where the repo has them.'
+  - 'Toolchains (D6): nightly (pinned nightly-2026-11-26) only for Miri (scripts/miri.sh, without the JIT) and cargo-fuzz
+    (fuzz/, its own workspace; 60 s per target in CI, longer runs locally); stable 1.94 for everything else. typos-cli
+    1.40.0 and cargo-machete 0.9.1 are pinned as the last releases that build on 1.94.'
+  - 'C code (D7): host builds with -Wall -Wextra -Wconversion -Werror (missing-field-initializers off for designated
+    initializers), clang-tidy (bugprone, cert, clang-analyzer, misc, a readability subset; checks assuming 8-bit char
+    or 64-bit size_t off, since the SHARC has 32-bit words), cppcheck, and ASan/UBSan runs of the C tests (scripts/c-check.sh),
+    where the repo has C code.'
+  - 'Coverage (D8): a cargo-llvm-cov report job, not a gate.'
+  - 'CI scope (D9): dsp/ and host/fw are in CI; the dsp tests run in release, DSP_TESTS_QUICK=1 per push and the full
+    set nightly.'
+  - Before merging, run scripts/lint.sh fmt clippy nostd ratchet (the full scripts/lint.sh before milestones);
+    it runs the CI checks with the ratchet allowances.
+- id: ADR-FW-CI-MINUTES
+  title: Short jobs on every push, the complete tests weekly, by hand and before a piece goes to main
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided by an AI agent under the AI decides option; not seen by the owner. Options: everything on each
+      push; the complete tests only weekly; also by hand and before a piece goes to main (chosen).'
+    independence: same-model
+  context: The repositories are public from their first commit on, so GitHub runs their jobs without a charge, on
+    machines with four processors and for at most six hours a job. The complete tests take about eight hours of processor here.
+  decision: Pushes and pull requests run lint, unit tests, policy, licences, the model, the short set of the DSP tests, the
+    link and playing while modules arrive. All DSP tests at full length and all checks on the simulated board
+    (scripts/dsp_checks.py), the simulator scenarios (scripts/simtest_parts.py), the bounds and fuzz runs, Kani, the
+    proofs of the state machines and the coverage run weekly and by hand on a branch, divided among several machines.
+    The divided runs end with a check, or have a test, that nothing is in no part.
+  consequences:
+  - A fault that only the complete tests find is found before the piece goes to main, or within a week.
+  - No script imitates the workflows on one computer any more. The scripts that the jobs call run there as they are.
+- id: ADR-FW-HEALTH-BASELINE
+  title: Code health at the product tier with a committed baseline of existing debt
+  status: accepted
+  date: '2026-12-02'
+  acceptedBy:
+    actor: ACT-OWNER
+    date: '2026-12-03'
+    statement: 'The owner accepted this decision on 2026-12-03, in conversation; an AI agent wrote it down: every code health
+      baseline and Kani decision of the engineering-model upgrade is accepted.'
+    independence: other-person
+  context: 'Asked for by the owner in conversation on 2026-12-02: turn on the code-health checks of the engineering
+    model at the product tier. The engine (v0.14.1) scores the Rust and Python sources, tests included (C and
+    assembly are not scored); at product every finding and every file below the floor of 10.0 is an error. The host,
+    the DSP harness and the tools were not written to those limits, and rewriting them at once would stall the work
+    on the firmware.'
+  decision: 'engmod.yml has a health block at the product limits (no raised threshold, no lowered floor; only build
+    output is excluded, through inferenceHints.exclude). The block names this decision as its policyDecision: the
+    baseline is a recorded change of the health policy. The findings that existed when the check was turned on are listed in model/health-baseline.json,
+    written by enghealth baseline write; the baseline can only shrink. CI runs enghealth scan --fail-on-error and
+    enghealth baseline write --check on every push, and enghealth check against the base revision on pull requests,
+    so new code meets the limits and no existing finding gets worse.'
+  consequences:
+  - A new or changed function must meet the product limits; a new or worsened high finding fails the pull request
+    (health.regression).
+  - A baseline entry that matches nothing is an error at product (health.baseline_stale), so a commit that removes
+    debt rewrites the baseline (enghealth baseline write) in the same commit; branches that change scored files
+    rewrite it when they merge.
+  - Growing the baseline or weakening the health block needs an accepted policyDecision.
+- id: ADR-FW-KANI
+  title: Kani proofs for the host's pure protocol code; the DSP engine is out of Kani's reach
+  status: accepted
+  date: '2026-12-02'
+  acceptedBy:
+    actor: ACT-OWNER
+    date: '2026-12-03'
+    statement: 'The owner accepted this decision on 2026-12-03, in conversation; an AI agent wrote it down: every code health
+      baseline and Kani decision of the engineering-model upgrade is accepted.'
+    independence: other-person
+  context: 'Asked for by the owner in conversation on 2026-12-02: turn on Kani for the Rust parts of the firmware,
+    with proofs on high-value pure code (parsers of host and USB messages, framing, bounds helpers), recorded as
+    verification evidence of the model. Kani proves Rust only. The firmware that runs on the DSPs (dsp/engine,
+    dsp/blocks, dsp/lib) is C and SHARC assembly; dsp/harness is Rust but test and build tooling that runs on the
+    build host, not firmware.'
+  decision: 'Kani harnesses live in a src/kani_proofs.rs per crate (#![cfg(kani)]) and link the requirement they
+    prove. scripts/kani.sh runs one cargo kani per crate (Kani 0.68.0) and records it with engkani record in
+    model/generated/kani/results.json, which is committed; the weekly CI job kani reruns it and fails when the
+    committed record differs. The first crate is ohfw-proto: the editor protocol frame layer (REQ-FW-012), the
+    bytes the USB editor pipe delivers from the computer. The DSP engine is not proved with Kani; its memory safety
+    stays with sir-bounds (the memory-safety job, docs/memory-safety.md) and its behaviour with the simulator tests.'
+  consequences:
+  - A change in a proved crate makes its record stale (the source hash) until scripts/kani.sh is run again.
+  - The framing proofs replace the table CRC by a cheap checksum (#[kani::stub], run with -Z stubbing); their
+    properties hold for any deterministic checksum, and the table CRC is checked by its known-vector unit tests.
+  - 'Further candidates, by value: the update request parser (ohfw-update proto.rs, once the update service has a
+    requirement to link), the DSP-to-host message reassembly (ohfw-app dspwire.rs RxStream, REQ-FW-010) and the
+    mailbox and MSC request decoding of ohfw-proto.'
+- id: ADR-FW-POAM-LOCATED
+  title: The missing-link POA&M defers located findings instead of the rule
+  status: accepted
+  date: '2026-12-04'
+  acceptedBy:
+    actor: '@labeth'
+    role: owner
+    date: '2026-12-04'
+    statement: 'ADR-FW-POAM-LOCATED is accepted by the owner on 2026-12-04, in conversation; an AI agent wrote it down.'
+    independence: other-person
+  context: 'POAM-FW-HELPER-MARKERS deferred code.missing_trlc_link code-wide (a rule, lifecycle.poam_defers_pattern, which defers
+    nothing once the engine enforces it in v0.15). Every function is now linked to the requirement it implements or
+    verifies except the developer aids listed in the item, so the item is narrowed to one located entry per file.
+    enghealth check counts the located entries as defers the base did not have (health.policy_weakened), although
+    the base entry covered every one of these findings and many more. Drafted by an AI agent.'
+  decision: Replace the code-wide defers entry of POAM-FW-HELPER-MARKERS with one entry per file that still has a function serving
+    no requirement; each file and function is named in the item's artifacts as an owner question.
+  consequences:
+  - A new unlinked function anywhere else is a finding again (warning at product until v0.15, then per the tier).
+  - Once accepted, model/engmod.yml names this decision as health.policyDecision so enghealth check records the change.
+- id: ADR-FW-C-TRACE-DEFERRALS
+  title: C files linked later are deferred per file
+  status: accepted
+  date: '2026-12-06'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-06'
+    statement: 'Accepted by an AI agent on 2026-12-06, which the owner allowed in general; the owner has not seen this decision. Options: an error for each of the eight files until it is linked; deferring all of C; deferring
+      these eight files by name (chosen).'
+  context: 'The engine reads C and C++ sources (engineering-model-go PR #38): every C function of dsp/ needs
+    TRLC-LINKS and every C file an ENGMODEL-OWNER-UNIT marker. All of them were linked except eight files:
+    the reverb files, which were being rewritten in parallel (dsp/lib/rv_kern.c, rv_kern.h,
+    dsp/blocks/reverb.c), and vendored copies marked "Do not edit here" (dsp/engine/ohl.c, ohl.h and
+    adsp2146x_dma.h from open-helixlt-sdk; dsp/lib/snd_lightamp.c and snd_la_data.c generated from
+    open-helixlt-sounds). enghealth check counts the new located deferrals as a policy weakening. Drafted by an AI agent.'
+  decision: POAM-FW-C-LINKS-PENDING (due 2027-01-31) defers code.owner_unresolved and code.missing_trlc_link for those
+    eight files only, one located entry per file and code with its reason. Once accepted, model/engmod.yml names
+    this decision as health.policyDecision so enghealth check records the change (a proposed decision cannot be
+    named there).
+  consequences:
+  - Any other C function or file without markers is an error at tier product.
+  - The reverb files leave the item when they are rewritten and linked; the vendored copies when their
+    upstream sources carry the markers and the copies are updated.
+- id: ADR-FW-GPL-COMPATIBLE-CODE
+  title: Third-party code under any licence that GPLv3 can include
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Decided by an AI agent under the AI decides option. The owner decided on 2026-12-22 that the whole
+      project is under GPL version 3; the list of usable licences below is an AI agent''s reading of what GPLv3 can
+      include. Options: keep to permissive licences only; allow every licence that GPLv3 can include (chosen); allow
+      AGPL-3.0 too (left to a decision of its own, since its network clause would bind the combined work).'
+    independence: same-model
+  context: 'The owner decided on 2026-12-22 that the whole project is under GPL version 3. Until then only code under
+    permissive licences could come in, which left out much of the open code for sounds and signal processing.'
+  decision: Third-party code may be used under any licence that GPLv3 can include, which are permissive licences, MPL-2.0,
+    LGPL, GPL-3.0 and GPL-2.0 "or later". GPL-2.0-only, non-commercial and unlicensed code stays out, and AGPL-3.0 needs a
+    decision of its own. Notices are kept, and docs/third-party.md records source, author and licence.
+  consequences:
+  - deny.toml lists these licences and cargo-deny checks every workspace against it; own crates need no exception any more.
+  - A work that includes GPL code is GPL as a whole; a sound module that includes some names a GPL licence.
+  - The rules on content are unchanged (no third-party recordings, captures or impulse responses, no vendor material).
+- id: ADR-FW-MODULES
+  title: 'The base firmware holds no sound; the engine loads modules'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. Options: compiled-in blocks with modules beside them (little code memory left for
+      modules, two kinds of sound to maintain); an engine without sounds (chosen).'
+    independence: same-model
+  context: 'The owner asked on 2026-12-22 for a base firmware with the core and the update, and a library beside it
+    whose sounds are added and removed over USB, without loading the firmware again. Every effect and instrument was
+    compiled into the engine image, with its parameters in proto/blocks.toml.'
+  decision: 'The engine image holds the graph, transport, mixer nodes, tuner, looper, metronome, step sequencer, shared
+    kernels (exported through the import table) and the module loader. Sounds are the modules of open-helixlt-sounds
+    (ADR-SND-MODULES there). The host sends the image of each module a preset names; the engine checks it, relocates
+    it into an internal code arena shared by the graph and runs it as a node.'
+  consequences:
+  - 'REQ-FW-130, REQ-FW-131. The old block classes, their type ids, table and profiles are deleted.'
+  - 'Changing a preset may have to load code, so resource memory holds the playing and the next preset.'
+  - 'A graph whose modules do not fit the code arena is refused with a message.'
+- id: ADR-FW-MODULE-FAULTS
+  title: 'A failing module is taken out; the unit keeps playing'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. Options: trust the figures of the file (a wrong figure stops the show); run only signed
+      modules (a signature does not make code correct); detect and remove (chosen).'
+    independence: same-model
+  context: 'Modules come from other people and run as native code on a DSP without memory protection, possibly on a stage.'
+  decision: 'Four layers: the loader refuses an image that fails a check; the host refuses a graph whose stated cycles exceed
+    the budget; the engine times each node and bypasses one that overruns repeatedly; the host reboots a DSP that
+    stopped and builds the graph without the module added last. Holding a footswitch at power-on starts without user
+    modules.'
+  consequences:
+  - 'REQ-FW-132. A DSP reboot is audible as a gap.'
+  - 'A module can still disturb others by writing into their memory before it is detected: RISK-FW-UNTRUSTED-MODULE.'
+- id: ADR-FW-ONE-UI
+  title: 'The screen of a sound is drawn from the module'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. Options: a screen per block in the firmware (as before); one renderer for the unit and
+      another for the studio (they would drift apart); one crate for both (chosen).'
+    independence: same-model
+  context: 'The owner asked on 2026-12-22 that the controls which a sound declares in Faust are also its screen on the
+    unit, so that a new sound needs no work on the screens.'
+  decision: 'ohfw-screen draws the UI tree and the parameters of a module: pages of six controls for the six knobs, menus,
+    switches, meters. The same crate, compiled to WebAssembly, is the unit preview in Sound Studio.'
+  consequences:
+  - 'REQ-FW-133. A new sound needs no firmware change.'
+  - 'An unknown widget is drawn as a knob.'
+- id: ADR-FW-LARGE-MODULES
+  title: 'A large module gets one DSP to itself, a unit module both'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. The owner says that a synthesiser needs few effects after it and that a piano may take
+      both DSPs; the placement and the handling as a pair are an AI agent''s choices. Options: let the player choose the
+      DSP (a technical question on a stage instrument); share the DSP with small effects (their figures would have to
+      fit what is left to the cycle); a DSP of its own (chosen).'
+    independence: same-model
+  context: 'The owner asked on 2026-12-22 that a sound may be really large if the unit can load it fast, since a
+    synthesiser needs few effects after it, and that a piano may use both DSPs and leave no room for effects.'
+  decision: 'The host gives a large module (ADR-SND-LARGE-MODULES in open-helixlt-sounds) one DSP, DSP 1 by default, and
+    places the effects after it on DSP 2. A preset with two large modules, or with one and more effects than DSP 2
+    holds, is refused with a message. A unit module gets both DSPs, part 0 on DSP 1 and part 1 on DSP 2, and no other
+    sound beside it. The host sends every event and control to both parts in the same order, and loads, switches and
+    removes them together: if one is refused, neither runs. Level, tuner and master volume keep working.'
+  consequences:
+  - 'Signal passes between the DSPs once per block, as in every graph on two DSPs.'
+- id: ADR-FW-FAST-LOADING
+  title: 'Presets load ahead; targets of 20, 100 and 300 ms'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. The owner asks for fast loading in and out and names no numbers; the targets, the second
+      bank and the loading ahead are an AI agent''s choices. Options: load on demand only (every change waits for the
+      storage); keep all modules of the library in memory (does not fit); load the likely next preset ahead (chosen).'
+    independence: same-model
+  context: 'The owner asked on 2026-12-22 that sounds load fast, in and out as they are needed. Code now travels from
+    storage to a DSP at a preset change, which the compiled-in blocks did not need.'
+  decision: 'While a preset plays, the host loads the one the player is most likely to choose next into the other resource
+    bank. Targets: at most 20 ms of silence when the preset is already loaded; when it is not, at most 100 ms for DSP images of up to 32 KB in total and 300 ms for one image of the largest size, storage read included. The playing
+    preset sounds until the next one is ready and then fades.'
+  consequences:
+  - 'The targets are not measured yet. Each is a requirement that a simulator test measures, and they are changed here
+    if the measurement refutes them.'
+  - 'A wrong guess costs the time of a load, never a gap in the playing preset.'
+  - 'Resource memory holds two whole presets.'
+- id: ADR-FW-USB-DRIVE
+  title: 'Sounds reach the library by upload or through the USB drive'
+  status: accepted
+  date: '2026-12-22'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-22'
+    statement: 'Accepted by an AI agent under the AI decides option; not seen by the owner. Options: upload only (one way in, less code and a smaller attack surface); both ways
+      (chosen, because the drive needs no program on the computer and its code exists).'
+    independence: same-model
+  context: 'Sound Studio uploads items over the editor protocol. The firmware also has a USB drive mode, in which the
+    computer sees the user part of the storage (ADR-SND-DRIVE-MODE in open-helixlt-sounds). The contract names both
+    ways (docs/sound-modules.md section 2 there).'
+  decision: 'Drive mode stays, with the folders /SOUNDS (.OHX), /IRS (.OHI) and /MODELS (.OHM); the folders for packs, kits,
+    banks and wavetables go. A copied file runs the same checks as an upload before it can be used, and one that fails
+    is listed with the reason. The drive never shows the firmware partitions.'
+  consequences:
+  - 'The unit hashes every file after each eject and at start, in the background.'
+  - 'Both ways are part of the trust boundary TB-FW-MODULE.'
+- id: ADR-FW-BUDGET
+  title: 'The load of a DSP is counted in measured cycles, for the engine as for the modules'
+  status: accepted
+  date: '2026-12-23'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-23'
+    statement: 'Decided by an AI agent (docs/sound-modules.md section 6 in open-helixlt-sounds) under the AI decides option; not seen by the owner. The options are in ADR-SND-BUDGET.'
+    independence: same-model
+  context: 'The host planned with static bounds of the engine and of each block, written in its own source (dspwire.rs, from
+    the wcet tests and docs/dsp-budget.md). No earlier decision record names this method.'
+  decision: 'The host reads the room on each DSP from crates/soundpack/abi/limits.toml of open-helixlt-sounds and has no
+    figures of its own. The engine''s cycles are the most measured under stress plus the margin that modules have.
+    Static bounds stay as a check. Tuner, looper and metronome count only while they are in use. The host
+    refuses a looper or metronome that does not fit beside the sounds; while the tuner is open, the sounds rest.'
+  consequences:
+  - 'REQ-FW-134 and REQ-FW-135.'
+  - 'In the simulator 238 000 cycles are free on each DSP with tuner, looper and metronome off (target: 230 000 and 215 000).
+    No figure is from a real unit.'
+  - 'This is less certain than a proven bound: RISK-FW-STAGE-OVERLOAD.'
+  - 'The 270000 cycles count the sounds and the engine. The 30000 above them are the reserve for messages from the host and one
+    call of idle work. With eight sounds that fill a DSP and idle work, the outputs were out after 275764 cycles at most
+    (sum of the limits 271544) and no block was late. There is no proof that no worse mix of messages exists.'
+- id: ADR-FW-STACK-MARKS
+  title: 'The engine checks the end of the stack after each call into a sound, for 200 cycles more per sound'
+  status: accepted
+  date: '2026-12-23'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-23'
+    statement: 'Decided by the AI under the AI decides option; not reviewed by the owner. Options: no check in the unit and
+      only that of soundc; marks over the whole reserve with a record of every node; four marks and a record of the calls
+      into sounds only (chosen).'
+    independence: same-model
+  context: 'REQ-FW-320 is new work around each call into a sound: which call it is, in two words that a reset leaves alone,
+    and marks in the lowest 256 words of the stack. The engine''s work around a sound of two channels took 1281 cycles of the
+    1300 that limits.toml counts for it. With eight marks and a record of every node it takes 1461, and the engine of DSP 2
+    then goes over its own limit (33547 of 32000). With four marks and sounds only it takes 1438, and the engine of DSP 2
+    29484. All figures are from the simulated ADSP-21469.'
+  decision: 'Four marks, 64 words apart, and a record of calls into sounds. The limit `sound` of limits.toml rises from 1300 to
+    1500 cycles, and `large_cycles`, which is made from it, falls from 234900 to 234700.'
+  consequences:
+  - 'A sound has 200 cycles less room, 0.07 % of a block; eight of them on one DSP have 1600 less.'
+  - 'The limit follows from the new work and was set after it was measured. It leaves 62 cycles (4 %).'
+  - 'A sound that skips all four marks, or writes their very value, is not noticed. The check comes after the call returns: a
+    sound that never returns is named by the record alone, once the host has started the DSP again. For sounds built by
+    soundc the limit of the stack is checked before (REQ-SND-085).'
+- id: ADR-FW-BOUNDS-HELLO
+  title: 'The list of unproven memory accesses takes one more, for the second word of HELLO'
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided by the AI under the AI decides option; not reviewed by the owner. Options: a word of its own in the
+      image for each board (two images to keep apart); one more entry in the list (chosen).'
+    independence: same-model
+  context: 'The host names the pins of the board in a second word of HELLO (REQ-FW-343). The checker loses the pointer to the
+    message at the call through the table of operations, as for every operation. The list of the engine was frozen at
+    2026-12-23, and an entry dated later fails the check.'
+  decision: 'The date moves to 2026-12-24 for this one access: hello reads its second word only when the message has two.'
+  consequences:
+  - 'An AI agent that did not write the code has read the access and found that it stays inside the message. That is a reading,
+    not a proof.'
+  - 'The date moves by a decision like this one each time. It is not a way to pass the check.'
+- id: ADR-FW-BUDGET-WAIT
+  title: 'What a block waits for the work between blocks is held against the reserve above a full DSP, not in the engine''s
+    share'
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided by the AI under the AI decides option; not reviewed by the owner. Options: keep the longest time that
+      was seen; the engine''s longest block and its longest step together against 32 000; no step that cannot end before the
+      next block; the block against 32 000, the step against the reserve and both together against a period (chosen).'
+    independence: same-model
+  context: 'Between two blocks the engine works in steps (a frame of the host''s link, a message, a part of the check of a
+    module), and a block that falls due waits for the end of one. The check compared the engine''s limit of 32 000 cycles with
+    the longest time seen from the start of a period until its outputs were out. Whether a long block and a long step meet in
+    a run is luck: 31 209 cycles were seen on DSP 2 and passed, later 34 733 with the same steps. By the old way of
+    measuring the main branch could have failed at another moment. That has happened since: this change of the measure was agreed on 2026-12-24, and later that day a run without it failed the old check at 32 851
+    cycles, although its longest block, 25 632, had not changed. The longest step took 17 585 cycles: to take in a full
+    frame from the host, about 15 500, and to build one to it.'
+  decision: 'The limit of 32 000 covers the engine''s longest block alone. The sum against the 300 000 cycles of a period takes
+    the place of the old combined figure: the longest block of a full DSP, with idle work and 240 controls moving, as many
+    as can at once; the longest step of all scenes; and a margin. The longest step is also held against the 30 000 cycles
+    between a full DSP and a period. dsp/tools/engine_cost.py compares the three; the engine reports its longest step (LOAD
+    word 16). The time that was seen stays in the output, without a limit. A step takes in one
+    frame or builds one, not both, and copies of a frame only what it holds. Reports go out before the
+    check of a module and the set-up of nodes, which on a full DSP take all the time between blocks for a quarter of a
+    second. One that has waited 20 ms goes before the frames that wait and the messages too: these held the reports up for
+    61 ms. Always first is not better: the longest block then differs more between the moments, 8 134 cycles. The turn of a
+    sound''s idle work that is due after every other block may reach 12 000 cycles into the next period. That is less than a
+    step may hold a block up, no other work follows it before the block, and engine_cost.py takes the longer of the two
+    (LOAD words 16 and 17).'
+  consequences:
+  - 'No number in limits.toml changes, but the 32 000 is a wider limit than before: 27 371 cycles without the wait, 30 821 with
+    the wait that was seen. The sum pays for that; nothing held a block and its wait together against a period before.'
+  - 'The sum is 297 695 cycles: block 276 649, step 15 140, margin 5 906.'
+  - 'Block and step are added whether they met or not. The longest block itself is a figure from runs, not a bound, and so is
+    the margin: the most that the longest block differs between twelve moments. These differ in where the period, the frame
+    of the link and the message meet (twelfths of a period and of a frame).'
+  - 'So 2 305 cycles are left, 0.8 percent of a period. The clip of the converters'' words (REQ-FW-361) takes about 600 of the block on DSP 2. A
+    slower compiler can fail this check; the engine then has to become cheaper, no limit moves.'
+  - 'A sound can count on one call of its idle work in 16 blocks: eight sounds, a turn after every other block. Until then a
+    turn started only if it could end before the next period. When a step had held its block up, it was left out; once the
+    blocks were 600 cycles longer, a sound waited 20 blocks at two of the twelve moments and 18 at four. The longest block and
+    the longest step end within 292 000 cycles, where a turn can now still start.'
+  - 'Not measured, because the host does not send them while a graph plays: a node added to or taken from such a graph, many
+    parameters in one message, the reset of a node, a greeting. Not measured either: the search through the received words
+    for the next frame after a disturbance of the link.'
+- id: ADR-FW-ONE-LICENCE
+  title: Every file of our own states GPL-3.0-or-later
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided by an AI agent under the AI decides option. The owner asked on 2026-12-24 for the same
+      licence in all repositories, and had chosen GPL version 3 on 2026-12-22. "Or later", the exceptions and the
+      check are an AI agent''s reading. Options: leave the scripts and some DSP files MIT as they were; one licence
+      without any exception, although the start-up code comes from a public MIT file; one licence with a list of named
+      exceptions (chosen).'
+    independence: same-model
+  context: Some of our scripts and DSP files said MIT, from the time when the tools were MIT and the sounds and the firmware
+    GPL. Whoever copies a file could not tell which licence was meant.
+  decision: Every file of our own that states a licence states GPL-3.0-or-later, and so does every package. The one exception here is dsp/engine/hw_crt0.s, which is MIT because it is derived from the start-up code of the toolchain's
+    run-time, which is public under that licence.
+    Third-party code and fonts keep their own licences and notices.
+  consequences:
+  - The policy test fails for a file or a package under another licence, unless it is on the list of exceptions in the
+    test and is named with its licence in the README.
+  - A file without a licence line is under the LICENSE of the repository.
+- id: ADR-FW-SET-UP-LIMIT
+  title: A graph waits 0.5 s at most for the set-up of its sounds
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided under the AI decides option; the owner has not seen it. Options: no limit (one faulty sound silences
+      the unit); the 24 blocks that a set-up may take by our own target (a stranger''s sound that is only slower than ours
+      would be thrown out); 750 blocks (chosen: about 40 times the longest set-up that the check of the changes allows,
+      18 blocks; for a player a pause of half a second, once, with a message).'
+    independence: same-model
+  context: 'A graph goes live when every sound in it says that its set-up is done. A faulty sound that never says so would
+    hold that graph and every later message to its DSP, and the unit would stay silent.'
+  decision: 'The engine waits 750 blocks (0.5 s), counted from the moment when the end of the graph is first in its queue.
+    Then it bypasses and reports the sounds that are not ready, and the graph goes live.'
+  consequences:
+  - 'A sound that needs longer than 0.5 s does not play. The 18 blocks are the target of the check of the changes.'
+  - 'Measured singly with soundc in the simulator on 2026-12-26: init and idle work of all 234 sounds of the library. No graph plays
+    while one is built, so the set-up gets nearly the whole block: reckoned from it reverb/irverb with a response needs 12 blocks,
+    every other sound 5 at most. Played on the engine image, a graph with one reverb/irverb was ready 20 blocks after its message, 8 of
+    them the fade-out of the old graph. Several sounds in a graph add up; a graph with several responses has not been measured.'
+  - 'The host starts the DSP again after 3 s as a second net.'
+- id: ADR-FW-FACT-ORIGINS
+  title: Every fact names the kind of its origin
+  status: accepted
+  date: '2026-12-24'
+  acceptedBy:
+    actor: claude-opus-5-6
+    role: ai-decides
+    date: '2026-12-24'
+    statement: 'Decided by an AI agent under the AI decides option; not seen by the owner.
+      Options: leave the origin out (a reader takes an unsourced fact for a public one); mark only new facts; mark every fact by the kind of its origin, piece by piece, and say so where it is not known any more (chosen).'
+  context: 'A reader has to tell a fact from a public manual from one that was learnt otherwise.'
+  decision: 'Every fact on the hardware or a protocol names the kind of its origin beside the fact, its table or its
+    section: public manual, measured on a unit, seen in the maker''s firmware, package or program, own choice, or origin not known any more. Nobody guesses an origin (ADR-FAM-FACT-ORIGINS of open-helixlt).'
+  consequences:
+  - 'The files are marked piece by piece, after the specifications.'
+  - 'A fact taken from a specification cites its section, which names the origin.'
+- id: ADR-FW-LOUD-AFTER-PLAYING
+  title: 'Before full level is opened: an effect that stays loud after the player has stopped is bypassed'
+  status: proposed
+  date: '2026-12-27'
+  context: An effect that grew and then stays at one level looks like an amplifier that is meant to be loud, by its level
+    alone. The guard holds the outputs at 95 % of full scale for as long as it goes on. Today full level is locked
+    (REQ-FW-496), so the outputs are 42 dB lower.
+  decision: 'Full level stays locked until this requirement is built and its figures are measured. When the output of an
+    effect has stayed more than 18 dB over full scale for ten seconds while its input was silent, without falling, the
+    firmware shall bypass this effect. Silent means below -60 dB; without falling means 0.5 dB at most.'
+  consequences:
+  - Not built, and none of the figures is measured. They are measured before any of them is fixed.
+  - A held Freeze, an echo that oscillates on purpose, a drone, a synth and an amplifier with hiss must stay. Each is a
+    case of the measurement and of the test.
+  - The test that fails without the rule is an echo that rose to 40 dB over full scale and stays there after the player
+    stopped.
+  - It does not find such an effect while the player goes on playing, nor a synth whose own echo runs away.

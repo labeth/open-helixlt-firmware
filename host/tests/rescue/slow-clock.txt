@@ -1,0 +1,11 @@
+# The loader leaves the cores at 12 MHz: the clock is measured, and a card that never answers does not cost the service.
+#! time 60s
+#! args --chip-restarts 3
+#! loader reg=0x4005006C:0x01000800
+#! client hello
+#! client copies
+#! injected 1
+#! expect start service usb !start2 !fault
+#! expect-text client "the card cannot be read"
+#! expect-text client "core clock          12"
+50ms   emmc busy on

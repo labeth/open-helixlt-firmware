@@ -1,0 +1,14 @@
+# What the normal start and update mode after a failed start share (docs/failed-starts.md): a fault here can
+# leave a unit without a way in. PATH, or PATH and the function that is meant. After a change run
+# `ohfw-xtask starts` and take its digest over into starts.digest.
+host/fw/m4/memory.x
+host/fw/m4/src/main.rs main
+host/fw/m4/src/start.rs
+host/fw/m4/src/rescue.rs
+host/fw/m4/src/update.rs
+host/fw/m4/src/m0.rs
+host/fw/m4/src/console.rs
+host/fw/m4/src/storage.rs start
+host/fw/m4/src/dsp.rs hold
+host/crates/ohfw-update/src/starts.rs
+host/crates/ohfw-update/src/link.rs

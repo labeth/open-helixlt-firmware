@@ -1,0 +1,25 @@
+# The same with the loud sound alone, which puts it on DSP 2.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 7s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "preset 'loud' plays after"
+#! expect console "dsp 2 bypassed node"
+#! expect console "Loud became too loud: bypassed"
+# never silent for long, never above the ceiling, and at the end as loud as before
+#! expect console "dsp 2 guard Holds"
+#! expect !console "guard Shut"
+#! expect wav-gap out.wav 6 2.8 6.9 200
+#! expect noclip out.wav 6
+#! expect wav-same out.wav 6 2.6 2.9 6.6 6.9
+#! expect !console "booting it again"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 10 loud put
+3.0s   midi cf 0a

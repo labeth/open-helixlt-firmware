@@ -1,0 +1,16 @@
+# Tuner: bass DI (in7) through a shaper; a tuner node reads the DI. From 1.0 s to 3.0 s the
+# tuner runs with "mute" (COMMAND 1 enable period mute): the output fades to silence in ~5 ms
+# and TUNER reports (Hz, cents, note, confidence) come every 50 ms (messages log); after 3.0 s
+# the output fades back in.
+0 both load 100
+0 1 module 1 shape.ohx
+0 1 graph_begin
+0 1 node 1 tuner 0 0 in=in7 out=
+0 1 node 2 m1 0 0 in=in7 out=linkout0
+0 1 param 2 0 3
+0 1 graph_end
+0 2 graph_begin
+0 2 node 1 gain2 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 graph_end
+1000 1 command 1 1 1 50 1
+3000 1 command 1 1 0

@@ -1,0 +1,33 @@
+# A sound that the player adds stops DSP 1 two seconds later (with --dsp and OHFW_SOUNDS, a
+# directory with `ircab` and tests/sim/sounds/hang.c built by soundc). The DSP is started again, the
+# preset comes back by itself without that sound, and the main loop goes on meanwhile. The four
+# presses of footswitches fall into the start at power-on: twice the mode, then two presets.
+# The hook at 1 s is only in the simulator's build: full level at the outputs and a volume
+# of 0 dB, as a player may set them. A new unit is much quieter (first-start.txt).
+#! needs dsp
+#! needs sounds
+#! time 5.4s
+#! args --dai-in dsp1:P13=tdm8:7:tone:110:-24 --dai-out dsp2:P18=out.wav
+#! expect console "number 3, preset 'New Preset' plays"
+#! expect console "dsp 1 stopped: booting it again"
+#! expect console "dsp 1 reboot Ok"
+#! expect console "Hang stopped the engine: held back"
+#! expect !console "dsp 2 stopped"
+# the tone is away for a second at most, and there at the end
+#! expect wav-gap out.wav 6 1.9 5.3 1000
+#! expect wav-tail out.wav 0.005 6
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+#! expect !console "refused"
+0.5s   fs 6 press
+0.55s  fs 6 release
+0.6s   fs 6 press
+0.65s  fs 6 release
+0.7s   fs 3 press
+0.75s  fs 3 release
+0.8s   fs 4 press
+0.85s  fs 4 release
+1.0s   midi bf 74 01
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
+2.3s   editor live hang,ircab live

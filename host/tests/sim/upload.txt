@@ -1,0 +1,21 @@
+# A sound module over USB while the display works: UPLOAD_BEGIN, the pieces, UPLOAD_END with
+# the check of the whole file, and the library with one item more. The answers are checked for
+# the response flag without the error flag, and for their type. At these times the unit says that its
+# library has changed, an event, before it answers the next request.
+#! time 6s
+#! args --no-dsp
+#! expect file up-begin 4f4801012000
+#! expect file up-data 4f4801012100
+#! expect file up 4f4801012200
+#! expect file changed 4f4801041080
+#! expect file list 4f4801011000
+#! expect console "library 14 items"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+1.5s   usb enumerate usb-dev.txt
++0     usb config 1
+2.0s   editor hello hello
++0     editor upload tines 1 up
++0     usb bulk-in 0x85 20480 changed
++0     editor library list
+5.5s   screenshot library.png

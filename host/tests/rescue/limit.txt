@@ -1,0 +1,4 @@
+# Nobody opens a stream: after 60 s the maker's firmware starts, through a watchdog reset.
+#! time 63s
+#! args --chip-restarts 3
+#! expect start service start2 loaded vendor !service2 !fault

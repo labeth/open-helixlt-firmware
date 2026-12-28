@@ -1,0 +1,21 @@
+# One block that the eMMC leaves out is asked for again, and a preset is stored as if nothing had been. Then the
+# eMMC is busy for three seconds after a write, far longer than the firmware waits for it: the unit waits about a
+# second, less than the watchdog allows, and is played on. When the eMMC answers again, a preset is stored.
+#! time 12s
+#! args --no-dsp
+#! expect console "emmc access failed"
+#! expect console "emmc: no answer"
+#! expect console " preset=5 "
+#! expect console "watchdog_reset=0"
+#! expect !console "watchdog_reset=1"
+#! expect !console "PANIC"
+#! expect passes 0 9 1200000
+#! expect file put1 4f4801013200
+#! expect file put2 4f4801013200
+1.3s   usb enumerate usb-dev.txt
++0     usb config 1
+2.0s   emmc fault silent any 1
+2.1s   editor put 3 green put1
+4.0s   emmc fault busy any 3000
+4.1s   midi cf 04
+10.8s  editor put 3 green put2

@@ -1,0 +1,10 @@
+# The program of the host stands still for 1.5 s while a sound plays (REQ-FW-426). Its hardware sends the last frame
+# again and again, a valid one. After a second the outputs fall silent, and come back with the next new frame.
+# link_check.sh looks at the levels.
+0 1 graph_begin
+0 1 node 1 gain 0 0 in=in7 out=linkout0
+0 1 graph_end
+0 2 graph_begin
+0 2 node 1 gain2 0 0 in=linkin0,linkin0 out=out6,out7
+0 2 graph_end
+500 both stand 1500

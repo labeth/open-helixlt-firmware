@@ -1,0 +1,25 @@
+schemaVersion: 3
+catalog:
+  events:
+  - id: EVT-GRAPH-GOES-TO-DSP-2
+    name: the firmware sends a graph to DSP 2
+    definition: 'From GRAPH_BEGIN to GRAPH_END.'
+  - id: EVT-MIDI-CLOCK-SWITCHES-SEQUENCER
+    name: a MIDI clock switches the sequencer
+    definition: 'It starts or stops with a Start, Continue or Stop that arrives while MIDI clock in is on.'
+  - id: EVT-PLACE-GOES-TO-DSP
+    name: the place of the sequencer goes to a DSP
+    definition: 'TRANSPORT is handed to the link.'
+  - id: EVT-DSP-STARTED-WHILE-SEQUENCER-RUNS
+    name: a DSP has started again while the sequencer runs
+    definition: 'The DSP says HELLO after a stop, and the other one plays on.'
+  - id: EVT-SOURCE-ENDS-ALL-NOTES
+    name: a MIDI source reports the end of all its notes
+    definition: 'NODE_EVENT of kind 5: the source was bypassed or its node has started anew.'
+  - id: EVT-SOURCE-GONE
+    name: a MIDI source is gone
+    definition: 'Its graph has given way to another one, or its DSP has stopped.'
+  states:
+  - id: STATE-PRESET-WAITS-FOR-DATA
+    name: a preset waits for its data
+    definition: 'The preset has been chosen, a DSP lacks data of it, and the one before plays.'

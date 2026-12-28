@@ -1,0 +1,15 @@
+# Safe start: footswitch 1 is held at power-on. No file of the library is read, and no sound of it
+# is used, also not when a preset with sounds is chosen.
+#! time 3s
+#! args --no-dsp
+#! expect console "safe start"
+#! expect !console "library 13 items"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+0s     fs 1 press
+1.6s   fs 1 release
+1.7s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor put 0 green,hall put
++0     editor hello hello
+2.8s   screenshot home.png

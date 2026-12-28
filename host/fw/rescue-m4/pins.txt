@@ -1,0 +1,12 @@
+# Every pin that the rescue image (docs/rescue-image.md) drives or sets up, for helixlt-sim --driven-pins and --pin-writes.
+# `never`: an input here; the image writes only its pin register.
+# chip | pin | signal | source. "maker's firmware": its version 3.80, started in the simulator, drives the pin.
+# The DSPs and the panel stay in reset and drive nothing.
+host | PE_1 | DSP 1 reset, held low | maker's firmware, in the simulator, not measured; spec 03 §2
+host | PD_16 | DSP 2 reset, held low | maker's firmware, in the simulator, not measured; spec 03 §2
+host | PF_1 | panel reset, held low | maker's firmware, in the simulator, not measured; spec 02 §8.3
+host | PF_9 | switch multiplexer select 0 | maker's firmware, in the simulator, not measured; spec 02 §8.6
+host | P4_0 | switch multiplexer select 1 | maker's firmware, in the simulator, not measured; spec 02 §8.6
+host | PF_8 | switch multiplexer select 2 | maker's firmware, in the simulator, not measured; spec 02 §8.6
+host | P8_0 | footswitch sense A, input | never, driven by the switch multiplexer; spec 02 §8.6, §8.8
+host | PC_1 | footswitch sense B, input | never, driven by the switch multiplexer; spec 02 §8.6, §8.8

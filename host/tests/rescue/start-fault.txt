@@ -1,0 +1,7 @@
+# A fault while the maker's image is loaded: the signs go away, and the service is back without a power cycle.
+#! time 5s
+#! args --chip-restarts 4
+#! injected 2
+#! expect start service fault start2 start3 service2 !loaded !vendor !start4
+2s     core m4 hardfault
++400ms core m4 hardfault

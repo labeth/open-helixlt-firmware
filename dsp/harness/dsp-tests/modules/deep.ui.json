@@ -1,0 +1,4 @@
+[{"type": "vgroup", "label": "", "items": [
+  {"type": "nentry", "label": "Function", "varname": "function", "init": 0, "min": 0, "max": 6, "step": 1},
+  {"type": "nentry", "label": "Words", "varname": "words", "init": 0, "min": 0, "max": 2000, "step": 1}
+]}]

@@ -1,0 +1,23 @@
+# The tuner with hum on the guitar input all the time: it shows no note until a string is struck, loses it
+# when the string is damped, and names four bright strings in their right octave. No other note comes.
+#! needs dsp
+#! time 7.6s
+#! args --dai-in dsp1:P13=tdm8:7:strings
+#! expect console "page Tuner"
+#! expect console "tuner note 40"
+#! expect console "tuner note 45"
+#! expect console "tuner note 55"
+#! expect console "tuner note 64"
+#! expect console "tuner without a note"
+#! expect !console "tuner note 1"
+#! expect !console "tuner note 2"
+#! expect !console "tuner note 3"
+#! expect !console "tuner note 43"
+#! expect !console "tuner note 52"
+#! expect !console "booting it again"
+#! expect !console "PANIC"
+#! expect !console "DEADLINE"
+2.2s   midi bf 44 7f
+3.3s   screenshot rings.png
+3.75s  screenshot fades.png
+4.6s   screenshot second.png

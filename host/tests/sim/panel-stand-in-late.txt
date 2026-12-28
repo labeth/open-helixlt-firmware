@@ -1,0 +1,21 @@
+# A panel that says after two seconds that it is ready: until then the unit works without it, then its
+# knobs and lights come.
+# The program of the panel's processor is our stand-in (host/fw/panel-stand-in), written from our own reading of
+# the link's specification: this shows that both sides fit together, not that the panel of a unit does the same.
+#! time 5.6s
+#! args --no-dsp
+#! panel late
+#! expect console "panel=None"
+#! expect console " preset=3 "
+#! expect console "panel ready, version 0x53490001"
+#! expect console "input encoder 0 "
+#! expect led 0 off @2.0s
+#! expect led 0 on @3.7s
+#! expect !console "PANIC"
+1.2s   usb enumerate usb-dev.txt
++0     usb config 1
++0     editor live green,lead50,hall live
+1.5s   midi cf 02
+3.0s   encoder 0 3
+3.1s   fs 6 press
++80ms  fs 6 release
