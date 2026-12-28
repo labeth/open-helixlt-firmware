@@ -47,6 +47,7 @@ On 28 December 2026 these are red.
 | `switch_check` | weekly | in the two largest scenes 2 and 3 of 24 blocks are to spare when new sounds are ready, and our margin is 6; no block was late |
 | `det_check` | weekly | its second engine, built with another setting of the compiler, does not fit into its memory |
 | `memory-safety` | weekly | the checker comes to no verdict on the engine, and it cannot follow 12 places of the link's code |
+| the hand-off between the DSPs | by hand, with `library/test/rig_played.py` of the sounds | at the load of 4 of the 36 rigs (`harmony`, `modern`, `octavefuzz`, `slide`) DSP 2 counts 2 missed blocks while the new graphs go live; [the protocol](dsp-protocol.md) asks for 0. With `octavefuzz` it depends on the time of the start: sent 60 ms later there were none. The engine or the simulator's timing, not settled |
 | the fuzz target `reports` | weekly | it does not know that the list of the allowed sounds is written, too |
 
 What each of them means for a unit: [status](https://github.com/labeth/open-helixlt/blob/main/docs/status.md).
