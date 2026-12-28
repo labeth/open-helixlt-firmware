@@ -10,6 +10,7 @@ use crate::one::{Held, One, Turn};
 use sound_bench::sim::{Dsp, Program};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::OnceLock;
 
 /// The `dsp/` directory.
@@ -64,7 +65,10 @@ fn is_hot(c: &Path) -> bool {
 /// Compiles one C file to assembly text.
 // TRLC-LINKS: REQ-FW-001, REQ-FW-002, REQ-FW-003, REQ-FW-004
 pub fn compile(c: &Path) -> Result<String, String> {
-    let out = std::env::temp_dir().join(format!("dsp-tests-{}-{}.s", std::process::id(), key(c)));
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let n = COUNT.fetch_add(1, Ordering::Relaxed);
+    let name = format!("dsp-tests-{}-{n}-{}.s", std::process::id(), key(c));
+    let out = std::env::temp_dir().join(name);
     let d = dsp_dir();
     let mut cmd = Command::new(sharc_cc());
     cmd.arg("-S").arg(c).arg("-o").arg(&out);
