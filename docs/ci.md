@@ -41,7 +41,6 @@ On 28 December 2026 these are red.
 
 | Check | Where it runs | Why |
 |---|---|---|
-| `model`, code health | every push | 61 findings, in 24 files below the floor of 10.0, that the committed baseline does not hold; most are in the rescue image and its tools |
 | `module_check`, `guard_check`, four of the five parts of `times_check` | weekly | they do not reckon with the one bit by which our words reach the converters later; at the right level they pass |
 | `times_check`, fifth part | weekly | once in 437 blocks a piece of idle work waited, though by the test's reckoning it would have fitted, by 174 of 300,000 cycles |
 | `switch_check` | weekly | in the two largest scenes 2 and 3 of 24 blocks are to spare when new sounds are ready, and our margin is 6; no block was late |
@@ -51,6 +50,12 @@ On 28 December 2026 these are red.
 | the fuzz target `reports` | weekly | it does not know that the list of the allowed sounds is written, too |
 
 What each of them means for a unit: [status](https://github.com/labeth/open-helixlt/blob/main/docs/status.md).
+
+## Known debt
+
+`model/health-baseline.json` lists 61 findings on code health in 24 files below the floor of 10.0, most of them in the rescue image and its tools. All were there before
+28 December 2026. The project owner accepted on that day that they are listed openly as debt (ADR-FW-HEALTH-DEBT-RELEASE);
+nobody has gone through the single findings. A new or worse finding fails the job `model`, and the list may only get shorter.
 
 ## When
 

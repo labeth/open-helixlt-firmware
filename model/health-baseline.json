@@ -1,4 +1,371 @@
 {
   "schema": "engmod-health-baseline/1",
-  "entries": []
+  "entries": [
+    {
+      "path": "host/crates/ohfw-rescue/src/clock.rs",
+      "function": "a_measured_clock",
+      "code": "health.large_assertion_block",
+      "value": 11
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "FlashState.readable",
+      "code": "health.complex_conditional",
+      "value": 7
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "FlashState.readable",
+      "code": "health.complex_method",
+      "value": 12
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "Request.check",
+      "code": "health.complex_method",
+      "value": 15
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "block",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "block",
+      "code": "health.primitive_obsession",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/diag.rs",
+      "function": "bounds",
+      "code": "health.large_assertion_block",
+      "value": 10
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/exit.rs",
+      "function": "footswitches",
+      "code": "health.large_assertion_block",
+      "value": 5
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/policy.rs",
+      "function": "a_proof_ends_with_the_bring_up",
+      "code": "health.large_assertion_block",
+      "value": 5
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/policy.rs",
+      "function": "marker_and_watchdog",
+      "code": "health.large_assertion_block",
+      "value": 7
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/server.rs",
+      "function": "Server.turn",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/vendor.rs",
+      "function": "chain_and_entry",
+      "code": "health.large_assertion_block",
+      "value": 9
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/vendor.rs",
+      "function": "sections",
+      "code": "health.large_assertion_block",
+      "value": 13
+    },
+    {
+      "path": "host/crates/ohfw-rescue/src/vendor.rs",
+      "function": "staging",
+      "code": "health.large_assertion_block",
+      "value": 6
+    },
+    {
+      "path": "host/crates/ohfw-rescue/tests/heap.rs",
+      "function": "does_not_read",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-update/src/link.rs",
+      "function": "Link.reset_ready",
+      "code": "health.complex_conditional",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-update/src/service.rs",
+      "function": "Service.handle",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/crates/ohfw-update/src/service.rs",
+      "function": "Service.refusal_for",
+      "code": "health.complex_method",
+      "value": 13
+    },
+    {
+      "path": "host/crates/ohfw-update/src/service.rs",
+      "function": "header_fits",
+      "code": "health.complex_conditional",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/src/service.rs",
+      "function": "header_fits",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/src/service.rs",
+      "function": "read_back",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/src/supervise.rs",
+      "function": "a_silent_or_faulted_m0_is_seen",
+      "code": "health.large_assertion_block",
+      "value": 5
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/common/mod.rs",
+      "function": "write_record",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/link.rs",
+      "function": "Unit.out",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/link.rs",
+      "function": "Unit.turn",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/link.rs",
+      "function": "usb_reset_at_any_step",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "a_failed_sector_write_can_be_repeated",
+      "code": "health.deep_nesting",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "a_finish_checks_header_crc_and_image_before_the_header",
+      "code": "health.large_method",
+      "value": 53
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "host_copies_open_as_the_table_says",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "host_copies_open_as_the_table_says",
+      "code": "health.deep_nesting",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "policy_refusals.check",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/crates/ohfw-update/tests/rules.rs",
+      "function": "policy_refusals.store",
+      "code": "health.excess_arguments",
+      "value": 4
+    },
+    {
+      "path": "host/fw/m0/src/main.rs",
+      "function": "State.configure",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/fw/m0/src/main.rs",
+      "function": "State.poll",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/fw/m4/src/update.rs",
+      "function": "EmmcDev.read_data",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/fw/m4/src/update.rs",
+      "function": "run",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/fw/rescue-m4/src/diagnostics.rs",
+      "function": "State.answer",
+      "code": "health.complex_method",
+      "value": 11
+    },
+    {
+      "path": "host/fw/rescue-m4/src/hw.rs",
+      "function": "snapshot",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/fw/rescue-m4/src/main.rs",
+      "function": "serve",
+      "code": "health.large_method",
+      "value": 54
+    },
+    {
+      "path": "host/tools/ohfw-diag/src/main.rs",
+      "function": "crc",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-diag/src/main.rs",
+      "function": "run",
+      "code": "health.complex_method",
+      "value": 12
+    },
+    {
+      "path": "host/tools/ohfw-diag/src/main.rs",
+      "function": "show_entry",
+      "code": "health.large_method",
+      "value": 56
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/main.rs",
+      "function": "command",
+      "code": "health.complex_method",
+      "value": 10
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/mutants.rs",
+      "function": "lines_are_exchanged_where_they_stand_once",
+      "code": "health.large_assertion_block",
+      "value": 5
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/mutants.rs",
+      "function": "mutants",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/mutants.rs",
+      "function": "parse",
+      "code": "health.complex_method",
+      "value": 11
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescue.rs",
+      "function": "build",
+      "code": "health.large_method",
+      "value": 52
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescue.rs",
+      "function": "code_constants",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescue.rs",
+      "function": "constants",
+      "code": "health.complex_method",
+      "value": 8
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescue.rs",
+      "function": "constants",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "directive",
+      "code": "health.complex_method",
+      "value": 13
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "directive",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "every_injected_fault_must_happen",
+      "code": "health.large_assertion_block",
+      "value": 5
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "marks",
+      "code": "health.complex_method",
+      "value": 9
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "marks",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "misuse_counts_until_the_vendor_image_runs",
+      "code": "health.large_assertion_block",
+      "value": 6
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "only_the_reads_of_the_snapshot_may_use_the_flash_interface",
+      "code": "health.large_assertion_block",
+      "value": 7
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "with_client",
+      "code": "health.complex_conditional",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "with_client",
+      "code": "health.complex_method",
+      "value": 10
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/rescuetest.rs",
+      "function": "with_client",
+      "code": "health.deep_nesting",
+      "value": 3
+    },
+    {
+      "path": "host/tools/ohfw-xtask/src/verdict.rs",
+      "function": "a_run_of_the_makers_code_is_no_start_of_ours",
+      "code": "health.large_assertion_block",
+      "value": 9
+    }
+  ]
 }

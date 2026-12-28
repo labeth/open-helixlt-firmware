@@ -15,6 +15,7 @@ docs/usb-drive.md | in open-helixlt-sounds
 docs/safety.md | in open-helixlt
 fuzz/fuzz_targets/module.rs | in open-helixlt-sounds
 library/test/loudest.py | in open-helixlt-sounds
+library/test/rig_played.py | in open-helixlt-sounds
 limits.toml | in open-helixlt-sounds
 rt.c | in open-sharc-toolchain
 scripts/miri.sh | in open-helixlt-sdk
