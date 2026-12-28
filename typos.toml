@@ -47,6 +47,7 @@ ihs = "ihs"
 ccontrol = "ccontrol"
 abd = "abd"
 functio = "functio"
+expct = "expct"  # a word spelt wrongly on purpose, in a test of ohfw-xtask
 inpu = "inpu"
 ands = "ands"
 # compiler flags

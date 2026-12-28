@@ -274,7 +274,7 @@ fn largest_chunks(b: &mut Bench, u: &mut Client) {
     }
     assert!(b.ask(u, &cmd(8, &[])).is_empty(), "abort");
 }
-
+// TRLC-LINKS: REQ-FW-041
 /// 200 streams, then diagnostics and the largest chunks beside each other, twice.
 #[test]
 fn an_update_fits_the_heap() {

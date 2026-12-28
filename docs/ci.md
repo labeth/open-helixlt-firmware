@@ -37,17 +37,17 @@ Cargo builds are cached with `Swatinem/rust-cache`.
 
 ## Known to fail
 
-On 27 December 2026 these are red.
+On 28 December 2026 these are red.
 
 | Check | Where it runs | Why |
 |---|---|---|
+| `model`, code health | every push | 61 findings, in 24 files below the floor of 10.0, that the committed baseline does not hold; most are in the rescue image and its tools |
 | `module_check`, `guard_check`, four of the five parts of `times_check` | weekly | they do not reckon with the one bit by which our words reach the converters later; at the right level they pass |
 | `times_check`, fifth part | weekly | once in 437 blocks a piece of idle work waited, though by the test's reckoning it would have fitted, by 174 of 300,000 cycles |
 | `switch_check` | weekly | in the two largest scenes 2 and 3 of 24 blocks are to spare when new sounds are ready, and our margin is 6; no block was late |
 | `det_check` | weekly | its second engine, built with another setting of the compiler, does not fit into its memory |
 | `memory-safety` | weekly | the checker comes to no verdict on the engine, and it cannot follow 12 places of the link's code |
 | the fuzz target `reports` | weekly | it does not know that the list of the allowed sounds is written, too |
-| `kani` | weekly | the proofs pass; the committed record is older than the sources |
 
 What each of them means for a unit: [status](https://github.com/labeth/open-helixlt/blob/main/docs/status.md).
 

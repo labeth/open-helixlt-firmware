@@ -97,7 +97,7 @@ pub struct Block {
     pub base: u32,
     pub words: u32,
 }
-
+// TRLC-LINKS: REQ-FW-041
 const fn block(name: &'static str, clock: Clock, base: u32, words: u32) -> Block {
     Block {
         name,

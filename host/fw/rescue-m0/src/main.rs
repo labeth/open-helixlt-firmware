@@ -259,12 +259,12 @@ fn stop(regs: [u32; 3]) -> ! {
         cortex_m::asm::wfe();
     }
 }
-
+// TRLC-LINKS: REQ-FW-045
 #[cortex_m_rt::exception]
 unsafe fn HardFault(ef: &cortex_m_rt::ExceptionFrame) -> ! {
     stop([ef.pc(), ef.lr(), ef.xpsr()])
 }
-
+// TRLC-LINKS: REQ-FW-045
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     stop([0; 3])
