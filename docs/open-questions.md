@@ -72,7 +72,7 @@
   where the engine listens, an output for S/PDIF. DSP 2 drives P20 as second converter data, also a
   guess and only when the host asks for it. If the board drives such a pin too, two outputs work against each other: `first-trials.md`, section 1.
 - SPI slave transmit timing: the TIMOD=01 request rises when TXSPI enters the shift register
-  (as open-helixlt-sim models it, HWR 16-21); a word written in the interrupt goes out two
+  (as open-helix-sim models it, HWR 16-21); a word written in the interrupt goes out two
   slots after the word just received, as the SDK template assumed (engine/hw_spi_isr.s).
   UNVERIFIED on hardware: a one-slot difference shows as the control word sent twice.
 - Ready line at start-up (resolved 2026-11-29): the "SPI slave active only ~95 µs after
@@ -89,7 +89,7 @@
   wait ≥ 1 ms after ready before the first frame.
 - FLAG2 of each DSP: its purpose on the board is unknown, and so is whether the host reads FLAG3 (spec 03 §2
   names both). The engine holds FLAG2 high and reports ready on FLAG3 alone, as the maker's
-  firmware does in the simulator (open-helixlt-sim docs/open-questions.md, board 2; not measured on a unit).
+  firmware does in the simulator (open-helix-sim docs/open-questions.md, board 2; not measured on a unit).
   At the first contact with a unit both pins of both DSPs are measured before our program drives either (docs/first-trials.md).
 - Link port between the DSPs: `dsp/board/pins.txt` cannot be compared for its pins, because the simulator carries
   whole words from port to port and has no levels of the single pins. That DSP 1 transmits on LP1 and DSP 2

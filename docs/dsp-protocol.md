@@ -128,8 +128,8 @@ playing one. A bank must stay until the next graph is live. RES_BEGIN answers no
 bank is full, and bad argument for a resource of 0 words; RES_FREE of none frees everything.
 
 Resource kinds: 1 = impulse response, float32 samples at 48 kHz; 2 = neural amp model, an .ohm model
-item exactly as the host has it (open-helixlt-sounds `docs/formats.md` §4), whose checksums the host
-verifies before it sends it; 4 = sound module, a `DSPX` image (open-helixlt-sounds
+item exactly as the host has it (open-sharc-sounds `docs/formats.md` §4), whose checksums the host
+verifies before it sends it; 4 = sound module, a `DSPX` image (open-sharc-sounds
 `docs/sound-modules.md` §5).
 
 A sound module is checked while the sounds play, between the audio blocks. RES_END of a module is
@@ -311,7 +311,7 @@ loud. A bypassed sound shows what it passes on.
   numbers that grow without end or are none: a mix 221 dB over full scale (its level), or one that is no
   number, fades out within 5 ms and stays silent until COMMAND 1 opens it or a new graph comes; it never
   opens by itself. A sound that grows slowly is not stopped early by any of this: until it is that far up,
-  it sounds at the limit. The figures are in [guard] of limits.toml (open-helixlt-sounds).
+  it sounds at the limit. The figures are in [guard] of limits.toml (open-sharc-sounds).
   GUARD reports state 0 (quiet), 1 (turns the mix down; until 250 ms have passed without a peak above the
   limit) or 2 (shut). COMMAND 1 sets state 1 or 2 to 0 without a report: the limit starts anew and the mix
   fades in over 20 ms. The host sends it when it has bypassed the sound that was too loud; a guard that

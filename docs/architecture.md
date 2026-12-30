@@ -16,7 +16,7 @@
 | part | runs on | language |
 |---|---|---|
 | `host/` | LPC4350 M4 (UI, panel link, presets in our own eMMC area, MIDI, DSP boot + link, sequencer clock) and M0 (USB audio/MIDI/editor pipe) | Rust (no_std, the SDK HALs) |
-| `dsp/` | both ADSP-21469: audio engine, block graph split across the two DSPs, voices, effects, I/O | C + asm with our toolchain, blocks from `open-helixlt-sounds` |
+| `dsp/` | both ADSP-21469: audio engine, block graph split across the two DSPs, voices, effects, I/O | C + asm with our toolchain, blocks from `open-sharc-sounds` |
 | panel | the panel controller keeps the unit's own panel firmware at first (record 3 taken from the owner's update package at build time, never stored here): changing it is the riskiest step (spec 06) | — |
 
 The host ↔ DSP protocol, the preset format and the editor protocol are our own designs,

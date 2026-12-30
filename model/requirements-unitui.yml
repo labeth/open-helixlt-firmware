@@ -637,7 +637,7 @@ requirements:
 - id: REQ-FW-297
   title: Placement of a chain on the PC
   text: 'The firmware shall offer a PC tool that places a chain of built sound modules with the code of the unit and prints the load of both DSPs or the reason why the chain does not fit.'
-  notes: 'ohfw-xtask fits; stereo: before a file sets the input of a drive or an amplifier to stereo (REQ-FW-299); the sound library tests its dearest chain with it (REQ-SND-082 of open-helixlt-sounds). Every control that takes an impulse response has one. AI approved: claude-opus-5-6 2026-12-23'
+  notes: 'ohfw-xtask fits; stereo: before a file sets the input of a drive or an amplifier to stereo (REQ-FW-299); the sound library tests its dearest chain with it (REQ-SND-082 of open-sharc-sounds). Every control that takes an impulse response has one. AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
   - CAP-FW-MODULE-SAFETY
@@ -663,7 +663,7 @@ requirements:
 - id: REQ-FW-299
   title: Input of a mono gain stage
   text: 'While a mono gain stage gets a stereo signal, the firmware shall run it once on the mean of both sides, or once for each side when the player has set its input to stereo.'
-  notes: 'Contract section 4 (sound-modules.md of open-helixlt-sounds). The menu of the sound shows the setting with what the second run takes. The preset keeps it where it has no effect. One function decides for the graph, the load and the display. AI approved: claude-opus-5-6 2026-12-23'
+  notes: 'Contract section 4 (sound-modules.md of open-sharc-sounds). The menu of the sound shows the setting with what the second run takes. The preset keeps it where it has no effect. One function decides for the graph, the load and the display. AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
   - CAP-FW-MODULES
@@ -991,7 +991,7 @@ requirements:
 - id: REQ-FW-333
   title: Play of a preset on the PC
   text: 'The firmware shall offer a PC tool that plays a stored preset with the code of the unit, its footswitches and its pedal, and writes the messages to the DSPs as a script for the audio renderer.'
-  notes: 'ohfw-xtask rig. It fails when a sound is refused or missing, when the preset does not load, and when no footswitch changes what plays. The sound library tests its presets with it (REQ-SND-096 of open-helixlt-sounds). AI approved: claude-opus-5-6 2026-12-23'
+  notes: 'ohfw-xtask rig. It fails when a sound is refused or missing, when the preset does not load, and when no footswitch changes what plays. The sound library tests its presets with it (REQ-SND-096 of open-sharc-sounds). AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
   - CAP-FW-MODULE-SAFETY

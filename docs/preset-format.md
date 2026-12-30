@@ -7,7 +7,7 @@ original user volumes. Code: `host/crates/ohfw-app/src/{preset.rs,format,pjson}`
 
 ## 1. Where
 
-All storage lies inside the USB-drive region of open-helixlt-sounds `docs/usb-drive.md`
+All storage lies inside the USB-drive region of open-sharc-sounds `docs/usb-drive.md`
 (`0x222000–0x2A2FFF`, the largest gap of the spec 09 map, claimed only after a uniformity check
 of the whole region). Inside it:
 
@@ -127,7 +127,7 @@ such a place replaces it: its program has to ask.
 
 Three parts play at once and are mixed: **guitar** (0), **keys** (1) and **drums** (2). Each part
 is a row of blocks (limits below); a block is one
-sound module (open-helixlt-sounds `docs/sound-modules.md`) with its values. The first block of the
+sound module (open-sharc-sounds `docs/sound-modules.md`) with its values. The first block of the
 keys and drums parts is the instrument, the rest are effects. A part without blocks is silent and
 costs nothing. The user never chooses a DSP: the host places the blocks from the modules' measured
 cycles and code size.
@@ -250,7 +250,7 @@ preset; writing it back changes nothing.
 - Unknown keys are ignored. Only `v` and `parts` are required; a part left out is empty.
 
 A module may bring presets of its own (chunk `PRES`, the same JSON as `name.presets.json` in
-open-helixlt-sounds). The unit offers them in the module's screen; one sets the values of that block
+open-sharc-sounds). The unit offers them in the module's screen; one sets the values of that block
 only.
 
 ## 6. First start

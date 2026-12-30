@@ -19,7 +19,7 @@ assurance:
   - id: CTRL-FW-SIM-TESTS
     name: Simulator tests
     category: verification
-    description: Every feature is tested in open-helixlt-sim.
+    description: Every feature is tested in open-helix-sim.
   - id: CTRL-FW-OWNER-GATE
     name: Owner load gate
     category: safety

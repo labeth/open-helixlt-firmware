@@ -250,7 +250,7 @@ requirements:
   - FU-FW-DSP-ENGINE
   verificationMethods:
   - test
-  verificationCriteria: "The tool dsp/tools/engine_cost.py measures the engine image on both simulated DSPs under the stress it describes and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-helixlt-sounds). It also fails when the longest step between blocks is longer than the time between a full DSP and a period, or the longest block of a full DSP, that step and the most that the block differs between twelve moments are together longer than a period."
+  verificationCriteria: "The tool dsp/tools/engine_cost.py measures the engine image on both simulated DSPs under the stress it describes and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-sharc-sounds). It also fails when the longest step between blocks is longer than the time between a full DSP and a period, or the longest block of a full DSP, that step and the most that the block differs between twelve moments are together longer than a period."
 - id: REQ-FW-218
   title: Crowded messages
   text: "If the messages of a block exceed 40 words, then the firmware shall keep the remaining messages for the next block."
@@ -304,7 +304,7 @@ requirements:
   - FU-FW-DSP-ENGINE
   verificationMethods:
   - test
-  verificationCriteria: "The tool dsp/tools/item_cost.py measures a model of each shape, and responses of 64 to 144 000 samples in every module of the library that plays them, on the engine image and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-helixlt-sounds), or when the shapes listed there differ from the kernels of the engine. The tool measures without the wait for the FIR accelerator. With one response, two and as many as may play, it also measures what that wait adds to the longest block, and fails when that is nothing or more than `ir_wait` for each. The test accelerator (dsp-tests) times reads of the memory that the accelerator works in, and fails when the simulator shows no wait or more than two cycles a word, or when `ir_wait` of the limits is less than that for the longest channel."
+  verificationCriteria: "The tool dsp/tools/item_cost.py measures a model of each shape, and responses of 64 to 144 000 samples in every module of the library that plays them, on the engine image and fails when a figure is above that of crates/soundpack/abi/limits.toml (open-sharc-sounds), or when the shapes listed there differ from the kernels of the engine. The tool measures without the wait for the FIR accelerator. With one response, two and as many as may play, it also measures what that wait adds to the longest block, and fails when that is nothing or more than `ir_wait` for each. The test accelerator (dsp-tests) times reads of the memory that the accelerator works in, and fails when the simulator shows no wait or more than two cycles a word, or when `ir_wait` of the limits is less than that for the longest channel."
 - id: REQ-FW-222
   title: Impulse responses at once
   text: "While as many sound modules as the limits of the sound layer allow on a DSP play an impulse response, the firmware shall finish the work of the FIR accelerator within each block."
@@ -360,7 +360,7 @@ requirements:
 - id: REQ-FW-227
   title: Idle work in the time that is left
   text: "When a block of a playing graph has gone out, the firmware shall call the idle work of one playing sound after every other block and of further ones as long as 20000 cycles are left before the next block."
-  notes: 'The work of a sound outside the audio path delayed the next block, and nobody had counted it. A DSP that is full by the sum of the unit uses 270 000 of 300 000 cycles, so one call fits after every block; the sounds take turns. A step of the host''s work can hold a block up; the turn that is due then still comes, and may reach 12 000 cycles into the next period (ADR-FW-BUDGET-WAIT). Before, it was left out, and a sound waited up to 20 blocks. A block that takes even longer, on a DSP that is overloaded, gets none. soundc refuses a sound whose call takes longer (REQ-SND-079 of open-helixlt-sounds). AI approved: claude-opus-5-6 2026-12-25'
+  notes: 'The work of a sound outside the audio path delayed the next block, and nobody had counted it. A DSP that is full by the sum of the unit uses 270 000 of 300 000 cycles, so one call fits after every block; the sounds take turns. A step of the host''s work can hold a block up; the turn that is due then still comes, and may reach 12 000 cycles into the next period (ADR-FW-BUDGET-WAIT). Before, it was left out, and a sound waited up to 20 blocks. A block that takes even longer, on a DSP that is overloaded, gets none. soundc refuses a sound whose call takes longer (REQ-SND-079 of open-sharc-sounds). AI approved: claude-opus-5-6 2026-12-25'
   status: approved
   realizes:
   - CAP-FW-MODULES
@@ -740,7 +740,7 @@ requirements:
 - id: REQ-FW-238
   title: Sound far too loud
   text: "If a sound module gives out a signal far over full scale, then the firmware shall bypass that sound module."
-  notes: 'The listener then hears what goes into the sound: silence for an instrument, the signal before it for an effect, still under the guard of the outputs. The limit is 206 dB: three equalisers, an amplifier and a cabinet of the library reach 185 dB with every control at full, and 20 dB of room are kept above that (library/test/loudest.py of open-helixlt-sounds). A longer chain can reach more: there is no natural end. It is a last resort against a sound that grows without end; what is only too loud is the matter of the guard. AI approved: claude-opus-5-6 2026-12-23'
+  notes: 'The listener then hears what goes into the sound: silence for an instrument, the signal before it for an effect, still under the guard of the outputs. The limit is 206 dB: three equalisers, an amplifier and a cabinet of the library reach 185 dB with every control at full, and 20 dB of room are kept above that (library/test/loudest.py of open-sharc-sounds). A longer chain can reach more: there is no natural end. It is a last resort against a sound that grows without end; what is only too loud is the matter of the guard. AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
   - CAP-FW-MODULE-SAFETY
@@ -767,7 +767,7 @@ requirements:
 - id: REQ-FW-320
   title: Stack of a sound module
   text: "If a sound module damages the mark at the end of the stack, then the firmware shall treat this as a stop of the DSP that the sound module has caused."
-  notes: 'Contract section 6 (docs/sound-modules.md of open-helixlt-sounds). soundc refuses such a module (REQ-SND-085); this holds also for a file that another program built. The state of the sounds lies directly under the stack. AI approved: claude-opus-5-6 2026-12-23'
+  notes: 'Contract section 6 (docs/sound-modules.md of open-sharc-sounds). soundc refuses such a module (REQ-SND-085); this holds also for a file that another program built. The state of the sounds lies directly under the stack. AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
   - CAP-FW-MODULE-SAFETY
@@ -780,7 +780,7 @@ requirements:
 - id: REQ-FW-340
   title: FLAG2 stays high
   text: "The firmware shall hold the pin FLAG2 of each DSP high from the start of the DSP program."
-  notes: 'Origin: an observation, open-helixlt-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. Nobody knows what FLAG2 does on the board; it is measured before our program first drives it (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-24'
+  notes: 'Origin: an observation, open-helix-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. Nobody knows what FLAG2 does on the board; it is measured before our program first drives it (docs/first-trials.md). AI approved: claude-opus-5-6 2026-12-24'
   status: approved
   realizes:
   - CAP-FW-OPEN-PROTOCOLS
@@ -793,7 +793,7 @@ requirements:
 - id: REQ-FW-341
   title: Ready line of a DSP
   text: "When the host link of a DSP can receive, the firmware shall drive the pin FLAG3 of this DSP low."
-  notes: 'Origin: an observation, open-helixlt-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. That the host reads FLAG3 is not verified on a unit. AI approved: claude-opus-5-6 2026-12-24'
+  notes: 'Origin: an observation, open-helix-sim docs/open-questions.md, board 2: the maker''s firmware, seen in the simulator and not measured on a unit, keeps FLAG2 high and drops FLAG3 when it is ready. That the host reads FLAG3 is not verified on a unit. AI approved: claude-opus-5-6 2026-12-24'
   status: approved
   realizes:
   - CAP-FW-OPEN-PROTOCOLS

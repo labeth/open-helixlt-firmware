@@ -70,7 +70,7 @@ numbers can only fall.
 |---|---|---|
 | engine image | `dsp/tools/bounds/engine.bounds` | every C file of the hardware image (`dsp/lib`, `dsp/engine`, `dsp/blocks`, `dsp/nam`, the toolchain's `rt.c`), compiled with the flags of `build.sh`: the module loader, the resource store, the arenas, the graph, the messages and the link, and the functions that modules call. Not the code of modules (A-MODULE) |
 | SDK DSP template | `dsp/tools/bounds/sdk-ohl.bounds` | open-helixlt-sdk `templates/dsp` (the OHL host link and the template's main loop), against the interface contract of `ohl.h` |
-| sounds kernels | `dsp/tools/bounds/sounds.bounds` | open-helixlt-sounds `crates/sound-dsp/c` and the FIR accelerator driver they call, against their headers |
+| sounds kernels | `dsp/tools/bounds/sounds.bounds` | open-sharc-sounds `crates/sound-dsp/c` and the FIR accelerator driver they call, against their headers |
 
 Results (numbers of accesses) are at the end of this page.
 
@@ -304,7 +304,7 @@ tested in the simulator (`dsp-tests`, `hostile.rs`). And the code of a module is
 **The two readers.** The loader and soundpack's reader must agree about every image. `hostile.rs` gives both the same
 20 000 damaged images with right checksums.
 
-**The reader on the computer.** `fuzz/fuzz_targets/module.rs` in open-helixlt-sounds changes a good `.ohx` file behind
+**The reader on the computer.** `fuzz/fuzz_targets/module.rs` in open-sharc-sounds changes a good `.ohx` file behind
 its checksums. The reader must not panic, and what it takes must relocate inside the module and read back the same.
 
 **Reports of a hostile DSP.** `fuzz/fuzz_targets/reports.rs` gives the host's application any reports in any order: wrong
@@ -350,7 +350,7 @@ memory. All of that has limits (REQ-FW-411), so that no collection of files stop
 file at all (REQ-FW-412).
 
 **What a check by the compiler is worth.** soundc builds a module only when sir-bounds finds that each of its memory
-accesses stays inside its own memory, for any input, value and event (REQ-SND-074 in open-helixlt-sounds; an array
+accesses stays inside its own memory, for any input, value and event (REQ-SND-074 in open-sharc-sounds; an array
 overrun inside the module's own memory counts too). That finds errors of an honest author, not all of them: sir-bounds is
 wrong in known ways ("In plain words"). It says something only about a
 file that *this* soundc has built, on a computer one trusts. The file carries no proof: a stranger can use another

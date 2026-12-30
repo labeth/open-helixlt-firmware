@@ -3,9 +3,9 @@
 How much time and memory of the two ADSP-21469 the engine takes, and how much is left for sound
 modules. **Every figure here comes from the simulator**; none has been measured on a real unit yet.
 
-The figures that soundc, the host and Sound Studio use are in one file, open-helixlt-sounds
+The figures that soundc, the host and Sound Studio use are in one file, open-sharc-sounds
 `crates/soundpack/abi/limits.toml`. This page says how they are measured. No other file has a figure or
-a sum of its own (open-helixlt-sounds docs/sound-modules.md §6).
+a sum of its own (open-sharc-sounds docs/sound-modules.md §6).
 
 ## Time
 

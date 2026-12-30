@@ -19,7 +19,7 @@
 
 Open firmware for the Helix LT hardware: a multi-instrument audio workstation for guitar, bass,
 MIDI-keyboard synths and drums. Built with `open-helixlt-sdk` and `open-sharc-toolchain`, sounds
-from `open-helixlt-sounds`, developed and tested in `open-helixlt-sim` before it touches a unit.
+from `open-sharc-sounds`, developed and tested in `open-helix-sim` before it touches a unit.
 See `docs/architecture.md`.
 
 ## Build and test

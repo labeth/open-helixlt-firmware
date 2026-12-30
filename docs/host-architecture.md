@@ -2,7 +2,7 @@
 
 `host/` is the host-controller firmware, in Rust (`no_std`) on the SDK's `lpc43xx-hal` and
 `helixlt-bsp` (open-helixlt-sdk). It is developed and tested only in the simulator
-(open-helixlt-sim); nothing is loaded onto a unit (ADR-FW-SIMULATOR-ONLY).
+(open-helix-sim); nothing is loaded onto a unit (ADR-FW-SIMULATOR-ONLY).
 
 ## 1. Layout
 

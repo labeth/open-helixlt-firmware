@@ -2,14 +2,14 @@
 
 The audio engine of the two ADSP-21469 DSPs: `dsp/` (C and SHARC assembly, built with
 open-sharc-toolchain). It holds no sounds: effects and instruments are sound modules, which the host
-loads while others play (open-helixlt-sounds `docs/sound-modules.md`). Protocol:
+loads while others play (open-sharc-sounds `docs/sound-modules.md`). Protocol:
 `docs/dsp-protocol.md`. Pins and board assumptions: `docs/dsp-io.md`. Loads: `docs/dsp-budget.md`.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `dsp/include/` | `dsp.h` (rate, buffer map), `proto.h` (protocol constants), `arena.h` (sizes of the memories). The interface of modules, `block.h`, is in open-helixlt-sounds `crates/soundpack/abi` |
+| `dsp/include/` | `dsp.h` (rate, buffer map), `proto.h` (protocol constants), `arena.h` (sizes of the memories). The interface of modules, `block.h`, is in open-sharc-sounds `crates/soundpack/abi` |
 | `dsp/lib/` | math (`dmath`), filters (`filt`), the FIR kernel |
 | `dsp/engine/` | the graph (`graph.c`), one node for one block (`run.c`), every call into a sound (`call.c`: which sound a stop was in, and the marks at the end of the stack), the module loader (`module.c`), the resource store (`res.c`), notes and controls to parts (`route.c`), sequencer (`seq.c`), transport, load meter (`watch.c`), how loud each sound is (`level.c`), the volume of the converter outputs (`volume.c`), dispatcher (`proto.c`), the queue of host messages (`msgq.c`), arenas (`mem.c`), link layer (`ohl.c`, OHL from the SDK); hardware: `hw_*`, `acc.c` (FIR accelerator), `board_dsp.h` |
 | `dsp/blocks/` | what the engine has itself: mixer (gains, pan, strip), tuner, looper, metronome, the guard of the outputs |
@@ -64,7 +64,7 @@ mark in slot 0, by which the host finds the slots.
   plus the converters' own filter delay (typically 0.3-0.5 ms each way).
   With 16 samples it would be 1.33 ms; with 64, 5.3 ms.
 - Efficiency: the engine takes at most 32 000 of the 300 000 cycles of a block under stress
-  (docs/dsp-budget.md), most of it whatever the length of the block. The convolution partition of open-helixlt-sounds' UPOLS kernel is the block
+  (docs/dsp-budget.md), most of it whatever the length of the block. The convolution partition of open-sharc-sounds' UPOLS kernel is the block
   size; its cost per sample falls with larger partitions, 32 is their measured sweet spot for
   cab IRs.
 - 32 keeps every kernel's SIMD pairs (even sizes) and fits the TDM DMA buffers
@@ -123,7 +123,7 @@ left them, IISPI points into program memory.
 `cargo test --release` in `dsp/` (needs the toolchain's `sharc-cc`: `SHARC_TOOLCHAIN_BIN`):
 the engine's own blocks in the simulator against their host build, the module loader with good and
 bad images, graph runtime and protocol tests. `dsp-render` runs the real image on two simulated DSPs (board model of
-open-helixlt-sim) with a host stand-in and renders WAV files.
+open-helix-sim) with a host stand-in and renders WAV files.
 
 `dsp-native` (harness) builds the same portable C for the PC as a shared library with the
 hardware's memory sizes (not the test image's `DSP_TEST` sizes) and runs two instances like the

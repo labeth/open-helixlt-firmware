@@ -31,7 +31,7 @@ assumptions marked as such, to be checked against a unit.
 | USB audio (host I2S0, spec 05 §3) | **off until the host names it** (HELLO, bit 0). DSP 1 only: SPORT2 transmits DSP → host on DAI P05, SPORT3 receives host → DSP on P06, both slaved to the converter clocks (P17 bit clock, P16 frame sync), 8 × 32-bit slots per 48 kHz frame; P20 = bit clock out (P17 routed), P08 = word select out (PCG A from the P07 master clock ÷ 128 = 192 kHz); engine buffers 34-41 (from the host), 42-49 (to the host) | own choice of the pins, given to the simulator as well (`--i2s0-pins 5,6`); which DSP and which pins the I2S0 lines reach is not known |
 | USB slot-0 marker (our convention) | DSP → host: bit 0 of slot 0 is 1, bit 0 of slots 1-7 is 0 (24-bit audio leaves the low byte free); the host re-synchronises on it. Host → DSP: no marker, the host writes one word per word received, in lock step | spec 05 §3.3 leaves the marker to the firmware |
 | pins that a DSP drives | `dsp/board/pins.txt`, each with its source, checked against the simulated DSPs; every other DAI and DPI pin is an input from the start of the program on, also those that the chip ties to its serial ports after a reset | a pin that the board drives as well can damage a part |
-| ready line | FLAG3: high from the start of the program, low when the link runs | spec 03 §2 ("FLAG2 or FLAG3", UNVERIFIED). The maker's firmware, seen in the simulator and not measured on a unit, drives both high at its start and drops FLAG3 alone when it is ready (an observation of its behaviour, open-helixlt-sim docs/open-questions.md, board 2). With the wrong pin the host starts no link |
+| ready line | FLAG3: high from the start of the program, low when the link runs | spec 03 §2 ("FLAG2 or FLAG3", UNVERIFIED). The maker's firmware, seen in the simulator and not measured on a unit, drives both high at its start and drops FLAG3 alone when it is ready (an observation of its behaviour, open-helix-sim docs/open-questions.md, board 2). With the wrong pin the host starts no link |
 | FLAG2 | high from the start of the program, never low | same origin: the maker's firmware keeps FLAG2 high, seen in the simulator, not measured. Nobody knows what FLAG2 does on the board. Both pins are measured on a unit before our program drives either (docs/first-trials.md) |
 | USB audio (host I2S0) | driven by DSP 1 only when the host sets bit 0 of the HELLO word `pins` (dsp/board/pins.txt); otherwise its USB buffers 34-49 stay silent | spec 05 §3: which DSP and which pins is UNVERIFIED |
 
@@ -41,7 +41,7 @@ slot k is buffer `in<k>`, output slot k is buffer `out<k>`.
 
 ## In the simulator
 
-`dsp-render` (dsp/harness/dsp-render) builds a DSP-only board from open-helixlt-sim's chip
+`dsp-render` (dsp/harness/dsp-render) builds a DSP-only board from open-helix-sim's chip
 models with these connections and feeds WAV files into DAI pins through the board's DAI tap;
 with the full board, `helixlt-sim run --dai-in dsp1:13=in.wav --dai-out dsp2:18=out.wav` does
 the same. The board's generic converters can be attached to these pins once the converter

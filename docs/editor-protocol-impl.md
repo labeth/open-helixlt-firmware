@@ -1,6 +1,6 @@
 # Editor protocol: messages of the device
 
-The device side of OHEP v1. Frames and transports are those of open-helixlt-sounds
+The device side of OHEP v1. Frames and transports are those of open-sharc-sounds
 `docs/editor-protocol.md` §1 and §2; the messages are those below. Code:
 `host/crates/ohfw-proto/src/ohep.rs` (frames), `host/crates/ohfw-app/src/editor/` (messages),
 `host/fw/m0/src/main.rs` (USB transport), `host/fw/m4/src/usbside.rs` (M4 glue).

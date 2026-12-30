@@ -10,7 +10,7 @@
 | `ed25519-compact` | 2.6 | MIT, "Copyright (c) 2020-2026 Frank Denis" | signatures of sound modules, M4 |
 | object | 0.39 | MIT OR Apache-2.0 | ELF reading in the build tool (PC) |
 
-From the sibling open-helixlt-sounds (GPL-3.0-or-later): `soundpack` (content verification on
+From the sibling open-sharc-sounds (GPL-3.0-or-later): `soundpack` (content verification on
 import, M4). From the sibling open-helixlt-sdk (GPL-3.0-or-later): `lpc43xx-hal`, `lpc43xx-pac`, `helixlt-bsp` (firmware),
 `hxpkg` (build tool). Algorithms cited in code: CRC-32
 (IEEE 802.3/zlib), USB MIDI 1.0, UAC2, USB MSC BOT 1.0 and SPC/SBC, Microsoft
@@ -36,7 +36,7 @@ vector changed, and with a dispatcher from the toolchain's dispatcher, shortened
 the file names the registers that it does not save, and `dsp/tools/isr_check.py` holds that on the image; MIT).
 `dsp/asm/snd_nam_nano.s` (`sound_dsp::wavenet::generate_shared` for the nano preset plus
 `wload::load_asm` and `reloc_asm`) and `dsp/nam/nam_nano_img.inc` (`wload::c_source`,
-packed by `dsp/tools/nam_pack.py`) are generated from open-helixlt-sounds (GPL-3.0-or-later)
+packed by `dsp/tools/nam_pack.py`) are generated from open-sharc-sounds (GPL-3.0-or-later)
 by its generator at the time, and likewise `snd_nam_feather.s` / `nam_feather_img.inc` (feather preset) and
 `snd_nam_n4x7_2x3.s` / `nam_n4x7_2x3_img.inc` (the architecture of
 `crates/sound-bench/models/clean-amp-4x7-2x3.nam`).
@@ -49,9 +49,9 @@ Host-side tools in `dsp/harness/` (PC only, never in the firmware image), crates
 | cc | 1.11 | MIT OR Apache-2.0 | builds the engine's portable C for the build host (test reference) |
 | toml | 0.8 | MIT OR Apache-2.0 | reads `dsp/proto/blocks.toml` in a test |
 
-Path dependencies: open-helixlt-sim (GPL-3.0-or-later: `sharc`, `adsp2146x`, `board`, `sim-core`),
+Path dependencies: open-helix-sim (GPL-3.0-or-later: `sharc`, `adsp2146x`, `board`, `sim-core`),
 open-sharc-toolchain (GPL-3.0-or-later: `sharc-as`, `sharc-ld`), open-helixlt-sdk (GPL-3.0-or-later: `helixlt-bsp`),
-open-helixlt-sounds (GPL-3.0-or-later: `sound-bench`, `sound-ref`). The other crates in
+open-sharc-sounds (GPL-3.0-or-later: `sound-bench`, `sound-ref`). The other crates in
 `dsp/Cargo.lock` (adler2, block-buffer, cfg-if, const-oid, crc32fast, crypto-common, digest,
 equivalent, find-msvc-tools, flate2, hashbrown, hybrid-array, indexmap, itoa, md-5, memchr,
 miniz_oxide, proc-macro2, quote, serde, serde_core, serde_derive, serde_json, serde_spanned,

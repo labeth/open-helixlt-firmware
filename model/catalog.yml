@@ -26,11 +26,11 @@ catalog:
       values that differ from the preset and an optional tempo (docs/preset-format.md §3.1).
   - id: TERM-LIBRARY-FILE
     name: library file
-    definition: A content file on the USB-drive volume in open-helixlt-sounds' formats, in /SOUNDS (.OHX), /IRS (.OHI) or
+    definition: A content file on the USB-drive volume in open-sharc-sounds' formats, in /SOUNDS (.OHX), /IRS (.OHI) or
       /MODELS (.OHM).
   - id: TERM-MODULE
     name: sound module
-    definition: 'One effect, instrument or tool as a file (open-helixlt-sounds docs/sound-modules.md) that a user adds to
+    definition: 'One effect, instrument or tool as a file (open-sharc-sounds docs/sound-modules.md) that a user adds to
       the library or removes from it over USB without a firmware update.'
   events:
   - id: EVT-SPACE-REQUEST

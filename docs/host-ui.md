@@ -7,7 +7,7 @@ Previews of every page: `cargo run -p ohfw-xtask -- preview` (`docs/host-testing
 ## 1. How the unit draws a sound module
 
 A module's page comes from its own description alone: the chunks `UIJS` and `PARM`
-(open-helixlt-sounds `docs/sound-modules.md` §2, §4). `ohfw_screen::render` draws it, on the unit and,
+(open-sharc-sounds `docs/sound-modules.md` §2, §4). `ohfw_screen::render` draws it, on the unit and,
 as WebAssembly, in Sound Studio. These are the rules:
 
 **Pages.**

@@ -59,7 +59,7 @@ decisions:
     documented in docs/ and versioned.
   consequences:
   - The vendor's editor and presets do not work with the open firmware, by design.
-  - The browser editor of open-helixlt-sounds speaks our editor protocol.
+  - Sound Studio (open-sound-studio) speaks our editor protocol.
   - The host-DSP link framing is the SDK's open link protocol (ADR-FW-OPEN-LINK-PROTOCOL); this decision covers
     the message layer above it, the preset format and the editor protocol.
 - id: ADR-FW-SIMULATOR-ONLY
@@ -67,7 +67,7 @@ decisions:
   status: accepted
   date: '2026-11-27'
   context: The owner said to wait with loading firmware on a unit. A bad load can brick the unit.
-  decision: The firmware is built, run and tested only in open-helixlt-sim. Loading it on a unit needs an explicit
+  decision: The firmware is built, run and tested only in open-helix-sim. Loading it on a unit needs an explicit
     owner decision, recorded as an ADR, and then goes through hxupdate's write gate (ADR-SDK-UNIT-WRITE-GATE).
   consequences:
   - No unit-write target exists in the build until that decision.
@@ -76,7 +76,7 @@ decisions:
   title: GPL-3.0-or-later
   status: accepted
   date: '2026-11-27'
-  context: The firmware includes open-helixlt-sounds, which is GPL-3.0-or-later, and may use other GPL audio code.
+  context: The firmware includes open-sharc-sounds, which is GPL-3.0-or-later, and may use other GPL audio code.
   decision: The firmware is GPL-3.0-or-later; any GPL-3-compatible import may be used and is recorded in docs/third-party.md.
     GPL-2.0-only and non-free code are excluded.
   consequences:
@@ -257,7 +257,7 @@ decisions:
     the reverb files, which were being rewritten in parallel (dsp/lib/rv_kern.c, rv_kern.h,
     dsp/blocks/reverb.c), and vendored copies marked "Do not edit here" (dsp/engine/ohl.c, ohl.h and
     adsp2146x_dma.h from open-helixlt-sdk; dsp/lib/snd_lightamp.c and snd_la_data.c generated from
-    open-helixlt-sounds). enghealth check counts the new located deferrals as a policy weakening. Drafted by an AI agent.'
+    open-sharc-sounds). enghealth check counts the new located deferrals as a policy weakening. Drafted by an AI agent.'
   decision: POAM-FW-C-LINKS-PENDING (due 2027-01-31) defers code.owner_unresolved and code.missing_trlc_link for those
     eight files only, one located entry per file and code with its reason. Once accepted, model/engmod.yml names
     this decision as health.policyDecision so enghealth check records the change (a proposed decision cannot be
@@ -303,7 +303,7 @@ decisions:
     whose sounds are added and removed over USB, without loading the firmware again. Every effect and instrument was
     compiled into the engine image, with its parameters in proto/blocks.toml.'
   decision: 'The engine image holds the graph, transport, mixer nodes, tuner, looper, metronome, step sequencer, shared
-    kernels (exported through the import table) and the module loader. Sounds are the modules of open-helixlt-sounds
+    kernels (exported through the import table) and the module loader. Sounds are the modules of open-sharc-sounds
     (ADR-SND-MODULES there). The host sends the image of each module a preset names; the engine checks it, relocates
     it into an internal code arena shared by the graph and runs it as a node.'
   consequences:
@@ -362,7 +362,7 @@ decisions:
     independence: same-model
   context: 'The owner asked on 2026-12-22 that a sound may be really large if the unit can load it fast, since a
     synthesiser needs few effects after it, and that a piano may use both DSPs and leave no room for effects.'
-  decision: 'The host gives a large module (ADR-SND-LARGE-MODULES in open-helixlt-sounds) one DSP, DSP 1 by default, and
+  decision: 'The host gives a large module (ADR-SND-LARGE-MODULES in open-sharc-sounds) one DSP, DSP 1 by default, and
     places the effects after it on DSP 2. A preset with two large modules, or with one and more effects than DSP 2
     holds, is refused with a message. A unit module gets both DSPs, part 0 on DSP 1 and part 1 on DSP 2, and no other
     sound beside it. The host sends every event and control to both parts in the same order, and loads, switches and
@@ -403,7 +403,7 @@ decisions:
       (chosen, because the drive needs no program on the computer and its code exists).'
     independence: same-model
   context: 'Sound Studio uploads items over the editor protocol. The firmware also has a USB drive mode, in which the
-    computer sees the user part of the storage (ADR-SND-DRIVE-MODE in open-helixlt-sounds). The contract names both
+    computer sees the user part of the storage (ADR-SND-DRIVE-MODE in open-sharc-sounds). The contract names both
     ways (docs/sound-modules.md section 2 there).'
   decision: 'Drive mode stays, with the folders /SOUNDS (.OHX), /IRS (.OHI) and /MODELS (.OHM); the folders for packs, kits,
     banks and wavetables go. A copied file runs the same checks as an upload before it can be used, and one that fails
@@ -419,11 +419,11 @@ decisions:
     actor: claude-opus-5-6
     role: ai-decides
     date: '2026-12-23'
-    statement: 'Decided by an AI agent (docs/sound-modules.md section 6 in open-helixlt-sounds) under the AI decides option; not seen by the owner. The options are in ADR-SND-BUDGET.'
+    statement: 'Decided by an AI agent (docs/sound-modules.md section 6 in open-sharc-sounds) under the AI decides option; not seen by the owner. The options are in ADR-SND-BUDGET.'
     independence: same-model
   context: 'The host planned with static bounds of the engine and of each block, written in its own source (dspwire.rs, from
     the wcet tests and docs/dsp-budget.md). No earlier decision record names this method.'
-  decision: 'The host reads the room on each DSP from crates/soundpack/abi/limits.toml of open-helixlt-sounds and has no
+  decision: 'The host reads the room on each DSP from crates/soundpack/abi/limits.toml of open-sharc-sounds and has no
     figures of its own. The engine''s cycles are the most measured under stress plus the margin that modules have.
     Static bounds stay as a check. Tuner, looper and metronome count only while they are in use. The host
     refuses a looper or metronome that does not fit beside the sounds; while the tuner is open, the sounds rest.'

@@ -38,7 +38,7 @@ written by hand and are the first to change when a page changes:
 
 ```sh
 cd host
-export HELIXLT_SIM=/path/to/helixlt-sim          # else built from ../../open-helixlt-sim
+export HELIXLT_SIM=/path/to/helixlt-sim          # else built from ../../open-helix-sim
 cargo run -p ohfw-xtask -- simtest [NAME…] [--dsp ENGINE.ldr] [--complete] [--without panel|dsp|sounds]
 ```
 
@@ -229,7 +229,7 @@ models running.
 ## 2a. UX mode: the UI in real time in a web page (not cycle-exact)
 
 For trying the user experience, not for evidence: `host/tools/ohfw-ux` runs our host application
-(`ohfw-app`, the code the M4 runs) in real time behind the simulator's web page (open-helixlt-sim
+(`ohfw-app`, the code the M4 runs) in real time behind the simulator's web page (open-helix-sim
 `crates/webui`). The page draws the front panel with every input, shows the LCD and LED rings, and has
 Web MIDI. There is no sound: sound modules are machine code of the DSPs. Sound Studio plays them in the
 browser from their source.

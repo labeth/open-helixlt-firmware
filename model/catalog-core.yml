@@ -74,7 +74,7 @@ catalog:
     definition: More than 40 words of messages (eight changes of a parameter without a ramp, or six with one) are due at the start of one audio block.
   - id: CND-IMAGE-BAD
     name: a module image breaks a rule of its format
-    definition: The image of a sound module breaks one of the rules in open-helixlt-sounds docs/sound-modules.md section 5.
+    definition: The image of a sound module breaks one of the rules in open-sharc-sounds docs/sound-modules.md section 5.
   - id: CND-NODE-LATE
     name: the host adds a node while no DSP graph is being built
     definition: NODE_ADD comes outside GRAPH_BEGIN and GRAPH_END.

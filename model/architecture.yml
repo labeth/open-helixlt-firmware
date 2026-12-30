@@ -186,7 +186,7 @@ architecture:
   - id: IF-FW-MODULE-LOADER
     name: Module loading on the DSP
     protocol: 'Resource messages RES_BEGIN, RES_DATA and RES_END of kind 4 (module) over the host-DSP link; the content
-      is the DSP image of open-helixlt-sounds docs/sound-modules.md section 5'
+      is the DSP image of open-sharc-sounds docs/sound-modules.md section 5'
     owner: FU-FW-DSP-ENGINE
   dataObjects:
   - id: DO-FW-MODULE-UI
@@ -224,7 +224,7 @@ architecture:
     name: DSP engine image (record 2 boot stream)
   deploymentTargets:
   - id: DEP-SIMULATOR
-    name: open-helixlt-sim
+    name: open-helix-sim
     environment: simulation
   - id: DEP-UNIT
     name: Helix LT unit (only by owner decision)
@@ -232,7 +232,7 @@ architecture:
   composition:
     subsystems:
     - id: SUB-SIMULATOR
-      name: open-helixlt-sim
+      name: open-helix-sim
       dependency: sim
       publication: public
       description: Where every build runs first.
@@ -247,7 +247,7 @@ architecture:
       publication: public
       description: HALs, BSP, packaging and update tools.
     - id: SUB-SOUNDS
-      name: open-helixlt-sounds
+      name: open-sharc-sounds
       dependency: snd
       publication: public
       description: DSP blocks and content formats.

@@ -24,8 +24,7 @@ This repository has no root Cargo workspace: the jobs run each Cargo package dir
 ## Sibling repositories
 
 The workspace and the model depend on the sibling repositories, which are public. The action
-`.github/actions/neighbours` checks all of them out next to this one, for every job: the compiler at `dsp/TOOLCHAIN_PIN` (for the memory checks at `dsp/tools/bounds/TOOLCHAIN_PIN`), the simulator at
-`dsp/SIM_PIN`, the public DSP simulator (for the compiler's own tests) at `dsp/SHARC_SIM_PIN`, the SDK at `host/SDK_PIN`, the sounds at their newest main. It needs no key and no
+`.github/actions/neighbours` checks all of them out next to this one, for every job: the compiler at `dsp/TOOLCHAIN_PIN` (for the memory checks at `dsp/tools/bounds/TOOLCHAIN_PIN`), `open-helix-sim` and `open-helixlt-sdk` at their pinned commits, the public DSP simulator (for the compiler's own tests) at `dsp/SHARC_SIM_PIN`, and `open-sharc-sounds` and `open-sound-studio` at their newest main. It needs no key and no
 token, and no job uses a secret, because anyone can open a pull request here. For the same reason every
 action of others is named by its commit, with the version beside it, and each tool has a fixed version.
 

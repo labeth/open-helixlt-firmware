@@ -7,7 +7,7 @@ module:
   introduction: 'Open firmware for the Helix LT hardware: the base that runs sound modules. The host (Rust) holds the update
     service, the library of sounds, presets, controls and screens; both DSPs (C and assembly) hold the graph, the mixer,
     the transport, tuner, looper, metronome and the module loader. Every effect and instrument is a module from
-    open-helixlt-sounds or from a user. Built with the SDK and the SHARC toolchain and run in open-helixlt-sim until the
+    open-sharc-sounds or from a user. Built with the SDK and the SHARC toolchain and run in open-helix-sim until the
     owner decides otherwise. GPL-3.0-or-later.'
   kind: system
 documents:
@@ -21,7 +21,7 @@ documents:
   decisions: [decisions.yml]
 dependencies:
 - alias: sim
-  path: github.com/labeth/open-helixlt-sim/model@v0
+  path: github.com/labeth/open-helix-sim/model@v0
   version: v0.1.0
   publications:
   - public
@@ -36,7 +36,7 @@ dependencies:
   publications:
   - public
 - alias: snd
-  path: github.com/labeth/open-helixlt-sounds/model@v0
+  path: github.com/labeth/open-sharc-sounds/model@v0
   version: v0.1.0
   publications:
   - public

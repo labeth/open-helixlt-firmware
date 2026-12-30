@@ -337,7 +337,7 @@ requirements:
   verificationCriteria: The xtask test image_header_and_chain; hxpkg's host-image check of every package.
 - id: REQ-FW-024
   title: Simulator scenarios
-  text: The firmware shall pass its simulator scenarios of docs/host-testing.md in open-helixlt-sim before each
+  text: The firmware shall pass its simulator scenarios of docs/host-testing.md in open-helix-sim before each
     merge to main.
   notes: ohfw-xtask simtest and run (CTRL-FW-SIM-TESTS); the eMMC fixture and the scenario checks.
   status: implemented
@@ -1316,7 +1316,7 @@ requirements:
   - FLOW-FW-DSP-START
   verificationMethods: *id001
   verificationCriteria: dsp-render boots the engine image in the simulator, which checks the PLL and SRU set-up.
-# ---- sound modules (open-helixlt-sounds docs/sound-modules.md): one per capability ----
+# ---- sound modules (open-sharc-sounds docs/sound-modules.md): one per capability ----
 - id: REQ-FW-130
   title: No sound in the base
   text: The firmware shall play every effect and every instrument from a sound module of the library.
@@ -1383,7 +1383,7 @@ requirements:
   verificationCriteria: Image tests of every widget; a module unknown to the firmware shows its pages without a code change.
 - id: REQ-FW-134
   title: One set of limits
-  text: The firmware shall take the room for sound modules on each DSP from the limits.toml of open-helixlt-sounds.
+  text: The firmware shall take the room for sound modules on each DSP from the limits.toml of open-sharc-sounds.
   notes: 'ADR-FW-BUDGET. AI approved: claude-opus-5-6 2026-12-23'
   status: approved
   realizes:
