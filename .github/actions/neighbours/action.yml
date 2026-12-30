@@ -20,9 +20,7 @@ runs:
           grep -Eqx '[0-9a-f]{40}' <<<"$ref" || { echo "::error::$file is not a full commit id: $ref"; exit 1; }
           echo "$name=$ref" | tee -a "$GITHUB_OUTPUT"
         done <<<"toolchain $TOOLCHAIN_PIN
-        simulator dsp/SIM_PIN
-        public_simulator dsp/SHARC_SIM_PIN
-        sdk host/SDK_PIN"
+        public_simulator dsp/SHARC_SIM_PIN"
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
         repository: labeth/open-sharc-toolchain
@@ -31,20 +29,25 @@ runs:
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
-        repository: labeth/open-helixlt-sim
-        path: open-helixlt-sim
-        ref: ${{ steps.pins.outputs.simulator }}
+        repository: labeth/open-helix-sim
+        path: open-helix-sim
+        ref: PIN_OPEN_HELIX_SIM
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
         repository: labeth/open-helixlt-sdk
         path: open-helixlt-sdk
-        ref: ${{ steps.pins.outputs.sdk }}
+        ref: PIN_OPEN_HELIXLT_SDK
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
-        repository: labeth/open-helixlt-sounds
-        path: open-helixlt-sounds
+        repository: labeth/open-sharc-sounds
+        path: open-sharc-sounds
+        persist-credentials: false
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-sound-studio
+        path: open-sound-studio
         persist-credentials: false
     # cargo reads the manifests of the whole workspace of the toolchain, whose sharc-bench names this one
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5

@@ -95,15 +95,15 @@ jobs:
         run: open-helixlt-firmware/scripts/dsp_checks.py run push "$RUNNER_TEMP/checks"
       - name: Simulator lockstep on the engine (reference interpreter vs fast tiers)
         # the engine image as built from this commit, 50 ms of link_build with every core's
-        # run log compared (open-helixlt-sim crates/tools/scripts/runlog-lockstep.sh): a
+        # run log compared (open-helix-sim crates/tools/scripts/runlog-lockstep.sh): a
         # fast-tier difference on our code shows at once (~30 s)
         working-directory: open-helixlt-firmware/dsp
         run: |
-          (cd ../../open-helixlt-sim && cargo build --release -p tools --bin sharc-runlog-diff)
-          export SHARC_DIFF="$GITHUB_WORKSPACE/open-helixlt-sim/target/release/sharc-runlog-diff"
+          (cd ../../open-helix-sim && cargo build --release -p tools --bin sharc-runlog-diff)
+          export SHARC_DIFF="$GITHUB_WORKSPACE/open-helix-sim/target/release/sharc-runlog-diff"
           sh renders/modules.sh "$RUNNER_TEMP/scene"
           cp renders/link_build.txt "$RUNNER_TEMP/scene"
-          sim=$PWD/../../open-helixlt-sim
+          sim=$PWD/../../open-helix-sim
           cd "$RUNNER_TEMP/scene"
           "$sim/crates/tools/scripts/runlog-lockstep.sh" "$RUNNER_TEMP/lockstep" -- \
             "$DSP_RENDER" --ldr "$ENGINE_LDR" --script link_build.txt --time 0.05s
@@ -323,7 +323,7 @@ jobs:
           {
             echo 'schemaVersion: 3'
             echo 'replacements:'
-            for r in open-helixlt-sim open-sharc-toolchain open-helixlt-sdk open-helixlt-sounds open-helixlt-firmware; do
+            for r in open-helix-sim open-sharc-toolchain open-helixlt-sdk open-sharc-sounds open-helixlt-firmware; do
               echo "- module: github.com/labeth/$r/model@v0"
               echo "  path: ./$r/model"
             done

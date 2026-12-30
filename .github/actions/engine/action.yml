@@ -17,7 +17,7 @@ runs:
       run: |
         ./build.sh
         cargo build --release --locked -p dsp-render
-        cargo build --release --locked -p soundc -p soundconv --manifest-path ../../open-helixlt-sounds/Cargo.toml --target-dir target
+        cargo build --release --locked -p soundc -p soundconv --manifest-path ../../open-sharc-sounds/Cargo.toml --target-dir target
         { echo "DSP_RENDER=$PWD/target/release/dsp-render"
           echo "SOUNDC=$PWD/target/release/soundc"
           echo "SOUNDCONV=$PWD/target/release/soundconv"
