@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 DSP = Path(__file__).resolve().parents[1]
-LIBRARY = DSP.parents[1] / "open-helixlt-sounds/library"
+LIBRARY = DSP.parents[1] / "open-sharc-sounds/library"
 SOUNDS = LIBRARY.parent / "crates/soundc/tests/sounds"
 sys.path.insert(0, str(LIBRARY / "test"))
 import families  # noqa: E402  (the library's harness for sounds on this computer)
@@ -28,7 +28,7 @@ IMAGE = os.environ.get("ENGINE_LDR", str(DSP / "target/engine.ldr"))
 FS = 48000
 MS = FS // 1000
 FULL = 1 << 23          # a 24-bit sample
-ERROR = 2e-5            # largest difference, of the peak (REQ-SND-610 of open-helixlt-sounds)
+ERROR = 2e-5            # largest difference, of the peak (REQ-SND-610 of open-sharc-sounds)
 
 # A module with as many constants as a module may hold.
 BIG = """\

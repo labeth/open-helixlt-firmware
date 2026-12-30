@@ -202,7 +202,7 @@ fn values_of_controls_that_are_not_there_do_not_count() {
 /// The presets with every function, which the studio's tests read too.
 const EVERY: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../../open-helixlt-sounds/protocol/every-function.json"
+    "/../../../../open-sharc-sounds/protocol/every-function.json"
 ));
 
 /// A number for each footswitch function and each pedal target. A new one does not compile here

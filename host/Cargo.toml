@@ -4,7 +4,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/*", "tools/*"]
-# ohfw-ux (UX mode) builds against the simulator's web front end (open-helixlt-sim crates/webui),
+# ohfw-ux (UX mode) builds against the simulator's web front end (open-helix-sim crates/webui),
 # which the simulator pin CI checks out may not have yet: its own workspace, built by the
 # simulator's scripts/web-ui.sh
 exclude = ["fw", "tools/ohfw-ux"]

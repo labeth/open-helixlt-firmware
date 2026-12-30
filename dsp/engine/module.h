@@ -1,6 +1,6 @@
 /* ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE */
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Sound modules on the DSP (open-helixlt-sounds docs/sound-modules.md section 5): the check of an
+ * Sound modules on the DSP (open-sharc-sounds docs/sound-modules.md section 5): the check of an
  * image that arrives from the host, and its loading into the memory of the present graph.
  */
 #ifndef MODULE_H

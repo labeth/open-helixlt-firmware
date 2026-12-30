@@ -29,7 +29,7 @@ for f in dsp/lib/*.c dsp/engine/*.c dsp/blocks/*.c dsp/nam/*.c; do
 done
 for f in dsp/harness/dsp-tests/c/shim.c dsp/harness/fuzz/*.c dsp/harness/misbehave/*.c dsp/harness/spoilt/*.c; do C_UNITS+=("${f#dsp/}"); done
 C_FLAGS=(-DDSP_HOST=1 -DDSP_TEST=1 -Iinclude -Ilib -Iengine -Iblocks -Inam -Iharness/fuzz
-    -I../../open-helixlt-sounds/crates/soundpack/abi)
+    -I../../open-sharc-sounds/crates/soundpack/abi)
 # C_SAN: test programs, "name:source source ..." (relative to C_DIR), run under the sanitizers.
 C_SAN=("tuner-spoilt:harness/spoilt/tuner.c lib/filt.c lib/dmath.c"
     "looper-spoilt:harness/spoilt/looper.c lib/dmath.c")

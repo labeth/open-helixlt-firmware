@@ -1,6 +1,6 @@
 // ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE
 //! `dsp-render`: runs the engine image on a DSP-only board (two simulated ADSP-21469 from
-//! open-helixlt-sim, booted and linked by [`host::HostStub`]) and renders WAV files.
+//! open-helix-sim, booted and linked by [`host::HostStub`]) and renders WAV files.
 //!
 //! ```text
 //! dsp-render --ldr dsp/target/engine.ldr --script patch.txt [--midi song.mid=PART@DSP]

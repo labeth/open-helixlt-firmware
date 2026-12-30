@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::Command;
 
 /// The header shared with sound modules, from the dsp directory.
-const ABI: &str = "../../open-helixlt-sounds/crates/soundpack/abi";
+const ABI: &str = "../../open-sharc-sounds/crates/soundpack/abi";
 
 // TRLC-LINKS: REQ-FW-001, REQ-FW-051
 fn main() {

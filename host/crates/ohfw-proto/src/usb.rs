@@ -10,7 +10,7 @@
 //! | 1 | audio streaming OUT, 8 ch, 24 bit in 4-byte subslots | 0x03 iso async, 224 B |
 //! | 2 | audio streaming IN, same format, implicit feedback | 0x83 iso async, 224 B |
 //! | 3 | MIDI streaming (one cable) | 0x04 bulk OUT, 0x84 bulk IN |
-//! | 4 | editor protocol, vendor class FF/48/01 (open-helixlt-sounds editor-protocol §2.1) | 0x05 bulk OUT, 0x85 bulk IN |
+//! | 4 | editor protocol, vendor class FF/48/01 (open-sharc-sounds editor-protocol §2.1) | 0x05 bulk OUT, 0x85 bulk IN |
 //!
 //! An interface association groups IF 0–3 as one audio function. At full speed the audio
 //! interfaces are left out (their microframe endpoints need high speed). Drive mode presents

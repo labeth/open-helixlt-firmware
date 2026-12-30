@@ -7,11 +7,11 @@ version.workspace = true
 
 [dependencies]
 dsp-proto = { path = "../dsp-proto" }
-soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
-board = { path = "../../../../open-helixlt-sim/crates/board" }
-adsp2146x = { path = "../../../../open-helixlt-sim/crates/adsp2146x" }
-sharc = { path = "../../../../open-helixlt-sim/crates/sharc" }
-sim-core = { path = "../../../../open-helixlt-sim/crates/sim-core" }
+soundpack = { path = "../../../../open-sharc-sounds/crates/soundpack" }
+board = { path = "../../../../open-helix-sim/crates/board" }
+adsp2146x = { path = "../../../../open-helix-sim/crates/adsp2146x" }
+sharc = { path = "../../../../open-helix-sim/crates/sharc" }
+sim-core = { path = "../../../../open-helix-sim/crates/sim-core" }
 helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp" }
 
 [lints]

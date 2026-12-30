@@ -1,6 +1,6 @@
 /* ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE */
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Images of sound modules for the fuzzer (docs/sound-modules.md section 5 of open-helixlt-sounds). The
+ * Images of sound modules for the fuzzer (docs/sound-modules.md section 5 of open-sharc-sounds). The
  * layout is worked out here from the contract, not taken from engine/module.c. */
 #include "engine.h"
 #include "fuzz.h"

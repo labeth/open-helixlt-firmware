@@ -4,7 +4,7 @@
 """What an item of the library adds to the module that plays it: a neural model by its shape, an
 impulse response of any length. Measured on the engine image on the two simulated DSPs, with the
 engine's own model code, FIR kernel and accelerator, and compared with the figures under [items] in
-open-helixlt-sounds crates/soundpack/abi/limits.toml, which the host and the studio add up.
+open-sharc-sounds crates/soundpack/abi/limits.toml, which the host and the studio add up.
 
 - An item adds what the longest block takes more than with nothing chosen, in the same 20 ms of a
   graph that plays it, while the other controls move from end to end. Length stays at its

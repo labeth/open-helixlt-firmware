@@ -1,5 +1,5 @@
 // ENGMODEL-OWNER-UNIT: FU-FW-HOST-M4
-//! Firmware storage (`docs/preset-format.md` §3–4, `open-helixlt-sounds/docs/usb-drive.md`).
+//! Firmware storage (`docs/preset-format.md` §3–4, `open-sharc-sounds/docs/usb-drive.md`).
 //!
 //! Everything here works on a [`BlockDev`]: a window of sectors whose bounds the device side
 //! enforces (on the unit `helixlt_bsp::emmc_map::SectorWindow` through `BoardEmmc`), so this

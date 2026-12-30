@@ -1,12 +1,12 @@
 /* ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE */
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * The neural amp, a service of the engine to modules (block.h mod_nam_*): NAM WaveNets with weights
- * loaded at run time, on open-helixlt-sounds' shared WaveNet kernels and relocatable instance
+ * loaded at run time, on open-sharc-sounds' shared WaveNet kernels and relocatable instance
  * images (sound_dsp::wload): "nano" (~12 % of a DSP), "feather" (~39 %, 21K words of state) and
  * "4x7-2x3" (4 channels, dilations 1..64, then 2 channels, dilations 128, 256, 512; ~8 %). The
  * model item says which (its ARCH chunk).
  *
- * The item is an .ohm file as the host has it (open-helixlt-sounds docs/formats.md section 4:
+ * The item is an .ohm file as the host has it (open-sharc-sounds docs/formats.md section 4:
  * architecture header, ARCH descriptor, f32 tensors in NAM order); a model of another
  * architecture, or with quantised tensors, is refused. One instance per DSP: image bank 2 (weights,
  * read over the PM bus) is static in internal block 2, bank 1 (history, context) and bank 3 come

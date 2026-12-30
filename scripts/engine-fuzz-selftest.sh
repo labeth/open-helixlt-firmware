@@ -9,7 +9,7 @@
 set -euo pipefail
 RUNS=${1:-12000}
 DSP=$(cd "$(dirname "$0")/../dsp" && pwd)
-export SOUND_MODULE_ABI=${SOUND_MODULE_ABI:-$DSP/../../open-helixlt-sounds/crates/soundpack/abi}
+export SOUND_MODULE_ABI=${SOUND_MODULE_ABI:-$DSP/../../open-sharc-sounds/crates/soundpack/abi}
 DIR=$(mktemp -d)
 trap 'rm -rf "$DIR"' EXIT
 mkdir "$DIR/harness"

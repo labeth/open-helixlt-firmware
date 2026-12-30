@@ -3,7 +3,7 @@
 # ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE
 """The most stack that the engine takes around a call into a sound (run by build.sh).
 
-The sounds have `stack_words` (limits.toml of open-helixlt-sounds) of the stack, the engine what is left, less
+The sounds have `stack_words` (limits.toml of open-sharc-sounds) of the stack, the engine what is left, less
 a reserve of 256 words. This reads frames, pushes and calls from the assembly of the image, and adds the
 deepest path from main to a call into a sound and the deepest interrupt on top of it (interrupts do not
 nest). It fails if they take more than LIMIT words, or if it cannot follow a call.

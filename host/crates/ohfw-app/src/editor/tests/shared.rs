@@ -1,6 +1,6 @@
 // ENGMODEL-OWNER-UNIT: FU-FW-HOST-M4
 //! The requests and answers that the studio's practice unit is tested with too: `protocol/editor.json`
-//! in open-helixlt-sounds, so that the two cannot drift apart.
+//! in open-sharc-sounds, so that the two cannot drift apart.
 use super::*;
 use alloc::string::ToString;
 use alloc::{format, vec};
@@ -11,15 +11,24 @@ macro_rules! sounds {
     ($path:literal) => {
         concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../../../open-helixlt-sounds/",
+            "/../../../../open-sharc-sounds/",
             $path
         )
     };
 }
 const STEPS: &str = include_str!(sounds!("protocol/editor.json"));
-const WIDE: &[u8] = include_bytes!(sounds!("studio/test/files/wide.ohx"));
-const BOOST: &[u8] = include_bytes!(sounds!("studio/test/files/clean_boost.ohx"));
-const HEAVY: &[u8] = include_bytes!(sounds!("studio/test/files/heavy.ohx"));
+macro_rules! studio {
+    ($path:literal) => {
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../open-sound-studio/",
+            $path
+        )
+    };
+}
+const WIDE: &[u8] = include_bytes!(studio!("test/files/wide.ohx"));
+const BOOST: &[u8] = include_bytes!(studio!("test/files/clean_boost.ohx"));
+const HEAVY: &[u8] = include_bytes!(studio!("test/files/heavy.ohx"));
 
 // TRLC-LINKS: REQ-FW-012
 fn file(j: &Json) -> &'static [u8] {

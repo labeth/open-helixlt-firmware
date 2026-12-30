@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# sir-bounds description of the sounds kernels' C (open-helixlt-sounds crates/sound-dsp/c),
+# sir-bounds description of the sounds kernels' C (open-sharc-sounds crates/sound-dsp/c),
 # with the toolchain's FIR accelerator driver they call (libsharc-rt accel.c). Each kernel is
 # checked against its header's contract: la_state = 81 words (lightamp.h), tables of LA_TABLE =
 # 2002 words, n samples in and out.
-root ../../../../open-helixlt-sounds
+root ../../../../open-sharc-sounds
 
 flags -Icrates/sound-dsp/c -I../open-sharc-toolchain/crates/libsharc-rt/src -I../open-helixlt-sdk/crates/adsp2146x-defs/include
 source crates/sound-dsp/c/*.c

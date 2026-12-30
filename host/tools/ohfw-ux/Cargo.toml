@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 ohfw-app = { path = "../../crates/ohfw-app" }
 ohfw-gfx = { path = "../../crates/ohfw-gfx" }
-webui = { path = "../../../../open-helixlt-sim/crates/webui" }
+webui = { path = "../../../../open-helix-sim/crates/webui" }
 
 # Its own workspace (see the host workspace's exclude); the host workspace's lint table applies by
 # hand: `cargo clippy --all-targets -- -D warnings` here.

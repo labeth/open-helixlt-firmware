@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Board wiring as the engine assumes it. The specs leave the DSP-side audio routing open
  * (spec 05 §1); every assumption is one macro here and is listed in docs/dsp-io.md. The clock
- * pins follow the simulator's inferred board (open-helixlt-sim board::wiring::DspClocks).
+ * pins follow the simulator's inferred board (open-helix-sim board::wiring::DspClocks).
  */
 #ifndef BOARD_DSP_H
 #define BOARD_DSP_H
@@ -76,7 +76,7 @@
 /* ---- host link (spec 03 §2, §4): SPI slave on the boot SPI port; ready = FLAG3 low.
  * Spec 03 §2 leaves the pin open (FLAG2 or FLAG3). The maker's firmware, seen in the
  * simulator and not measured on a unit, drives both high at its start and drops FLAG3 alone
- * when it is ready (open-helixlt-sim docs/open-questions.md, board 2). Nobody knows what FLAG2
+ * when it is ready (open-helix-sim docs/open-questions.md, board 2). Nobody knows what FLAG2
  * does on the board, so it stays high
  * (docs/dsp-io.md). ---- */
 #define LINK_SPICTL   SPICTL

@@ -1,4 +1,4 @@
-//! The neural amp service (WaveNets, run-time weights) in a module: against open-helixlt-sounds' reference model
+//! The neural amp service (WaveNets, run-time weights) in a module: against open-sharc-sounds' reference model
 //! (sound_ref::nam::WaveNet::process with the DSP's arithmetic), pass-through without a model,
 //! refusal of a wrong-sized resource, and its load.
 
@@ -9,7 +9,7 @@ use sound_ref::nam::{Arch, Model, Preset, WaveNet};
 use soundpack::limits;
 use std::collections::{HashMap, HashSet};
 
-/// The model as the host sends it: an .ohm item (open-helixlt-sounds docs/formats.md §4),
+/// The model as the host sends it: an .ohm item (open-sharc-sounds docs/formats.md §4),
 /// made by soundconv from the .nam JSON.
 fn ohm(net: &WaveNet) -> Vec<u32> {
     let m = Model {
@@ -57,11 +57,11 @@ fn amp_with(messages: &[Vec<u32>], hasty: f32) -> Sim {
     e
 }
 
-/// A trained model of open-helixlt-sounds (crates/sound-bench/models), as the factory content
+/// A trained model of open-sharc-sounds (crates/sound-bench/models), as the factory content
 /// ships it.
 fn file_model(file: &str) -> WaveNet {
     let p = dsp_tests::run::dsp_dir()
-        .join("../../open-helixlt-sounds/crates/sound-bench/models")
+        .join("../../open-sharc-sounds/crates/sound-bench/models")
         .join(file);
     match Model::from_json(&std::fs::read_to_string(&p).expect("model file"))
         .expect("model")
@@ -91,7 +91,7 @@ fn model() -> WaveNet {
 
 /// The model on the SHARC against the reference from its state after silence (NAM's own zero
 /// padding of one receptive field; a cold start is off by up to 10x the RMS,
-/// open-helixlt-sounds tests/nam_ref.rs). It is ready when the graph goes live, so it is heard from
+/// open-sharc-sounds tests/nam_ref.rs). It is ready when the graph goes live, so it is heard from
 /// the first block on, which fades in.
 fn check_model(arch: &str, seed: u32) {
     let net = model_of(arch);

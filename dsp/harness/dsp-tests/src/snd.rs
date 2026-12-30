@@ -50,7 +50,7 @@ pub fn library() -> Vec<PathBuf> {
         let all = std::fs::read_dir(dir).expect("a folder of the library");
         all.map(|f| f.expect("a file").path()).collect()
     };
-    let kinds = files(&dsp_dir().join("../../open-helixlt-sounds/library"));
+    let kinds = files(&dsp_dir().join("../../open-sharc-sounds/library"));
     let kinds = kinds
         .iter()
         .filter(|d| d.is_dir() && !OTHERS.iter().any(|o| d.ends_with(o)));

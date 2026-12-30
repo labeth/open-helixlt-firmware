@@ -1,6 +1,6 @@
 /* ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE */
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Items of the neural amplifier for the fuzzer (docs/formats.md section 4 of open-helixlt-sounds): the
+ * Items of the neural amplifier for the fuzzer (docs/formats.md section 4 of open-sharc-sounds): the
  * smallest architecture, with its weights in up to eight tensors. */
 #include "engine.h"
 #include "fuzz.h"

@@ -16,7 +16,7 @@
  * the stopped run, which acc_ready does not know.
  * acc_ready tells a sound in every block whether the outputs that it is about to read are whole.
  * The accelerator's timing and arithmetic are the simulator's model of the HWR description
- * (open-helixlt-sim adsp2146x acc.rs) and are to be checked on the unit; what it carries at once:
+ * (open-helix-sim adsp2146x acc.rs) and are to be checked on the unit; what it carries at once:
  * docs/dsp-budget.md "Neural models and impulse responses".
  *
  * The build host has no accelerator: acc_available() is 0 there and the blocks keep their core

@@ -9,8 +9,8 @@ version.workspace = true
 ohfw-proto = { path = "../ohfw-proto" }
 ohfw-screen = { path = "../ohfw-screen" }
 ohfw-store = { path = "../ohfw-store" }
-# Content verification (open-helixlt-sounds, GPL-3.0-or-later, no_std + alloc).
-soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack", default-features = false }
+# Content verification (open-sharc-sounds, GPL-3.0-or-later, no_std + alloc).
+soundpack = { path = "../../../../open-sharc-sounds/crates/soundpack", default-features = false }
 # Signatures of sound modules (MIT, no_std, no dependencies): docs/third-party.md.
 ed25519-compact = { version = "2.6.1", default-features = false, features = ["opt_size"] }
 

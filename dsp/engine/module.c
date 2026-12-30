@@ -1,7 +1,7 @@
 /* ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE */
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * The loader of sound modules (module.h). An image is untrusted: every rule of
- * docs/sound-modules.md section 5 is checked before any of it is used. open-helixlt-sounds
+ * docs/sound-modules.md section 5 is checked before any of it is used. open-sharc-sounds
  * crates/soundpack/src/dspx.rs applies the same rules on the host.
  */
 #include "module.h"

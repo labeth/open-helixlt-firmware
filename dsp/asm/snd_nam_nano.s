@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Generated from open-helixlt-sounds sound_dsp::wavenet::generate_shared(nano, 32) + wload::load_asm + wload::reloc_asm
+// Generated from open-sharc-sounds sound_dsp::wavenet::generate_shared(nano, 32) + wload::load_asm + wload::reloc_asm
 // (GPL-3.0-or-later; docs/third-party.md): NAM WaveNet nano kernel _wn_run(ctx, x, y) (nam/nam.c). Do not edit; regenerate.
 // Function entry/exit for hand-written kernels following the sharc-cc ABI
 // (open-sharc-toolchain docs/abi.md): every callee-saved register is pushed on entry, so a

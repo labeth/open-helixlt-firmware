@@ -7,8 +7,8 @@ version.workspace = true
 
 [dependencies]
 ohfw-gfx = { path = "../ohfw-gfx" }
-# JSON and the limits of the module format (open-helixlt-sounds, no_std + alloc).
-soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack", default-features = false }
+# JSON and the limits of the module format (open-sharc-sounds, no_std + alloc).
+soundpack = { path = "../../../../open-sharc-sounds/crates/soundpack", default-features = false }
 
 [lints]
 workspace = true

@@ -25,7 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SIM = ROOT / "host/tests/sim"
-SOUNDS = ROOT.parent / "open-helixlt-sounds"
+SOUNDS = ROOT.parent / "open-sharc-sounds"
+STUDIO = ROOT.parent / "open-sound-studio"
 MODELS = {"nano": ("light-amp-nano", "NanoA"), "nano2": ("bass-amp-nano", "NanoB"), "feather": ("bass-amp-feather", "FeatherA")}
 ROOMS = ("CabA", "CabB", "RoomA", "RoomB")
 LIBRARY = ("amp/capture.c", "cab/ircab.c", "reverb/irverb.c", "drive/middle.dsp", "drive/tight.dsp", "dynamics/gate.dsp",
@@ -145,7 +146,7 @@ def build_sounds(out: Path) -> None:
         call(soundc, "build", source, "-o", folder / f"{source.stem}.ohx", "--experimental")
     for name in STRANGERS:
         # (named as its module, by which a scenario calls it)
-        shutil.copy(SOUNDS / "studio/test/files" / name, out / "upload" / name.replace("_", "-"))
+        shutil.copy(STUDIO / "test/files" / name, out / "upload" / name.replace("_", "-"))
 
 
 # TRLC-LINKS: REQ-FW-024

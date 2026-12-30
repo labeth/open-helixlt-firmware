@@ -16,7 +16,7 @@ helixlt-bsp = { path = "../../../../open-helixlt-sdk/crates/helixlt-bsp", defaul
 ohfw-screen = { path = "../../crates/ohfw-screen" }
 ohfw-update = { path = "../../crates/ohfw-update" }
 ohfw-store = { path = "../../crates/ohfw-store" }
-soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
+soundpack = { path = "../../../../open-sharc-sounds/crates/soundpack" }
 repo-policy = { path = "../../../policy" }
 object = { version = "0.39", default-features = false, features = ["read_core", "elf", "std"] }
 

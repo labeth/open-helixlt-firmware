@@ -14,7 +14,7 @@ done
 SDK=${HELIXLT_SDK:-$D/../../open-helixlt-sdk}
 RT=${SHARC_TOOLCHAIN_SRC:-$D/../../open-sharc-toolchain}/crates/libsharc-rt/src
 # block.h and the import table of sound modules
-ABI=${SOUND_MODULE_ABI:-$D/../../open-helixlt-sounds/crates/soundpack/abi}
+ABI=${SOUND_MODULE_ABI:-$D/../../open-sharc-sounds/crates/soundpack/abi}
 OUT=${OUT_DIR:-$D/target}
 GEN=$OUT/gen
 INC="-I $ABI -I $D/include -I $D/lib -I $D/engine -I $D/blocks -I $D/nam -I $SDK/crates/adsp2146x-defs/include"

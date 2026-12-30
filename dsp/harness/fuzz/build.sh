@@ -8,7 +8,7 @@ set -euo pipefail
 OUT=$(realpath -m "$1")
 MEMORY=$2
 cd "$(dirname "$0")/../.."
-ABI=${SOUND_MODULE_ABI:-../../open-helixlt-sounds/crates/soundpack/abi}
+ABI=${SOUND_MODULE_ABI:-../../open-sharc-sounds/crates/soundpack/abi}
 FLAGS=(-std=c11 -O1 -g -DDSP_HOST=1 -fno-strict-aliasing -ffp-contract=off
     "-fsanitize=address,undefined" -fno-sanitize-recover=all -fno-omit-frame-pointer
     -fsanitize-coverage=trace-pc -I"$ABI" -Iinclude -Ilib -Iengine -Iblocks -Inam -Iharness/fuzz)

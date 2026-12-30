@@ -106,6 +106,7 @@ pub fn module(s: &Sample) -> Module {
         unfinished: false,
         size: Size::Normal,
         ir_samples: 0,
+        block_size: 32,
         image: image(s.io, &params),
         second: None,
         params,

@@ -89,7 +89,7 @@ pub struct Msc {
     pub prevent_removal: bool,
 }
 
-/// Sectors of the drive's volume (open-helixlt-sounds `docs/usb-drive.md` §2).
+/// Sectors of the drive's volume (open-sharc-sounds `docs/usb-drive.md` §2).
 pub const DRIVE_SECTORS: u32 = 0x7_F800;
 
 impl Msc {

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Packed by dsp/tools/nam_pack.py from open-helixlt-sounds sound-dsp::wload output
+/* Packed by dsp/tools/nam_pack.py from open-sharc-sounds sound-dsp::wload output
  * (sound-bench wload; GPL-3.0-or-later, docs/third-party.md). Do not edit; regenerate. */
 #include <stdint.h>
 #define NAM_FEATHER_RELOCS 145

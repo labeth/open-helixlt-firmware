@@ -4,7 +4,7 @@
 use std::path::Path;
 
 /// The header shared with sound modules, from the dsp directory.
-const ABI: &str = "../../open-helixlt-sounds/crates/soundpack/abi";
+const ABI: &str = "../../open-sharc-sounds/crates/soundpack/abi";
 
 // TRLC-LINKS: REQ-FW-001, REQ-FW-002, REQ-FW-003
 fn main() {
@@ -26,7 +26,7 @@ fn main() {
 // TRLC-LINKS: REQ-FW-001, REQ-FW-002, REQ-FW-003
 fn warn_on_sim_pin(dsp: &Path) {
     let pin = std::fs::read_to_string(dsp.join("SIM_PIN")).unwrap_or_default();
-    let sim = dsp.join("../../open-helixlt-sim");
+    let sim = dsp.join("../../open-helix-sim");
     println!("cargo:rerun-if-changed={}", dsp.join("SIM_PIN").display());
     let Ok(o) = std::process::Command::new("git")
         .arg("-C")
@@ -39,7 +39,7 @@ fn warn_on_sim_pin(dsp: &Path) {
     let head = String::from_utf8_lossy(&o.stdout).trim().to_string();
     if !head.is_empty() && head != pin.trim() {
         println!(
-            "cargo:warning=open-helixlt-sim checkout is at {head}, dsp/SIM_PIN says {}",
+            "cargo:warning=open-helix-sim checkout is at {head}, dsp/SIM_PIN says {}",
             pin.trim()
         );
     }

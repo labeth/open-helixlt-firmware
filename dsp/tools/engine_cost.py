@@ -3,7 +3,7 @@
 # ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE
 """The room the engine leaves for sound modules, measured on the engine image on the two
 simulated DSPs and compared with the limits that the module compiler, the host and the studio use
-(open-helixlt-sounds crates/soundpack/abi/limits.toml).
+(open-sharc-sounds crates/soundpack/abi/limits.toml).
 
 What the engine takes is its longest block (LOAD word 1). Between blocks it works in steps, and a block that
 falls due waits for the end of one, or of a turn of the sounds' idle work: the longest step of all scenes

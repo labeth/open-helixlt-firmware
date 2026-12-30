@@ -8,7 +8,7 @@ root ../../..
 steps 15000000
 
 # ---- sources (build.sh: INC; -O2 for board/hot_files.txt) ----
-flags -I../open-helixlt-sounds/crates/soundpack/abi -Idsp/include -Idsp/lib -Idsp/engine -Idsp/blocks -Idsp/nam -I../open-helixlt-sdk/crates/adsp2146x-defs/include
+flags -I../open-sharc-sounds/crates/soundpack/abi -Idsp/include -Idsp/lib -Idsp/engine -Idsp/blocks -Idsp/nam -I../open-helixlt-sdk/crates/adsp2146x-defs/include
 source dsp/lib/*.c
 source dsp/engine/*.c
 source dsp/blocks/*.c
@@ -31,7 +31,7 @@ entry main
 # at most MSG_MAX = 512 words, three of them its head: engine/link_rx.c drops a longer one)
 blockclass n_in=1 n_out=2 n_params=3 state=5 init=6 param=7 process=8 event=9 reset=10 idle=11 words=12 buf=32 n=32 event_max=509 event_kinds=1:2,2:1,3:1,4:2,5:0,6:0,7:n,8:n,9:n
 
-# What modules call (open-helixlt-sounds crates/soundpack/abi/imports.txt), with the arguments that
+# What modules call (open-sharc-sounds crates/soundpack/abi/imports.txt), with the arguments that
 # block.h asks for; soundc checks the module's side of it (A-IMPORT).
 entry-any mem_alloc
 entry-any mem_alloc_raw

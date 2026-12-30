@@ -43,7 +43,7 @@ fn sharc_cc() -> PathBuf {
 /// The chip's register definitions (engine/acc.c) and the header shared with sound modules, as
 /// build.sh, from the dsp directory.
 const SDK_DEFS: &str = "../../open-helixlt-sdk/crates/adsp2146x-defs/include";
-const ABI: &str = "../../open-helixlt-sounds/crates/soundpack/abi";
+const ABI: &str = "../../open-sharc-sounds/crates/soundpack/abi";
 /// The compiler's run-time library.
 const RT: &str = "../../open-sharc-toolchain/crates/libsharc-rt/src";
 

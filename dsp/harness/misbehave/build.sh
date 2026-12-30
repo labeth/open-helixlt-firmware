@@ -53,7 +53,7 @@ SIBLINGS=$D/../..
 export HELIXLT_SDK="${HELIXLT_SDK:-$SIBLINGS/open-helixlt-sdk}"
 export SHARC_TOOLCHAIN_SRC="${SHARC_TOOLCHAIN_SRC:-$SIBLINGS/open-sharc-toolchain}"
 export SHARC_TOOLCHAIN_BIN="${SHARC_TOOLCHAIN_BIN:-$SIBLINGS/open-sharc-toolchain/target/release}"
-export SOUND_MODULE_ABI="${SOUND_MODULE_ABI:-$SIBLINGS/open-helixlt-sounds/crates/soundpack/abi}"
+export SOUND_MODULE_ABI="${SOUND_MODULE_ABI:-$SIBLINGS/open-sharc-sounds/crates/soundpack/abi}"
 export SHARC_CFLAGS="${SHARC_CFLAGS--fegraph -fproven-peep} -DMISBEHAVIOUR=$n"
 if ! OUT_DIR=$OUT sh "$SRC/build.sh" > "$OUT/build.log" 2>&1; then
     cat "$OUT/build.log" >&2

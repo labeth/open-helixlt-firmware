@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ENGMODEL-OWNER-UNIT: FU-FW-DSP-ENGINE
-"""Packs a relocatable NAM/LSTM/GRU instance image from open-helixlt-sounds
+"""Packs a relocatable NAM/LSTM/GRU instance image from open-sharc-sounds
 (`sound-bench wload ARCH c --block 32`) for the engine: the per-bank initial words become
 {bank, offset, value} triples of the nonzero words (the banks are mostly zero), the rest
 (relocations, symbols, weight map, constants) is kept as generated.
@@ -27,7 +27,7 @@ def num(w):
 
 lines = [
     '/* SPDX-License-Identifier: GPL-3.0-or-later */',
-    '/* Packed by dsp/tools/nam_pack.py from open-helixlt-sounds sound-dsp::wload output',
+    '/* Packed by dsp/tools/nam_pack.py from open-sharc-sounds sound-dsp::wload output',
     ' * (sound-bench wload; GPL-3.0-or-later, docs/third-party.md). Do not edit; regenerate. */',
     '#include <stdint.h>',
 ]

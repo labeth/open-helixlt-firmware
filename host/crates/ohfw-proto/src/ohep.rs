@@ -1,5 +1,5 @@
 // ENGMODEL-OWNER-UNIT: FU-FW-HOST-M4
-//! Editor protocol OHEP v1, frame layer and payload encoding (open-helixlt-sounds
+//! Editor protocol OHEP v1, frame layer and payload encoding (open-sharc-sounds
 //! `docs/editor-protocol.md` §1; device side). The messages are those of
 //! `docs/editor-protocol-impl.md`, handled by `ohfw_app::editor`.
 use crate::crc::crc32;

@@ -12,7 +12,7 @@ pub fn simulator(ctx: &Ctx) -> Result<PathBuf, String> {
     if let Some(p) = std::env::var_os("HELIXLT_SIM") {
         return Ok(PathBuf::from(p));
     }
-    let repo = ctx.root.join("../../open-helixlt-sim");
+    let repo = ctx.root.join("../../open-helix-sim");
     if !repo.join("Cargo.toml").exists() {
         return Err("simulator not found: set HELIXLT_SIM".into());
     }

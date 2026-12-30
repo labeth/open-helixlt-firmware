@@ -1,6 +1,6 @@
 // ENGMODEL-OWNER-UNIT: FU-FW-UI
 //! A module's user interface: the `UIJS` tree and the `PARM` table of a sound module file
-//! (open-helixlt-sounds `docs/sound-modules.md` §2 and §4), value scales and value text.
+//! (open-sharc-sounds `docs/sound-modules.md` §2 and §4), value scales and value text.
 use crate::theme;
 use alloc::format;
 use alloc::string::String;

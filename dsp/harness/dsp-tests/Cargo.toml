@@ -6,13 +6,13 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
-sound-bench = { path = "../../../../open-helixlt-sounds/crates/sound-bench" }
-sound-ref = { path = "../../../../open-helixlt-sounds/crates/sound-ref" }
-soundconv = { path = "../../../../open-helixlt-sounds/crates/soundconv" }
-soundc = { path = "../../../../open-helixlt-sounds/crates/soundc" }
-soundpack = { path = "../../../../open-helixlt-sounds/crates/soundpack" }
+sound-bench = { path = "../../../../open-sharc-sounds/crates/sound-bench" }
+sound-ref = { path = "../../../../open-sharc-sounds/crates/sound-ref" }
+soundconv = { path = "../../../../open-sharc-sounds/crates/soundconv" }
+soundc = { path = "../../../../open-sharc-sounds/crates/soundc" }
+soundpack = { path = "../../../../open-sharc-sounds/crates/soundpack" }
 dsp-proto = { path = "../dsp-proto" }
-sharc = { path = "../../../../open-helixlt-sim/crates/sharc" }
+sharc = { path = "../../../../open-helix-sim/crates/sharc" }
 sharc-as = { path = "../../../../open-sharc-toolchain/crates/sharc-as" }
 sharc-ld = { path = "../../../../open-sharc-toolchain/crates/sharc-ld" }
 
