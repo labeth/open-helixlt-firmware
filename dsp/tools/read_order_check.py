@@ -19,7 +19,7 @@ from pathlib import Path
 COUNT = re.compile(r"= DM\(_spi_dma_rx_done\)")
 SET = re.compile(r"\b(I\d+) = ([^;,]+)")
 ADDRESS = "0x1080"  # IISPI
-LOAD = re.compile(r"= DM\((?:0, (I\d+)|(I\d+), 0)\)")
+LOAD = re.compile(r"= DM\((?:0, (I\d+)|(I\d+), 0|(0x[0-9a-f]+))\)")  # through a register, or the address itself
 CALL = re.compile(r"\b(?:CJUMP|CALL|JUMP) (_produced|_find_frame)\b")
 CALLERS = ("_spi_dma_produced", "_spi_dma_snap", "_spi_dma_rx_pending", "_spi_dma_poll", "_find_frame")
 ORDER = ["count", "address", "count"]
@@ -37,7 +37,7 @@ def reads(lines):
     """What a function reads of the two, in order. Both in one instruction are one entry, which fits no order."""
     holds, found = set(), []
     for line in lines:
-        loads = any((a or b) in holds for a, b in LOAD.findall(line))
+        loads = any("".join(place) in {*holds, ADDRESS} for place in LOAD.findall(line))
         found.append(" with ".join(["count"] * bool(COUNT.search(line)) + ["address"] * loads))
         for register, value in SET.findall(line):
             (holds.add if value.strip() == ADDRESS else holds.discard)(register)
