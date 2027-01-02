@@ -12,7 +12,7 @@
 #! expect file up 4f4801012200
 #! expect file joined 4f4801041080
 #! expect file allowed 4f4801011400
-#! expect console "library 20 items"
+#! expect console "library 25 items"
 #! expect console "preset 'middle' plays after"
 #! expect console "preset 'late' plays after"
 #! expect wav-gap out.wav 6 2.2 5.9 20
