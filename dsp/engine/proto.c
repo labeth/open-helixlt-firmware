@@ -6,6 +6,7 @@
 #include "dmath.h"
 #include "engine.h"
 #include "hw_line.h"
+#include "link_rx.h"
 #include "module.h"
 #include "proto.h"
 
@@ -447,7 +448,7 @@ int proto_rx(const uint32_t *m, uint32_t n)
 {
     request r;
     uint32_t op, status;
-    if (n < 3u)
+    if (!m || n < 3u || n > MSG_MAX)
         return 1;
     op = m[0] >> 24;
     if ((m[0] & 0xFFFFFFu) != n - 2u) {

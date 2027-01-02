@@ -96,15 +96,15 @@ static int32_t correction(uint32_t span)
     return g_clock.slew < -lim ? -lim : g_clock.slew;
 }
 
-/* Lists step s, whose start lies d units into this block of `span` units: at sample ceil(d /
- * (span / DSP_BLOCK)), and span = DSP_BLOCK x mbpm unless a correction runs. */
+/* Lists step s, the n-th of this block, whose start lies d units into the block's `span` units: at
+ * sample ceil(d / (span / DSP_BLOCK)), and span = DSP_BLOCK x mbpm unless a correction runs. */
 /* TRLC-LINKS: REQ-FW-003 */
-static void trigger(uint32_t s, uint32_t d, uint32_t span)
+static void trigger(uint32_t n, uint32_t s, uint32_t d, uint32_t span)
 {
     uint32_t off = g_clock.adj == 0 ? (d + g_clock.mbpm - 1u) / g_clock.mbpm
                                  : (d * (uint32_t)DSP_BLOCK + span - 1u) / span;
-    g_clock.trig_off[g_clock.trig_n] = off < DSP_BLOCK ? off : DSP_BLOCK - 1u;
-    g_clock.trig_step[g_clock.trig_n++] = s;
+    g_clock.trig_off[n] = off < DSP_BLOCK ? off : DSP_BLOCK - 1u;
+    g_clock.trig_step[n] = s;
 }
 
 /* Lists the step boundaries in this block, exactly: the block covers [rem, rem + span) units
@@ -114,7 +114,7 @@ static void trigger(uint32_t s, uint32_t d, uint32_t span)
 /* TRLC-LINKS: REQ-FW-003, REQ-FW-073 */
 static void list_steps(void)
 {
-    uint32_t k, b, span;
+    uint32_t k, b, span, n = 0;
     g_clock.trig_n = 0;
     g_clock.adj = 0;
     if (!g_clock.playing || g_clock.mbpm == 0u)
@@ -126,8 +126,9 @@ static void list_steps(void)
     for (k = 0; k < 2u; k++) { /* the present step (a swung one starts late) and the next */
         b = k == 0u ? g_clock.sw_step : TP_UNITS_PER_STEP + swing_of(g_clock.step + 1u);
         if (b >= g_clock.rem && b - g_clock.rem < span)
-            trigger(g_clock.step + k, b - g_clock.rem, span);
+            trigger(n++, g_clock.step + k, b - g_clock.rem, span);
     }
+    g_clock.trig_n = n;
 }
 
 /* TRLC-LINKS: REQ-FW-003, REQ-FW-055 */

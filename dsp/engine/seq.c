@@ -117,10 +117,11 @@ static uint32_t position(uint32_t s)
 /* TRLC-LINKS: REQ-FW-213 */
 static void play_step(uint32_t s, int sound)
 {
-    uint32_t pos = position(s), lane, at, vel, m[3], ev[2];
-    const pattern *p = &sq.pat[sq.cur];
-    for (lane = 0; sound && lane < p->lanes; lane++) {
-        at = pos * p->lanes + lane;
+    uint32_t pos = dm_umin(position(s), STEPS - 1u), lane, at, vel, m[3], ev[2];
+    const pattern *p = &sq.pat[dm_umin(sq.cur, PATTERNS - 1u)];
+    const uint32_t lanes = dm_umin(p->lanes, LANES);
+    for (lane = 0; sound && lane < lanes; lane++) {
+        at = pos * lanes + lane;
         vel = (p->vel[at / 4u] >> (8u * (at % 4u))) & 127u;
         if (vel == 0u)
             continue;

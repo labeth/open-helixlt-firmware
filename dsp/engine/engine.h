@@ -217,6 +217,9 @@ static inline float *node_out(const node *nd, uint32_t i)
 static inline uint32_t node_ins(const node *nd) { return dm_umin(nd->cls->n_in, BLK_MAX_IO); }
 /* TRLC-LINKS: REQ-FW-004, REQ-FW-055 */
 static inline uint32_t node_outs(const node *nd) { return dm_umin(nd->cls->n_out, BLK_MAX_IO); }
+/* Its parameters, for the same reason at most as many as a node has room for. */
+/* TRLC-LINKS: REQ-FW-120, REQ-FW-055 */
+static inline uint32_t node_params(const node *nd) { return dm_umin(nd->cls->n_params, BLK_MAX_PARAMS); }
 /* The nodes in the list, at most ENGINE_MAX_NODES: a module may have written over g_eng.n_nodes, which
  * nothing else reads to go through the list. */
 uint32_t graph_count(void);
