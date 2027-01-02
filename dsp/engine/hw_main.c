@@ -1217,6 +1217,18 @@ static int idle_turn(uint32_t t_isr, uint32_t late)
     return state == 2u;
 }
 
+/* More than the longest step of the host's work between two turns, a frame and its answers (7 000 measured). */
+#define HOST_STEP 10000u
+
+/* Whether a turn still fits that would not after a step of the host's work: it goes first, and the frame waits in
+ * its buffer for that one call. */
+/* TRLC-LINKS: REQ-FW-227 */
+static int turn_first(uint32_t t_isr)
+{
+    uint32_t left = BLOCK_CYCLES - BLK_IDLE_CYCLES - (hw_cycles() - t_isr);
+    return left <= HOST_STEP && !block_due();
+}
+
 /* ---------------------------------------------------------------- main */
 
 /* The mark of a program of this project, "open-helixlt:", four characters to a word, the first in
@@ -1271,6 +1283,8 @@ int main(void)
         looked = b;
         if (reached)
             reached = 0; /* the block is due: no step of the host's work on top */
+        else if (turn_first(t_isr) && idle_turn(t_isr, 0u))
+            continue;
         else
             host_service();
         if (!block_due()) {

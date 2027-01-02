@@ -147,7 +147,7 @@ jobs:
           UBSAN_OPTIONS: print_stacktrace=1
         run: cargo test --release -p dsp-tests
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
-        if: matrix.part == 'sounds'
+        if: matrix.part != 'tests' && matrix.part != 'sanitized'
         id: faust
         with:
           path: |
@@ -155,7 +155,7 @@ jobs:
             open-sharc-toolchain/target/faust-sir/share
           key: faust-host-ubuntu-24.04-${{ hashFiles('open-sharc-toolchain/tools/faust-sir/**') }}
       - name: the Faust compiler, which soundc runs for the library's sounds
-        if: matrix.part == 'sounds' && steps.faust.outputs.cache-hit != 'true'
+        if: matrix.part != 'tests' && matrix.part != 'sanitized' && steps.faust.outputs.cache-hit != 'true'
         run: open-sharc-toolchain/tools/faust-sir/build.sh
       - name: the checks of this part
         if: matrix.part != 'tests' && matrix.part != 'sanitized'
