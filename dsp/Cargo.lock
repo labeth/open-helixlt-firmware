@@ -12,6 +12,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 name = "adsp2146x"
 version = "0.1.0"
 dependencies = [
+ "sharc-chip",
  "sim-core",
 ]
 
@@ -121,7 +122,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cfront"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sir",
 ]
@@ -584,7 +585,7 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libsharc-rt"
-version = "0.3.2"
+version = "0.4.0"
 
 [[package]]
 name = "log"
@@ -824,6 +825,7 @@ dependencies = [
  "cranelift-jit",
  "cranelift-module",
  "cranelift-native",
+ "sharc-chip",
  "sharc-isa",
  "sharc-obj",
  "sim-core",
@@ -831,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "sharc-as"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sharc-isa",
  "sharc-obj",
@@ -839,7 +841,7 @@ dependencies = [
 
 [[package]]
 name = "sharc-cc"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "cfront",
  "libsharc-rt",
@@ -853,12 +855,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sharc-chip"
+version = "0.1.0"
+
+[[package]]
 name = "sharc-isa"
-version = "0.3.2"
+version = "0.4.0"
 
 [[package]]
 name = "sharc-ksyn"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sharc-as",
  "sharc-isa",
@@ -870,18 +876,19 @@ dependencies = [
 
 [[package]]
 name = "sharc-ld"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
+ "sharc-isa",
  "sharc-obj",
 ]
 
 [[package]]
 name = "sharc-obj"
-version = "0.3.2"
+version = "0.4.0"
 
 [[package]]
 name = "sharc-wcet"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sharc-isa",
  "sharc-obj",
@@ -905,14 +912,14 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "sir"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sharc-isa",
 ]
 
 [[package]]
 name = "sir-bounds"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "sharc-cc",
  "sir",
@@ -920,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "sir-smt"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "cadical",
  "sir",
