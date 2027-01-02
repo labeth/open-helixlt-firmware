@@ -384,24 +384,23 @@ def wire(out):
 
 
 # TRLC-LINKS: REQ-FW-227
-def busy(out, steps, idle, name="busy"):
-    """Builds the busy sound; its cycles."""
-    source = out / f"{name}.c"
+def busy(source, steps, idle):
+    """Builds the busy sound in this file; its cycles."""
     source.write_text(BUSY.replace("STEPS", f"{steps}u").replace("IDLE", f"{idle}u"))
-    (out / f"{name}.ui.json").write_text(BUSY_UI)
-    text = module_check.must(module_check.SOUNDC, "check", module_check.build(source, out))
+    source.with_suffix(".ui.json").write_text(BUSY_UI)
+    text = module_check.must(module_check.SOUNDC, "check", module_check.build(source, source.parent))
     return int(re.search(r"(\d+) cycles/block", text)[1])
 
 
 # TRLC-LINKS: REQ-FW-227
-def fill(out, more=0, name="busy"):
+def fill(source, more=0):
     """Builds the busy sound so that eight of them fill a DSP to the limit, and take `more` cycles; its cycles."""
     room = limit_of("full") - max(map(limit_of, ("engine_dsp1", "engine_dsp2")))
     own = (room + more) // COPIES - limit_of("sound")
-    few, many = busy(out, 100, 100, name), busy(out, 1100, 100, name)
+    few, many = busy(source, 100, 100), busy(source, 1100, 100)
     turn = (many - few) / 1000
     # (the loop of idle is slower)
-    return busy(out, int(100 + (own - few) / turn), int(0.895 * limit_of("idle_cycles") / turn), name)
+    return busy(source, int(100 + (own - few) / turn), int(0.895 * limit_of("idle_cycles") / turn))
 
 
 # TRLC-LINKS: REQ-FW-360
@@ -502,7 +501,8 @@ def wait_holds(waits, blocks, spread):
 # TRLC-LINKS: REQ-FW-217, REQ-FW-227
 def stressed(out, share=(1, 1)):
     """{name: measure()} of the K-th of N shares of the scenes under stress: every scene is in one of them."""
-    print(f"the sounds that fill a DSP take {fill(out)} cycles each", flush=True)
+    cycles = fill(out / "busy.c")
+    print(f"the sounds that fill a DSP take {cycles} cycles each", flush=True)
     scenes = dict.fromkeys(("engine", "all", "full"), (0, 0))
     scenes |= {f"{name}-{k}": moment for name in MOVED for k, moment in enumerate(MOMENTS)}
     k, n = share
@@ -513,7 +513,7 @@ def stressed(out, share=(1, 1)):
 def over(out, block):
     """measure() of the scene with late turns; `block` is the longest one of "full"."""
     last = limit_of("block") - limit_of("idle_cycles")
-    fill(out, int(last + BEYOND - block), "over")
+    fill(out / "over.c", int(last + BEYOND - block))
     return measure(out / "over")
 
 
