@@ -48,6 +48,16 @@ jobs:
             open-helixlt-firmware/dsp -> target
             open-sharc-toolchain -> target
       - uses: ./open-helixlt-firmware/.github/actions/engine
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        id: faust
+        with:
+          path: |
+            open-sharc-toolchain/target/faust-sir/bin
+            open-sharc-toolchain/target/faust-sir/share
+          key: faust-host-ubuntu-24.04-${{ hashFiles('open-sharc-toolchain/tools/faust-sir/**') }}
+      - name: the Faust compiler, which soundc runs for the sounds of the scenarios
+        if: steps.faust.outputs.cache-hit != 'true'
+        run: open-sharc-toolchain/tools/faust-sir/build.sh
       - name: the scenarios of this part
         env:
           PART: ${{ matrix.part }}
