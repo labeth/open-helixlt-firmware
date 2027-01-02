@@ -383,7 +383,12 @@ wnf_layer0:
 .Ldense_4:
     DM(I3, M4) = F9;
 .Lno1x1_3:
+    // in SISD: a SIMD store of I9 would write it to word 3 as well (PGR 2-13, 6-4)
+    BIT CLR MODE1 0x200000;
+    NOP;
     DM(2, I4) = I9;
+    BIT SET MODE1 0x200000;
+    // (takes effect after the next instruction)
     RTS;
     .global wnf_layer1;
 wnf_layer1:
@@ -519,7 +524,12 @@ wnf_layer1:
 .Ldense_8:
     DM(I3, M4) = F9;
 .Lno1x1_7:
+    // in SISD: a SIMD store of I9 would write it to word 3 as well (PGR 2-13, 6-4)
+    BIT CLR MODE1 0x200000;
+    NOP;
     DM(2, I4) = I9;
+    BIT SET MODE1 0x200000;
+    // (takes effect after the next instruction)
     RTS;
     .global _wnf_run;
 _wnf_run:
