@@ -102,6 +102,8 @@ asm hw_tdm_out reads 0 0 255 writes 1 0 255
 # hw_tdm_signs(tdm): the block, and the word behind it to read
 asm hw_tdm_signs reads 0 0 256 writes 0 0 255
 asm hw_tdm_out_usb reads 0 0 255 writes 1 0 255
+# mem_sum(p, n) (asm/mem_kern.s): one word to an even address, n/4 times two pairs, then up to three: the n words
+asm mem_sum reads 0 0 a1-1
 # asm/mem_kern.s: r0 = EMUCLK; FLUSH CACHE; engine/hw_asm.s: the FLAGS register only
 asm-pure hw_cycles mod_code_changed ready_init ready_assert
 # the neural amp (asm/snd_nam_*.s): a run works in the banks its context names, 32 samples in and out;
