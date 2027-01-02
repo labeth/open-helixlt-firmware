@@ -13,12 +13,6 @@ frozen 2026-12-23
 # analysis does not tie len to the buffer.
 2026-12-23 1 ohl_build | load | OOB: offset # (+# words) in stack slot of ohl_next_frame (# words) of # words
 
-# READ TWICE. len is the frame's length field, which ohl_valid has limited to OHL_MAX_PAYLOAD (251):
-# the last word read is word 253 of a frame of 256. The analysis loses the limit between the two
-# functions.
-2026-12-23 1 accept | array | OOB: offset # (+# words) in an array of # words
-2026-12-23 1 accept | load | OOB: offset # (+# words) in rx of # words
-
 # counters of waiting frames and of words in the ring. The first ends the epoch at
 # OHL_MESSAGE_FRAMES and that verdict stays, so a wrap changes nothing; in the second n is limited
 # to OHL_MAX_MESSAGE first and out_len never exceeds OHL_OUT_WORDS, so the sum cannot wrap.

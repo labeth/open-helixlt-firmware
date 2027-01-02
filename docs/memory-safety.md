@@ -158,17 +158,26 @@ description files (`assume` lines); the accesses that use one are in the `*.acce
 
 ## Results
 
-Analyser: open-sharc-toolchain at `dsp/tools/bounds/TOOLCHAIN_PIN`, 2026-12-24.
+Analyser: open-sharc-toolchain at `dsp/tools/bounds/TOOLCHAIN_PIN`, 2 January 2027.
 
-**The line of the engine is out of date.** It counts the engine as it was before it kept its own copies of what it reads
-from the memory of sounds. The checker does not finish on the present engine within its limit of steps, and then proves
-nothing; the line is made anew with a version without these faults.
+| target | accesses | proven | with an assumption | possible out of bounds | the check |
+|---|---|---|---|---|---|
+| engine image | 4626 | 4284 | 97 | 245 | fails: 69 entries are not in the list, one counts more |
+| SDK DSP template | 444 | 433 | 2 | 9 | passes |
+| sounds kernels' C | 313 | 212 | 90 | 11 | passes |
 
-| target | accesses | proven | with an assumption | possible out of bounds |
-|---|---|---|---|---|
-| engine image | 4793 | 4150 | 93 | 550 |
-| SDK DSP template | 422 | 409 | 2 | 11 |
-| sounds kernels' C | 313 | 212 | 90 | 11 |
+**The check of the engine fails.** Its list was made for the engine of 24 December 2026, and the engine has changed since.
+What is gone was taken from the list: 120 entries with 182 accesses are left of 277 with 486. What is new was not put on it.
+An AI agent has read these 70 and found none that leaves its object; that is one reading, and no person has made it.
+They are:
+
+- the class of a node, which the checker takes for possibly not set (`call_*`, `graph_*`, `process`, `node_*` and others):
+  a node is in the list only with its class. They stood in the list before as pointers of unknown origin;
+- the looper, whose functions were split and whose places come from a number with a fraction;
+- the parameter tables of the built-in blocks: the checker mixes the table of one block with the length of another;
+- what only a module with its own items reaches, and the checker sees no module (`renew_items`, `has_item`, `node_apply`);
+- the loader of modules (`table_ok`, `mod_sum`, `relocate`), the tables of the neural amplifier (`find_tables`,
+  `sum_tables`), sums of the clock and the tuner, and rows of audio buffers.
 
 **What the last column means.** The analysis could not prove these; an AI agent has read each, no person yet. No access
 among them was found that a file or a message can bring out of its object. That is a reading, not a proof: the

@@ -292,8 +292,8 @@ void hw_tdm_out_usb(const float *src, uint32_t *tdm);
 /* TRLC-LINKS: REQ-FW-123 */
 static void tdm_to_bufs(uint32_t b)
 {
-    hw_tdm_in(buf_a[b].word, g_buf[BUF_HW_IN]);
-    hw_tdm_in(buf_b[b].word, g_buf[BUF_HW_IN + AUDIO_SLOTS]);
+    hw_tdm_in(buf_a[b & 1u].word, g_buf[BUF_HW_IN]);
+    hw_tdm_in(buf_b[b & 1u].word, g_buf[BUF_HW_IN + AUDIO_SLOTS]);
 }
 
 /* The second line stays all zeros while its pin is an input. */
@@ -588,7 +588,7 @@ static void lp_stage(uint32_t n)
             g_eng.link_dropped++;
     }
     irq_on();
-    lp_cur = lp_tx_fly ^ 1u; /* never the buffer a transfer may still be reading */
+    lp_cur = (lp_tx_fly ^ 1u) & 1u; /* never the buffer a transfer may still be reading */
     b = lp_buf[lp_cur];
     /* the link-out buffers are consecutive in g_buf: one copy */
     eng_copy((float *)(b + 1), g_buf[BUF_LINK_OUT], LINK_CH * DSP_BLOCK);
@@ -721,7 +721,7 @@ static void lp_take_block(void)
         lp_miss();
         return;
     }
-    b = lp_buf[r - 1u];
+    b = lp_buf[(r - 1u) & 1u];
     if ((b[0] & 0xFFFF0000u) != LP_MAGIC) {
         lp_errors++;
         irq_off();

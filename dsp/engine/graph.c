@@ -159,10 +159,11 @@ static int operands_ok(const uint32_t *a, uint32_t n)
 /* TRLC-LINKS: REQ-FW-054, REQ-FW-008 */
 static void connect(node *nd, const uint32_t *a)
 {
-    const uint32_t *in = a + ADD_WORDS, *out = in + a[3];
-    uint32_t i, last = a[3] > 0u ? in[a[3] - 1u] : BUF_ZERO;
+    const uint32_t n_in = dm_umin(a[3], BLK_MAX_IO); /* (operands_ok takes no more) */
+    const uint32_t *in = a + ADD_WORDS, *out = in + n_in;
+    uint32_t i, last = n_in > 0u ? in[n_in - 1u] : BUF_ZERO;
     for (i = 0; i < BLK_MAX_IO; i++) {
-        nd->in[i] = i < a[3] ? in[i] : last;
+        nd->in[i] = i < n_in ? in[i] : last;
         nd->out[i] = i < a[4] ? out[i] : BUF_NULL;
     }
     nd->direct = direct_ok(nd);
@@ -172,9 +173,9 @@ static void connect(node *nd, const uint32_t *a)
 static void set_defaults(node *nd)
 {
     const blk_param *p = nd->cls->params;
-    uint32_t i;
+    uint32_t i, n = node_params(nd);
     nd->items = res_begun();
-    for (i = 0; i < nd->cls->n_params; i++, p++) {
+    for (i = 0; i < n; i++, p++) {
         nd->p[i].cur = (p->flags & PF_TEMPO) ? dm_clamp(g_clock.bpm, p->min, p->max) : p->def;
         nd->p[i].to = nd->p[i].cur;
         node_apply(nd, i);
@@ -265,8 +266,8 @@ static int has_item(const node *nd, uint32_t idx, float v)
 static void renew_items(node *nd, uint32_t given)
 {
     const blk_param *p = nd->cls->params;
-    uint32_t i;
-    for (i = 0; i < nd->cls->n_params; i++, p++)
+    uint32_t i, n = node_params(nd);
+    for (i = 0; i < n; i++, p++)
         if (i != given && (p->flags & (PF_IR | PF_MODEL)) && !has_item(nd, i, nd->p[i].cur))
             node_apply(nd, i);
     nd->items = res_begun();
@@ -282,7 +283,7 @@ uint32_t graph_param(uint32_t slot, uint32_t idx, float v, float ramp_ms)
     const blk_param *p;
     if (!nd)
         return ST_BAD_SLOT;
-    if (idx >= nd->cls->n_params)
+    if (idx >= node_params(nd))
         return ST_BAD_PARAM;
     if (!dm_finite(v))
         return ST_BAD_ARG;
@@ -309,9 +310,9 @@ uint32_t graph_param(uint32_t slot, uint32_t idx, float v, float ramp_ms)
 static void node_tempo(node *nd)
 {
     const blk_param *p = nd->cls->params;
-    uint32_t i;
+    uint32_t i, n = node_params(nd);
     float v;
-    for (i = 0; i < nd->cls->n_params; i++, p++) {
+    for (i = 0; i < n; i++, p++) {
         v = dm_clamp(g_clock.bpm, p->min, p->max);
         if ((p->flags & PF_TEMPO) && v != nd->p[i].cur)
             set_now(nd, i, v);
@@ -363,7 +364,7 @@ uint32_t graph_bypass(uint32_t slot, uint32_t mode)
 /* TRLC-LINKS: REQ-FW-204, REQ-FW-215 */
 void graph_fault(uint32_t i, uint32_t reason, uint32_t value)
 {
-    node *nd = &g_eng.nodes[i];
+    node *nd = &g_eng.nodes[dm_umin(i, ENGINE_MAX_NODES - 1u)];
     uint32_t m[4];
     nd->bypass = BYP_BYPASS;
     nd->wet = 0.0f;
