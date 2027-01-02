@@ -260,6 +260,10 @@ STRESSED = {
     "all": (SOUND, CHANGES + moves(TURNS) + "".join(NODES[tool][1] for tool in ("tuner", "looper", "metronome"))),
 }
 MOVED = ("snapshot", "trails")  # those that run at every moment
+# Without stress, both DSPs with sounds so long that the turn after every other block begins late (REQ-FW-227). It is
+# there for how far such a turn reaches into a period: a DSP at its limit ends its blocks too early for one.
+OVER = {"over": (FULL, "")}
+BEYOND = 8_000           # cycles that its blocks end after the last moment for a turn in time, with the stress of "full"
 
 
 # TRLC-LINKS: REQ-FW-217
@@ -290,8 +294,8 @@ def graph(t, node):
 # TRLC-LINKS: REQ-FW-217
 def scene(name, out, later=0):
     """The script of a scene, its messages `later` us later."""
-    node, commands = (NODES | STRESSED)[name]
-    module = f"0 both module 35 {out}/busy.ohx\n" if node == FULL else ""
+    node, commands = (NODES | STRESSED | OVER)[name]
+    module = f"0 both module 35 {out}/{'over' if name in OVER else 'busy'}.ohx\n" if node == FULL else ""
     parts = [SETUP.format(out=out, busy=module), stress(out) if name in STRESSED else "",
              graph(0, node), graph(300, node)]
     lines = "".join(parts + [commands.format(d=d) for d in "12"]).splitlines(keepends=True)
@@ -380,24 +384,24 @@ def wire(out):
 
 
 # TRLC-LINKS: REQ-FW-227
-def busy(out, steps, idle):
+def busy(out, steps, idle, name="busy"):
     """Builds the busy sound; its cycles."""
-    source = out / "busy.c"
+    source = out / f"{name}.c"
     source.write_text(BUSY.replace("STEPS", f"{steps}u").replace("IDLE", f"{idle}u"))
-    (out / "busy.ui.json").write_text(BUSY_UI)
+    (out / f"{name}.ui.json").write_text(BUSY_UI)
     text = module_check.must(module_check.SOUNDC, "check", module_check.build(source, out))
     return int(re.search(r"(\d+) cycles/block", text)[1])
 
 
 # TRLC-LINKS: REQ-FW-227
-def fill(out):
-    """Builds the busy sound so that eight of them fill a DSP to the limit; its cycles."""
+def fill(out, more=0, name="busy"):
+    """Builds the busy sound so that eight of them fill a DSP to the limit, and take `more` cycles; its cycles."""
     room = limit_of("full") - max(map(limit_of, ("engine_dsp1", "engine_dsp2")))
-    own = room // COPIES - limit_of("sound")
-    few, many = busy(out, 100, 100), busy(out, 1100, 100)
+    own = (room + more) // COPIES - limit_of("sound")
+    few, many = busy(out, 100, 100, name), busy(out, 1100, 100, name)
     turn = (many - few) / 1000
     # (the loop of idle is slower)
-    return busy(out, int(100 + (own - few) / turn), int(0.895 * limit_of("idle_cycles") / turn))
+    return busy(out, int(100 + (own - few) / turn), int(0.895 * limit_of("idle_cycles") / turn), name)
 
 
 # TRLC-LINKS: REQ-FW-360
@@ -506,6 +510,14 @@ def stressed(out, share=(1, 1)):
 
 
 # TRLC-LINKS: REQ-FW-217, REQ-FW-227
+def over(out, block):
+    """measure() of the scene with late turns; `block` is the longest one of "full"."""
+    last = limit_of("block") - limit_of("idle_cycles")
+    fill(out, int(last + BEYOND - block), "over")
+    return measure(out / "over")
+
+
+# TRLC-LINKS: REQ-FW-217, REQ-FW-227
 def stressed_hold(out):
     """All scenes under stress."""
     runs = stressed(out)
@@ -514,7 +526,9 @@ def stressed_hold(out):
     good += [in_time(name, out / f"{name}.log") for name in ("engine", "all")]
     good += [full_holds(out / name, spans) for name, spans in full.items()]
     spread = max(margin([full[f"{name}-{k}"] for k in range(TIMES)]) for name in MOVED)
-    waits = [highest(runs.values(), column) for column in (2, 3)]
+    late = over(out, highest([full["full"]], 0))
+    good.append(in_time("over", out / "over.log"))
+    waits = [highest([*runs.values(), late], column) for column in (2, 3)]
     good.append(wait_holds(waits, highest(full.values(), 0), spread))
     return all(good)
 
