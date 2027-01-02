@@ -23,12 +23,21 @@ pub struct Rig {
     pub tap: ChipId,
 }
 
-// TRLC-LINKS: REQ-FW-050
+/// The data pins of the converters, and the bit clocks from the frame sync to their first bit: as the engine sends and
+/// expects them (AUDIO_PIN_* and AUDIO_MFD_* of engine/board_dsp.h). Nobody knows the format of the real ones; with
+/// another one here, every input is doubled and every output halved. dsp-tests, hwconv, covers both.
+const CONVERTER_PINS: [u8; 4] = [13, 18, 19, 20];
+const CONVERTER_DELAY: u32 = 1;
+
+// TRLC-LINKS: REQ-FW-050, REQ-FW-425
 fn dsp_chip(name: &str, waits: bool) -> Box<DspChip> {
     // the board's clocks (DspChip::new starts without them)
     let mut chip = DspChip::new(name, adsp2146x::Config::default(), DspPin::Flag(3));
     chip.per.set_accelerator_waits(waits);
-    chip.clocks = DspClocks::default();
+    chip.clocks = DspClocks {
+        data_delay: CONVERTER_PINS.map(|pin| (pin, CONVERTER_DELAY)).to_vec(),
+        ..DspClocks::default()
+    };
     Box::new(chip)
 }
 

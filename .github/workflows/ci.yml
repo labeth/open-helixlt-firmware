@@ -146,9 +146,21 @@ jobs:
           ASAN_OPTIONS: verify_asan_link_order=0:detect_leaks=0
           UBSAN_OPTIONS: print_stacktrace=1
         run: cargo test --release -p dsp-tests
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        if: matrix.part == 'sounds'
+        id: faust
+        with:
+          path: |
+            open-sharc-toolchain/target/faust-sir/bin
+            open-sharc-toolchain/target/faust-sir/share
+          key: faust-host-ubuntu-24.04-${{ hashFiles('open-sharc-toolchain/tools/faust-sir/**') }}
+      - name: the Faust compiler, which soundc runs for the library's sounds
+        if: matrix.part == 'sounds' && steps.faust.outputs.cache-hit != 'true'
+        run: open-sharc-toolchain/tools/faust-sir/build.sh
       - name: the checks of this part
         if: matrix.part != 'tests' && matrix.part != 'sanitized'
         env:
+          FAUST: ${{ github.workspace }}/open-sharc-toolchain/target/faust-sir/bin/faust-sir
           PART: ${{ matrix.part }}
         run: open-helixlt-firmware/scripts/dsp_checks.py run "$PART" "$RUNNER_TEMP/checks"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4   # v5

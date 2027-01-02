@@ -472,7 +472,7 @@ static void tdm_open(void)
 /* TRLC-LINKS: REQ-FW-434 */
 static int pad_starts(void)
 {
-    static uint32_t periods, place;
+    static uint32_t periods __attribute__((section(".bss2"))), place __attribute__((section(".bss2")));
     uint32_t t;
     if (port_rest > 0u || role != 2 || place >= 64u || ++periods < 160u || periods % 8u != 0u)
         return 0;
